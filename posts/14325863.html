@@ -1,0 +1,1609 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning network flow · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Algorithms · <time datetime="2021-01-25T16:24:00">2021-01-25</time> · <a href="https://www.cnblogs.com/reywmp/p/14325863.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>这不是NOIp 2020 T1!——网络流学习笔记</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p><del>被迫营业（悲）</del></p>
+<hr />
+<h1>网络流的基本定义</h1>
+<p>网络流是一个大的图论算法集合，虽然只是一个图论算法，但是其功能可以应用到各种类型的问题中，所以十分重要。</p>
+<hr />
+<h2>网络</h2>
+<p>首先引用 <a href="https://zh.wikipedia.org/wiki/%E7%BD%91%E7%BB%9C%E6%B5%81#%E6%B5%81%E5%AE%88%E6%81%92">\(\texttt{wiki}\)</a> 定义</p>
+<blockquote>
+<p>在<a href="https://zh.wikipedia.org/wiki/%E5%9C%96%E8%AB%96">图论</a>中，<strong>网络流</strong>（英语：<strong>Network flow</strong>）是指在一个每条边都有<strong>容量</strong>（Capacity）的<a href="https://zh.wikipedia.org/wiki/%E5%9B%BE">有向图</a>分配<strong>流</strong>，使一条边的流量不会超过它的容量。通常在<a href="https://zh.wikipedia.org/wiki/%E9%81%8B%E7%B1%8C%E5%AD%B8">运筹学</a>中，有向图称为网络。</p>
+</blockquote>
+<p>简单来说，网络是个有向图 \(G=(V,E)\) ，这张图上的边权 \(c=(u,v),[(u,v)\in E]\) 并不代表其<strong>价值</strong>，实际上代表的是容量。\(u,v\)不联通时 \(c_{(u,v)}=0\)。</p>
+<p>在一个网络中有源点 \(S\) 和汇点 \(T\) \([S,T\in V]\)。</p>
+<p>所以我们考虑这样一个模型：在一个巨大的物流网络中，有一个一直出产的大工厂 \((S)\) 和集中收货的公司 \((T)\)。 但是很显然由于距离太远，快递们需要在不同的中转站 \((u_i) (v_i)\) 进行中转。但是每个中转站存储能力有限，所以并不能让所有商品同时存在一个中转站中，于是有了容量 \((\texttt{capacity}) (c_{(u,v)})\)一说 。</p>
+<hr />
+<h2>流</h2>
+<p>流 \((\texttt{flow})\) 定义为一个网络上的函数。这是一个定义在边上(也就是点的二元组)的实数函数，约定为 \(f(u,v)\space (u,v\in V)\)</p>
+<p>对于一个流函数，\(f(u,v)\) 可以特称为一个<strong>边的流量</strong>，\(c(u,v)-f(u,v)\) 就是<strong>剩余流量</strong> （还能做些什么？），而对于整个网络的流量我们定义为从源点 \(S\) 出发的流量之和:
+\[
+\sum_{(S,v)\in E}f(S,v)
+\]</p>
+<p>函数定义为
+\[
+f(u,v)=\left\{\begin{aligned} &amp;f(u,v)&amp;(u,v)\in E\\ &amp;-f(v,u)&amp;(v,u)\in E \end{aligned}\right.
+\]
+另外特有
+\[
+f(u,v)=0[(u,v),(v,u)\notin E]
+\]
+对于流还有以下约定</p>
+<ul>
+<li>\(f(u,v) \leq c(u,v)\)</li>
+<li>\(\forall x\in \complement_V\{S,T\} , f(u,x)=f(x,v)\) ，根据全局流量的定义，我们有： \(\sum_{(u,x)\in E}f(u,x)=\sum_{(x,v)\in E}f(x,v)\)</li>
+<li>包括上面列出的 \(f(u,v)=-f(v,u)\)</li>
+</ul>
+<p>这三点我们称之为 <strong>容量限制</strong> <strong>流守恒性</strong> <strong>斜对称性</strong> 。</p>
+<p>我们继续考虑上面那个模型：现在你开始从工厂发货了，发货量巨大，很快快递们开始运输 \(( \texttt{flow} )(f(u,v))\) 每个中转站只有一定的存储量，所以有些货并不能及时运到下一个(<strong>容量限制</strong>)，显然，你将快递运回到上一个中转站，那属于<strong>负做功</strong>，所以有了(<strong>斜对称性</strong>)，快递员们很负责，他们一定会按质按量地送走一个中转站该送走的货物，其实也就是目前里面有的所有货物直至大公司(\(T\))，这是(<strong>流守恒性</strong>)。对于数据中心的统计，我们要考虑整个物流网络的工作效率，所以我们要算出运输流的综合，这就是<strong>整个网络的流量</strong>。</p>
+<hr />
+<p>网络流模块主要是四种题目类型：<strong>最大流</strong>，<strong>最小割</strong>，<strong>费用流</strong>，<strong>上下界网络流</strong></p>
+<p>我们来分别探讨一下。</p>
+<hr />
+<h1>最大流</h1>
+<p>最大流问题是网络流问题的基础。</p>
+<p>问题字面意思就是要求网络上从源点到汇点的最大流量。</p>
+<p><a href="https://en.wikipedia.org/wiki/Maximum_flow_problem">\(\texttt{wikipeida}\)</a> 上有一个较为全面的最大流算法表格，笔者在此引用并进行相关阐述。如有疏漏还望包容。</p>
+<p><strong>以下表格只是简述，部分算法会在下文详细分析。</strong></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:center">\(\texttt{algorithm}\)</th>
+  <th style="text-align:center">\(\texttt{complexity}\)</th>
+  <th style="text-align:center">\(\texttt{About}\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:center">线性规划</td>
+  <td style="text-align:center">/</td>
+  <td style="text-align:center">字面意思，具体看<a href="https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem#Linear_program_formulation">这里</a></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Ford-Fulkerson}\)</td>
+  <td style="text-align:center">\(O(E\times f_{max})\)</td>
+  <td style="text-align:center">贪心寻找增广路求最大流，复杂度和正确性其实并不稳定</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Edmonds-Karp}\)</td>
+  <td style="text-align:center">\(O(VE^2)\)</td>
+  <td style="text-align:center">使用 BFS 求增广路的 \(\texttt{Ford-Fulkerson}\) 算法，保证在改进为<strong>每次总选择一条最短的增广路</strong>（路径长度单调增加），保证算法的正确性。</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Dinic}\)</td>
+  <td style="text-align:center">\(O(V^2E)\)</td>
+  <td style="text-align:center">每次增广使用 BFS 重新给每个节点进行一个高度标记 \(H_i\) ，每次运用高度标记求阻塞流，直到发现<strong>汇点 \(T\) 的高度</strong>不存在即可停止增广。</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Dinic with Dynamic Trees}\)</td>
+  <td style="text-align:center">\(O(VE\log{V})\)</td>
+  <td style="text-align:center">不会。<del>也是 Dinic ，但是我不会动态树。</del></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Malhotra, Kumar, Maheshwari(MKM)}\)</td>
+  <td style="text-align:center">\(O(V^3)\)</td>
+  <td style="text-align:center">仅限无环图。<a href="https://www.sciencedirect.com/science/article/abs/pii/0020019078900169?via%3Dihub">\(\texttt{Paper}\)</a></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Improved Shortest Augment Path(ISAP)}\)</td>
+  <td style="text-align:center">\(O(V^2E)\)</td>
+  <td style="text-align:center"><del>这名字有 SPFA 内味了</del>。\(\texttt{ISAP}\) 理论上应该是 \(\texttt{Dinic}\) 的一个优化，因为每次求完增广路给每个点重新标记 \(H_i\) 在某些情况下貌似有写浪费，而标记的意义又在于分层，所以可以直接在 DFS 时就<strong>对每个没有出边可以增广的点重新标记</strong>。贪心求最小的不停增广直到有一个点经过两次就可以退出算法。</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{KRT (King, Rao, Tarjan)}\)</td>
+  <td style="text-align:center">\(\displaystyle O(VE\log_{\frac{E}{V\log V}}V)\)</td>
+  <td style="text-align:center">这个好厉害啊，笔者不会啊！<img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="惊恐" /></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Binary blocking flow algorithm}\)</td>
+  <td style="text-align:center">\(O(E\times \min\{V^{\frac{2}{3}},E^{\frac{1}{2}}\}\times\log{\frac{V^2}{E}}\times \log U)\)</td>
+  <td style="text-align:center">\(U\) 是复杂度常数，与 \(c_{max}\) 有关。这个也好牛逼啊！<img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="惊恐" /></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{James B Orlin&#x27;s + KRT (King, Rao, Tarjan)}\)</td>
+  <td style="text-align:center">\(O(VE)\)</td>
+  <td style="text-align:center">分类讨论将算法复杂度维持在这个最优级别，卧槽好牛逼啊！<img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="惊恐" /><img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="惊恐" /><img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="惊恐" /></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Push-Relabel}\)</td>
+  <td style="text-align:center">\(O(V^2E)\)</td>
+  <td style="text-align:center">笔者不是很会预流推送算法。但是也在此简述。首先在该算法中我们需要<strong>忽略流守恒性</strong>，我们允许流入的流量大于流出的流量，这个偏差 \(\delta(u)\) 我们称为<strong>超额流</strong>，然后再定义高度函数 \(h(i)\) 约束超额流只能从高点流向低点，当无法流出的时候再修改当前点的高度。\(u\) 超额，对于 \((u,v),[h(u)=h(v)+1]\)我们尽可能从 \(u\) 推送至 \(v\) ，如果 \((u,v)\) 推送完后满流，就删除。最后发现超额流全部流向 \(S\) ,网络重新满足<strong>流守恒性</strong>，最大流就是 \(\delta(T)\) 。</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{HLPP}\)</td>
+  <td style="text-align:center">\(O(n^2\sqrt{m})\)</td>
+  <td style="text-align:center">该算法就是<strong>优先推送高度高的溢出的结点</strong>以减少复杂度上界。每次<strong>选择溢出结点中高度最高的结点\(u\) ，并对它所有可以推送的边进行推送</strong></td>
+</tr>
+</tbody>
+</table>
+<p>接下来我们详细分析几个基础算法。</p>
+<p>部分算法日后笔者熟练掌握后也会更新。</p>
+<p>首先我们引入几个解决最大流必须清楚的定义。</p>
+<h2>残量网络</h2>
+<p>我们定义一条边的剩余流量为 \(c_f(u,v)=c(u,v)-f(u,v)\)</p>
+<p>残量网络 \(G_f\) 则为所有 \(c_f(u,v)&gt;0\) 的边重新构成的子图。</p>
+<p><strong>其实，有些边不一定存在于原图 \(G\) 中但是在残量网络 \(G_f\) 中，所以残量网络中可能包括反向边和一些特殊情况。</strong></p>
+<hr />
+<h2>增广路</h2>
+<p>简单来说，残量网络上存在一条路径从 \(S\) 到 \(T\) 这条路径就可被称为残量网络。</p>
+<p>增广路的作用就是不停更新不停求增广路直到不再存在增广便有最优解。</p>
+<p>不过很显然不是直接求增广路的，我们需要利用网络的特性求增广路。</p>
+<p>这样就要看各算法大显神通了。</p>
+<hr />
+<h2>Ford-Fulkerson</h2>
+<p>本质是找增广路的算法，考虑到复杂度和正确性存在的问题，我们直接来看优化后的 EK 算法。</p>
+<hr />
+<h2>Edmond-Karp ( EK 动能算法 )</h2>
+<p>这个算法就是在 \(\texttt{Ford-Fulkerson}\) 的基础上，采用 BFS 找增广路，每次重新对网络进行增广。</p>
+<ul>
+<li>BFS 时，每一条路都要进行增广操作，重新减去当前流量。</li>
+<li>增广的时候选出最优的一条增广路，答案每次选取路径上最小流量。</li>
+<li>再重复 BFS 操作，直至不能再增广。</li>
+</ul>
+<p>但是我们发现一些时候并不一定最优。</p>
+<p>于是我们需要利用网络上<strong>反向边</strong>（也就是斜对称性）这样一个绝妙的建模</p>
+<p>我们考虑这样一个情况：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/q9xvt25c.png" alt="" /></p>
+<p>设这张图 \(S=1\) ，\(T=4\)。</p>
+<p>如果在这张图上，我们直接走 \(1\rightarrow 2 \rightarrow 3 \rightarrow 4\)，我们发现不能再增广，这样\(flow_{max}=5\)，显然不正确。确实，这很显然，我们自己很容易发现，但是计算机不能。所以我们需要一个操作来辅助他们。</p>
+<p>计算机有很强的运算能力，无论考虑多少情况他们都不累，所以我们只需要给他们一个类似<strong>悔棋</strong>的操作，他们会自己刨根问底。于是我们考虑具有<strong>斜对称性</strong>的<strong>反向边</strong>。</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/85cf5h6v.png" alt="" /></p>
+<p>我们建立 \(3\rightarrow 2\)  的斜对称反向边，在 \(2\rightarrow 3\) 这一步我们就可以进行所谓反悔，我们发现，有了这个反悔操作，使得流向成为 \(1\rightarrow {\color{red}2\rightarrow 3\rightarrow 2} \rightarrow 4\)，我们相当于直接抵消了\((3,2)\) 这条边，这样流量分为 \(1\rightarrow 3\rightarrow 4,1\rightarrow 2\rightarrow 4\)，就得到了 \(flow_{max}=10\)</p>
+<p>电脑很快，他会很快地跑遍所有的情况，包括反向边，所以自然而然你会得到最优的<strong>增广</strong>。</p>
+<p>这个证明很简单，就是说，如果对于 \((x,y)\)，\(f(x,y)&gt;0\)，则必然有 \(f(y,x)&lt;0\) ，则 \(f(y,x)&lt;c(u,x)\) 所以算法必然会遍历这些反向边。</p>
+<p>具体代码实现在细节上有一些注意点：</p>
+<ul>
+<li>建图我们初始值设 <code>cnt=1;</code> 这样第一个点编号为 \(2\) ，在建反向边的时候编号为 \(3\) ，所以我们得到<strong>正向偶反向奇</strong>的特性。这样在统计时 <code>u</code> 代表当前边那么 <code>u xor 1</code> 就代表反向边。（当然，如果是邻接矩阵那就直接用 <code>e[x][y]</code> 和 <code>e[y][x]</code> 。</li>
+<li>BFS 的过程中，我们每次直接选取相距最近的边赋流，不需要担心，反正<strong>都会跑一遍</strong>。</li>
+<li>如果汇点没有收到任何流量，则结束，说明没有增广路，如果有，那不要忘记更新残量网络 \(G_f\)。</li>
+<li>答案每次显然是加上增广路上最小流量。因为那才是可行流。</li>
+</ul>
+<p>代码大家可以百度参考一下，笔者 EK 写的比较丑。</p>
+<hr />
+<h2>Dinic</h2>
+<p>这个貌似是最受欢迎的网络流算法之一了吧？因为好写。但是其实他常数算比较大的了。但是有一说一一般出题人很少卡，所以是初学者首选之一。</p>
+<p>首先如表格中所说，\(\texttt{Dinic}\) 算法需要给节点标记高度 \(H_i\) 。 首先定义 \(H_S=0\) 那么定义每条边的距离为 \(1\) ，那么一个点到源点的最短距离就为其高度 \(H\)。</p>
+<p>\(\texttt{Dinic}\) 的优秀之处在于如下几点：</p>
+<ul>
+<li>分层后保证 <strong>可以及时退出程序</strong> 而不是跑完再判断是否退出，因为一旦汇点的层数没有标记，说明不连通，那就没有必要再跑。</li>
+<li>分层后依然保证每次可以取到最短的增广路，因为每次我们只对 \(H_v=H_u+1\) 的 \((u,v)\) 增广。</li>
+<li><strong>多路程增广</strong>：由于是 DFS 找增广路，所以支持多线程求路径，如果<strong>流量</strong>还有剩余，就一并解决，再增广。也就是说，现在<strong>流水可以开始扭头分岔</strong>了，开分身打架。</li>
+<li><strong>当前弧优化</strong>：一条路只会被增广一次，就像最短路的 <code>vis[]</code> 数组一样，我们可以考虑每次增广不去走上一次走过的边。如此一来，配合多线程增广，我们很快可以增广所有的情况。</li>
+</ul>
+<p>具体可以看一下代码：</p>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#include&lt;stack&gt;
+//#include&lt;bits/stdc++.h&gt;
+
+#define INF (1ll&lt;&lt;60)
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+//Tosaka Rin Suki~
+using namespace std;
+
+INL void read(int &amp;x)
+{
+	 x=0;int w=1;
+	 char ch=getchar();
+	 while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	 if(ch=='-')w=-1,ch=getchar();
+	 while(ch&gt;='0'&amp;&amp;ch&lt;='9')
+	 {x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();}
+	 x*=w;
+}
+
+INL int mx(int a,int b){return a&gt;b?a:b;}
+INL int mn(int a,int b){return a&lt;b?a:b;}
+
+struct Rey
+{
+    int nxt,to;
+    ll val;
+}e[5000005];
+int n,m,s,t;
+int cnt=1,head[200005],now[200005];
+ll dis[200005];
+
+void add(int u,int v,ll w)
+{
+    e[++cnt].nxt=head[u];
+    e[cnt].to=v;
+    e[cnt].val=w;
+    head[u]=cnt;
+}
+
+bool bfs()//bfs 分层
+{
+    for(int i=1;i&lt;=n;i++)
+    {
+        dis[i]=INF;
+        if(i==s)dis[i]=0;
+    }
+    queue &lt;int&gt; q;
+    q.push(s);
+    now[s]=head[s];
+    while(!q.empty())
+    {
+        int u=q.front();q.pop();
+        for(int i=head[u];i;i=e[i].nxt)
+        {
+            int v=e[i].to;
+            if(e[i].val&gt;0&amp;&amp;dis[v]==INF)
+            {
+                q.push(v);
+                now[v]=head[v];
+                dis[v]=dis[u]+1;//分层
+                if(v==t){return 1;}
+            }
+        }
+    }
+    return 0;//未到达过 T
+}
+
+ll dfs(int x,ll s)//dfs 求增广路
+{
+    if(x==t)return s;
+    ll res=0;
+    ll C;
+    for(int i=now[x];i&amp;&amp;s;i=e[i].nxt)
+    {
+        now[x]=i;//当前弧优化
+        int v=e[i].to;
+        if(e[i].val&gt;0&amp;&amp;dis[v]==dis[x]+1)
+        {
+            C=dfs(v,min(s,e[i].val));
+            if(!C)
+            {
+                dis[v]=INF;
+            }
+            e[i].val-=C,e[i^1].val+=C;//重新统计
+            res+=C;
+            s-=C;
+        }
+    }
+    return res;
+}
+
+ll ans;
+
+int main()
+{
+	//freopen(&quot;P3376.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;P3376.out&quot;,&quot;w&quot;,stdout);
+    read(n);read(m);read(s);read(t);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u,v;
+        ll w;
+        read(u);read(v);scanf(&quot;%lld&quot;,&amp;w);
+        add(u,v,w);add(v,u,0);
+    }
+    while(bfs())
+    {
+        ans+=dfs(s,INF);
+    }
+    printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+<p>\(\texttt{Dinic}\) 的时间复杂度需要注意。虽然是 \(O(V^2E)\) 的<strong>（每次增广后 \(H_i\) 不会减小，甚至 \(H_T\) 必然增大，所以增广最多为 \(V-1\) 次，而一次增广在优化后，一条当前弧最多变化 \(E\) 次，所以是 \(O(V^2E)\) 的）</strong>，但是一般来说跑不满，而且在二分图匹配问题中，只有 \(O(E\sqrt{V})\) ，\(\texttt{OI-wiki}\) 上给出的<a href="https://oi-wiki.org/graph/flow/max-flow/#_4">证明</a>非常详细，可以参考一下。</p>
+<hr />
+<h2>Improved Shortest Augment Path(ISAP)</h2>
+<p>如在上表格中所说，\(\texttt{ISAP}\) 是 \(\texttt{Dinic}\) 进一步的优化和提升。复杂度很是优秀。在这里只给出写法。</p>
+<p>\(\texttt{ISAP}\) 同样是打高度标记，但是是从 \(T\rightarrow S\) 进行 BFS ，这样反过来就是我们只找比当前点层数少 \(1\) 的点进行增广。</p>
+<p>优化之处在于，我们不需要重新打标记，而是在增广时顺带重新分层。增广完点 \(u\) 后，我们遍历所有出边找到最小的 \(H_v\) 然后令 \(H_u=H_v+1\) 。没有出边则 \(H_u=V\)。</p>
+<p>当 \(H_S\geq V\) 便停止算法。</p>
+<p>\(\texttt{ISAP}\) 除了当前弧优化，还存在一个叫做 \(\texttt{GAP}\) （断层优化）的东西，我们记录每一层有的点的数量，一旦发现某一层没有点了，那么出现断层，也就不存在增广路了，就可以直接停止算法。</p>
+<hr />
+<h2>Push-Relabel 预流推进算法 &amp; HLPP</h2>
+<p><del>不会，咕咕咕。</del></p>
+<hr />
+<h1>最小割</h1>
+<p>最小割是个很ez的定理。</p>
+<p>首先给出概念定义。</p>
+<hr />
+<h2>割</h2>
+<p>对于网络流图 \(G=(V,E)\) ，我们将点集 \(V\) 进行划分为 \(2\) 个集合 \(S_1\) 和 \(S_2\) 。令 \(S\in S_1,T\in S_2\) 。</p>
+<p>定义割 \((S_1,S_2)\) 的容量 \(c(S_1,S_2)=\displaystyle\sum_{u\in S_1,v\in S_2}c(u,v)\) 。</p>
+<p>定义一个最小割就是 \(c(S_1,S_2)\) 最小的割。</p>
+<hr />
+<h2>最大流最小割定理</h2>
+<p>有定理：\(f(S_1,S_2)_{\max}=c(S_1,S_2)_{\min}\)</p>
+<p>证明：</p>
+<p>约定集合定义下的 \(f(X,Y)=\displaystyle \sum_{u\in X,v\in Y}f(u,v)-\displaystyle \sum_{u\in X,v\in Y}f(v,u)\leq \sum_{u\in X,v\in Y}f(u,v)\leq \sum_{u\in X,v\in Y} c(u,v)=c(X,Y)\)</p>
+<p><strong>我们这里证明并不适用斜对称性，因为斜对称性是在残量网络上求解最短路辅助用的特性，这里的和值为 \(u\) 出发 和 \(v\) 出发的流量和。其实符合的是流量平衡，需要转换一下。</strong></p>
+<p>那么对于最大流：</p>
+<p>我们考虑当前图上最大流 \(f_{\max}\) ，因为是最大流，很显然不存在增广路，则必然对于任意点对    \((u,v)\) 且 \((u\in S_1, v\in S_2)\) ，\(f(u,v)\) 必然满流所以 \(f(u,v)=c(u,v)\) 。既然满流，那么反向的入边则必然没有流量可走所以 \(f(v,u)=0\)</p>
+<p>所以发现：</p>
+<p>\(f(S_1,S_2)_{\max}=\displaystyle \sum_{u\in X,v\in Y}f(u,v)-\displaystyle \sum_{u\in X,v\in Y}f(v,u)=\displaystyle \sum_{u\in X,v\in Y}c(u,v)-\displaystyle 0=c(S_1,S_2)_{\min}\)</p>
+<p>所以得到定理。</p>
+<hr />
+<p>既然知道这个定理，最小割问题就迎刃而解了。</p>
+<p>我们可以来看几个建模。</p>
+<ul>
+<li><h2><a href="https://www.luogu.com.cn/problem/P2057">Luogu P2057 [SHOI2007]善意的投票 / [JLOI2010]冠军调查</a></h2>
+</li>
+</ul>
+<p>这是一道最小割的模板题，但是初学看到题目还是想不出来为什么是最小割。</p>
+<p>这就是网络流的巧妙之处，我们考虑建立模型。</p>
+<p>\(2\) 个条件：</p>
+<ul>
+<li>为了朋友立场违背自身意愿</li>
+<li>违背朋友意愿</li>
+</ul>
+<p>首先考虑割的 \(2\) 个点集为 \(A\) 与 \(B\) 显然分别代表 \(2\) 种观点。每个小朋友各自的观点分别连向应该在的点集</p>
+<p>显然会出现这种两个独立的情况。</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/m48et222.png" alt="" /></p>
+<p>我们现在引入条件 \(2\) ，与好朋友的矛盾冲突。</p>
+<p>显然，如果没有条件 \(2\) ，脑子正常的小朋友就不会违背自身意愿，我们可以理解为条件 \(2\) 牵动着条件 \(1\)。</p>
+<p>冲突的定义在这题分别为条件 \(1\) \(2\)，也就是说 <strong>朋友意见不和</strong> 那就是必然冲突。</p>
+<p>如果我们定义源点汇点为立场本身，那么直接连向源点汇点的边表示 <strong>自身意愿</strong>。</p>
+<p>我们转化一下 <strong>我们与汇源点的连边代表</strong> —— <strong>我们自己对自己要求的立场</strong></p>
+<p>我们代入情境，发现如果与矛盾边连边，那么就是 <strong>他人对我们要求的立场</strong> 或者 <strong>我们对他人要求的立场</strong>，考虑模型，如果是朋友却有矛盾，我们会出现一条<strong>双向边</strong>。</p>
+<p>这里考虑反证法：如果是单向边，那么不符合对称性，如果不符合对称性，图本身并不存在 \((A,B)\) 通路，不会有冲突。</p>
+<p>于是也许会变成如下建图。</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/m795v6ju.png" alt="" /></p>
+<p>那么如何对最小冲突求解呢</p>
+<p>解决条件 \(1\) 我们直接割边改变自己立场</p>
+<p>解决条件 \(2\) 我们改变二者中一人矛盾的立场所以也是割边</p>
+<p>那么最小冲突，就是 <strong>最小割</strong>。</p>
+<p>代码如下：</p>
+<pre><code class="language-cpp">#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;iostream&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;queue&gt;
+
+using namespace std;
+
+int n,m,s=0,t;
+
+struct Rey
+{
+	int nxt,to,val;
+}e[1000000];
+
+int head[3005],cnt=1;
+int H[3005],cur[3005];
+
+const int inf=1&lt;&lt;30; 
+
+void add(int u,int v,int w)
+{
+	e[++cnt].nxt=head[u];
+	head[u]=cnt;
+	e[cnt].to=v;
+	e[cnt].val=w;
+}
+
+queue &lt;int&gt; q;
+
+bool bfs()
+{
+	memset(H, -1 ,sizeof(H));
+	H[s]=0;
+	q.push(s);
+	cur[s]=head[s];
+	while(!q.empty())
+	{
+		int now = q.front();q.pop();
+		for(int i=head[now];i;i=e[i].nxt)
+		{
+			int go=e[i].to;
+			if(H[go]==-1 &amp;&amp; e[i].val&gt;0)
+			{
+				H[go] = H[now]+1;
+				cur[go] = head[go];
+				q.push(go);
+			}
+		}
+	}
+	if(H[t] == -1)return 0;
+	else return 1;
+}
+
+int dfs(int x,int s)
+{
+	if(x == t)return s;
+	int flow=0,c=0;
+	for(int i = cur[x]; i&amp;&amp;s ; i=e[i].nxt)
+	{
+		cur[x]=i;
+		int go = e[i].to;
+		if(e[i].val&gt;0&amp;&amp; H[go] == H[x]+1)
+		{
+			c=dfs(go,min(s,e[i].val));
+			if(!c){H[go]=inf;continue;}
+			e[i].val-=c;
+			e[i^1].val+=c;
+			flow+=c;
+			s-=c;
+		}
+	}
+	return flow;
+}
+
+int ans;
+
+void Dinic()
+{
+	while(bfs())
+	{
+		ans+=dfs(s,inf);
+	}
+	return ;
+}
+
+int main()
+{
+	scanf(&quot;%d %d&quot;,&amp;n,&amp;m);
+	t=n+1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x;
+		scanf(&quot;%d&quot;,&amp;x);
+		if(x){add(s,i,1);add(i,s,0);}
+		else {add(i,t,1);add(t,i,0);}
+	}
+	for(int i=1;i&lt;=m;i++)
+	{
+		int x,y;
+		scanf(&quot;%d %d&quot;,&amp;x,&amp;y);
+		add(x,y,1);add(y,x,0);add(y,x,1);add(x,y,0);
+	}
+	Dinic(); 
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+<hr />
+<ul>
+<li><h2><a href="https://www.luogu.com.cn/problem/P1361">Luogu P1361 小M的作物</a></h2>
+</li>
+</ul>
+<p>这又是一个二者择其一的模型。</p>
+<p>与上面一题类似，我们考虑将 \(2\) 块田地分为 \(2\) 个集合。</p>
+<p>对于独立的作物，我们分别向源汇点连边表示贡献值。</p>
+<p>考虑操作 <strong>割</strong> ，毕竟二者择其一，那么显然割掉各店与 \(A\) ， \(B\) 分别的连边表示不这么种。</p>
+<p>那么我们只需要考虑 <strong>作物集合</strong> 带来的额外收益如何考虑。</p>
+<p>首先显然最优解就是 <strong>总收益减去最小割</strong>。</p>
+<p>首先我们观察根据每个点建立的模型：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/qklqq387.png" alt="" /></p>
+<p>对于一个点集 \(\{u,v,w\}\) 只要任意一点不种在一起，该集合的额外收益都无效。</p>
+<p>如果要求最小割，那么我们必须在割完后不能再让图从 \(A\rightarrow B\) 连通。</p>
+<p>所以对于一个点集，割任何一个不同的方向的边都会导致收益消失，如果都是同一方向那也会让另一方向的收益消失。我们不能对各连再连边。</p>
+<p>为了体现<strong>点集</strong>的特性，我们<strong>抽象</strong>地开一个<strong>虚点</strong>将一个集合表示为一个<strong>点</strong>。所以会出现如下情况：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/8xpu4acm.png" alt="" /></p>
+<p>显然如果任何一个点不一，\(C1,C2\) 都会被割断，因为要变成不连通的情况。如果方向都一样，那么也要割断另一边的那一条，这样也会不联通，但是<strong>点与点集</strong>之间是不能割边的，因为这样也会不联通，但是这不是合法操作，所以我们可以设置虚点与点之间的边为 \(+\infty \)</p>
+<p>这样建模就结束了。</p>
+<p>代码如下：</p>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+
+using namespace std;
+
+const int INF=2147483646; 
+
+int n,m;
+int head[1000005];
+struct Rey
+{
+	int nxt,to,val;
+}e[5000005];
+int sum,cnt=1;
+int s,t;
+
+queue&lt;int&gt; q;
+
+int k,c1,c2;
+
+int H[1000005],cur[1000005];
+
+inline void add(int u,int v,int w)
+{
+	e[++cnt].nxt=head[u],e[cnt].to=v,e[cnt].val=w,head[u]=cnt;
+	e[++cnt].nxt=head[v],e[cnt].to=u,e[cnt].val=0,head[v]=cnt;
+}
+
+inline bool bfs()
+{
+	while(!q.empty())q.pop();
+	memset(H,-1,sizeof(H));
+	H[s]=0;
+	q.push(s);
+	cur[s]=head[s];
+	while(!q.empty())
+	{
+		int now=q.front();
+		q.pop();
+		for(int i=head[now];i;i=e[i].nxt)
+		{
+			int go=e[i].to;
+			if(e[i].val&gt;0&amp;&amp;H[go]==-1)
+			{
+				H[go]=H[now]+1;
+				q.push(go);
+				cur[go]=head[go];
+				if(go==t)return 1;
+			}
+		}
+	}
+	if(H[t]==-1)return 0;
+	else return 1;
+}
+
+inline int dfs(int x,int s)
+{
+	if(x==t)return s;
+	int res=0,c=0;
+	for(int i=cur[x];i&amp;&amp;s;i=e[i].nxt)
+	{
+		cur[x]=i;
+		int go=e[i].to;
+		if(e[i].val&gt;0&amp;&amp;H[go]==H[x]+1)
+		{
+			c=dfs(go,min(s,e[i].val));
+			if(!c){H[go]=-1;continue;}
+			e[i].val-=c;
+			e[i^1].val+=c;
+			res+=c,s-=c;
+		}
+	}
+	return res;
+}
+
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);s=n+1;t=n+2;
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x;
+		scanf(&quot;%d&quot;,&amp;x);
+		add(s,i,x);sum+=x;
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x;
+		scanf(&quot;%d&quot;,&amp;x);
+		add(i,t,x);sum+=x;
+	}
+	scanf(&quot;%d&quot;,&amp;m);
+	for(int i=1;i&lt;=m;i++)
+	{
+		scanf(&quot;%d %d %d&quot;,&amp;k,&amp;c1,&amp;c2);sum+=c1+c2;
+		add(s,i+t,c1);add(i+t+m,t,c2); 
+		while(k--)
+		{
+			int x;scanf(&quot;%d&quot;,&amp;x);add(i+t,x,INF);add(x,i+t+m,INF); 
+		}
+	}
+	int dec=0;
+	while(bfs()){dec+=dfs(s,INF);}
+	printf(&quot;%d\n&quot;,sum-dec);
+	return 0;
+}
+</code></pre>
+<hr />
+<h1>费用流</h1>
+<p>我们给网络 \(G=(V,E)\) 每条边的容量 \(c(u,v)\) 的基础上再加上对于<strong>单位流量</strong>的费用 \(w(u,v)\)</p>
+<p>也就是说，当 \((u,v)\) 的流量为 \(f(u,v)\) 时需要花费 \(f(u,v)\times w(u,v)\) 的费用。</p>
+<p>一般来说，\(w(u,v)=-w(v,u)\)</p>
+<p>费用流问题一般就是让我们求：</p>
+<p>在 \(\displaystyle \max\sum_{(u,v)\in E}f(u,v)\) 的前提下保证 \(\displaystyle \min \sum_{(u,v)\in E} f(u,v)\times w(u,v)\)</p>
+<hr />
+<h2>SSP (Successive Shortest Path)</h2>
+<p>这是一个贪心算法，本质只是将最大流求增广路的过程改为 <strong>每次求单位费用最小的增广路进行增广</strong> ，直到不存在增广路。</p>
+<p>因为涉及到最短路相关的问题，所以这个算法对于负环非常敏感，我们后面会提到一些科技来解决负环问题。</p>
+<p>关于这个贪心的正确性，\(\texttt{OI-wiki}\) 仍然给出了详细的<a href="https://oi-wiki.org//graph/flow/min-cost/#_2">证明</a>。</p>
+<p>我们只略提一下：假设算法求出的前 \(i-1\) 条的最小费用为 \(f_{i-1}\) ，那么对于该算法再求出一条最短增广路得到 \(\min\{f_{i}\}\) ,如果该 \(f_i\) 不是最优，那么显然对于如果存在的更优的 \(f_i&#x27;\) ，\(f_i&#x27;-f_{i-1}\) 不会是最短增广路， 那只能出现负环，而对于负环：一是不能出现，二是<strong>即使存在负环，那 \(f_{i-1}\) 也不可能为前 \(i-1\) 的最小费用，因为我们只需要多往这个负圈流，费用就会更小。</strong> 所以贪心正确。</p>
+<p>这个算法实现非常简单，你只需要将 \(\texttt{EK}\) 和 \(\texttt{Dinic}\) 算法中的求增广路的过程加上一个 \(\texttt{SPFA}\) ,（因为负环所以不适用 \(\texttt{Dijkstra}\) ）。</p>
+<p>代码：</p>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#include&lt;stack&gt;
+//#include&lt;bits/stdc++.h&gt;
+
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+//Tosaka Rin Suki~
+using namespace std;
+
+const int N=5005;
+const int M=50005;
+
+INL void read(int &amp;x)
+{
+	 x=0;int w=1;
+	 char ch=getchar();
+	 while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	 if(ch=='-')w=-1,ch=getchar();
+	 while(ch&gt;='0'&amp;&amp;ch&lt;='9')
+	 {x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();}
+	 x*=w;
+}
+
+INL int mx(int a,int b){return a&gt;b?a:b;}
+INL int mn(int a,int b){return a&lt;b?a:b;}
+
+struct Rey
+{
+	int nxt,to;
+	ll val,c;
+}e[M&lt;&lt;2];
+int cnt=-1,head[N];
+ll nowmn[N],pre[N];
+ll dis[N];
+bool vis[N];
+
+void add(int u,int v,ll w,ll c)
+{
+	e[++cnt].to=v;e[cnt].nxt=head[u];
+	e[cnt].val=c;e[cnt].c=w;
+	head[u]=cnt;
+}
+
+int n,m,s,t;
+
+bool SPFA()
+{
+	memset(dis,0x3f,sizeof(dis));
+	memset(vis,0,sizeof(vis));
+	queue &lt;int&gt; q;
+	q.push(s);
+	dis[s]=0;vis[s]=1;nowmn[s]=1ll&lt;&lt;60;
+	while(!q.empty())
+	{
+		int now=q.front();q.pop();
+		vis[now]=0;
+		for(int i=head[now];~i;i=e[i].nxt)
+		{
+			if(e[i].c&lt;=0)continue;
+			int go=e[i].to;
+			if(dis[go]&gt;dis[now]+e[i].val)
+			{
+				dis[go]=dis[now]+e[i].val;
+				nowmn[go]=min(nowmn[now],e[i].c);
+				pre[go]=i;
+				if(!vis[go])
+				{
+					q.push(go);	vis[go]=1;
+				}
+			}
+		}
+	}
+	if(dis[t]==4557430888798830399)
+	{
+		return 0;
+	}
+	else return 1;
+}
+
+ll ans1,ans2;
+
+void SSP()
+{
+	while(SPFA())//改为 SPFA
+	{
+		int to=t;
+		ans1+=nowmn[t];
+		ans2+=1ll*dis[t]*nowmn[t];
+		int now=0;
+		while(to!=s)
+		{
+			now=pre[to];
+			e[now].c-=nowmn[t],e[now^1].c+=nowmn[t];
+			to=e[now^1].to;
+		}
+	}
+}
+
+int main()
+{
+	//freopen(&quot;.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;.out&quot;,&quot;w&quot;,stdout);
+	read(n);read(m);read(s);read(t);
+	memset(head,-1,sizeof(head));
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u,v;
+		ll w,c;
+		read(u);read(v);
+		scanf(&quot;%lld %lld&quot;,&amp;w,&amp;c);
+		add(u,v,w,c);
+		add(v,u,0,-c);
+	}
+	SSP();
+	printf(&quot;%lld %lld\n&quot;,ans1,ans2);
+	return 0;
+}
+</code></pre>
+<hr />
+<h2>Primal-Dual 原始对偶算法</h2>
+<p><del>如果您是 &quot;关于 SPFA 它已经死了&quot; 说法的信徒，那么可以去学习这个算法，博主比较菜，不会。</del></p>
+<p><a href="https://oi-wiki.org//graph/flow/min-cost/#primal-dual">推荐阅读</a></p>
+<p>不过这个还不是消圈算法，我们来看一下消圈算法。</p>
+<hr />
+<h2>费用流消圈</h2>
+<p>如果一个网络流中求出的最小费用最大流中存在一条增广路有负权路径，那么这条最大流不合法，因为在这个残量网络上我们可以改流至这条负权路减少费用。不过反过来思考，我们可以转而利用这个思路。</p>
+<p>我们只需要将流尽可能地分到这些负权路径，直到不可再分，发现负环不再存在。</p>
+<p>笔者不是很熟练这个算法。因为貌似还有一种黑科技可以解决负环问题，我们在下文会提到。</p>
+<hr />
+<h1>上下界网络流</h1>
+<p>上下界网络流是一般网络流建模题的最重要一步。</p>
+<p>一般来说，按字面意思来看，本质就是为流量设置上界以外还要求了下界。</p>
+<p>设容量限制 \(c(u,v)\) 与流量下界 \(b(u,v)\) ，要求边流量 \(b(u,v)\leq f(u,v)\leq c(u,v)\) 。</p>
+<p>同时满足继续网络流基本性质。</p>
+<hr />
+<h2>无源汇上下界可行流</h2>
+<p>不给定源汇点，询问对于有上下界的网络，是否存在方案使得每条边符合流量平衡并满足上下界。</p>
+<p>我们首先考虑上界，对于每条边我们设置初始流量 \(f_0(u,v)=b(u,v)\)</p>
+<p>显然，初始情况很有可能是不符合流量平衡的，所以我们设对于点 \(u\) 初始的 流入流量减去流出流量为 \(\delta(u)\)</p>
+<ul>
+<li>\(\delta(u)=0\) 流量平衡</li>
+<li>\(\delta(u)&gt;0\) 入流 \(&gt;\) 出流，我们添加流向 \(u\) 的边，流量为 \(|\delta(u)|\)</li>
+<li>\(\delta(u)&lt;0\) 出流 \(&lt;\) 入流，我们添加流出 \(u\) 的边，流量为 \(|\delta(u)|\)</li>
+</ul>
+<p>我们发现，如果给原网络并上这些附加边的流，就是一个可行方案，所以我们跑最大流，如果这些边满流，则存在方案。</p>
+<p>对于上界的判定，我们在初始条件时先建好 \((u,v)&#x27;\) 使得流量为 \(b(u,v)-c(u,v)\) 防止溢出。</p>
+<hr />
+<h2>有源汇上下界可行流</h2>
+<p>考虑 \((S,T)\) 的上界为 \(+\infty\) 下界为 \(0\)</p>
+<p>转换成无源汇上下界可行流。</p>
+<hr />
+<h2>有源汇上下界最大流</h2>
+<p>我们先做可行流。</p>
+<p>然后删去合并的边求残量网络，然后再 <strong>在残量网络上</strong> 跑 \((S,T)\) 的最大流。</p>
+<p>然后记得答案是可行流流量和残量网络上的最大流流量的和。</p>
+<hr />
+<h2>有源汇上下界最小流</h2>
+<p>同理，先退流，然后求残量网络。</p>
+<p>然后跑 \((T,S)\) 的最大流，可行流减去最大流就是答案。</p>
+<hr />
+<h2>上下界网络流消圈</h2>
+<p>这就是我们提到的黑科技。</p>
+<p>参考 <a href="https://www.luogu.com.cn/problem/P7173">Luogu P7173 【模板】有负圈的费用流</a></p>
+<p>我们考虑一个等效的情况：对于一个边如果满流 \(c\) ，退流 \(c-f\) 就相当于流了 \(f\)。</p>
+<p>对于负权边 \((u,v)\) \(w&lt;0\)</p>
+<p>我们可以先满流，然后退流，退流的时候权值为 \(-w\)，这样程序执行的流量就为正权了。</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/qq1cmw82.png" alt="" /></p>
+<p>操作可以用上下界网络流解决。</p>
+<hr />
+<h2>小结</h2>
+<p>其实上下界网络流就已经不再设计算法内容了，更多的是建模思路。</p>
+<p>对于网络流模型的建立实在太多太多，最经典的莫过于<a href="https://www.luogu.com.cn/problem/list?keyword=&amp;tag=332&amp;page=1">网络流24题</a>。</p>
+<p>对于建模的思考，我们可以参考 <a href="https://files.cnblogs.com/files/reywmp/%E5%9B%BD%E5%AE%B6%E9%9B%86%E8%AE%AD%E9%98%9F2016%E8%AE%BA%E6%96%87%E9%9B%86.7z">2016国家集训队论文</a> 《网络流的一些建模方法》——姜志豪 东营市胜利第一中学</p>
+<hr />
+<p>就这样先完结吧，其实还有很多要学的。</p>
+<hr />
+<p>\[
+\text{网络流部分}\texttt{——2021.01.25~28} \text{写在笔记本电脑前}
+\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>\(\text{OI Wiki}\) - <a href="https://oi-wiki.org/graph/flow/">网络流部分</a></li>
+<li>\(\text{Wikipedia}\) - <a href="https://en.wikipedia.org/wiki/Maximum_flow_problem">最大流问题</a></li>
+</ul>
+</blockquote>
+</div></section><section id="en"><h1>Learning network flow</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p><del>Press-ganged into writing this one.</del></p>
+<hr />
+<h1>Basic definitions of network flow</h1>
+<p>Network flow covers a whole family of graph algorithms. What makes it worth studying is how many seemingly unrelated problems can be modeled with it.</p>
+<hr />
+<h2>Networks</h2>
+<p>I'll start with the definition from <a href="https://zh.wikipedia.org/wiki/%E7%BD%91%E7%BB%9C%E6%B5%81#%E6%B5%81%E5%AE%88%E6%81%92">\(\texttt{wiki}\)</a>.</p>
+<blockquote>
+<p>In <a href="https://zh.wikipedia.org/wiki/%E5%9C%96%E8%AB%96">graph theory</a>, a <strong>network flow</strong> assigns <strong>flow</strong> to a <a href="https://zh.wikipedia.org/wiki/%E5%9B%BE">directed graph</a> whose edges each have a <strong>capacity</strong>. The flow along an edge must not exceed its capacity. In <a href="https://zh.wikipedia.org/wiki/%E9%81%8B%E7%B1%8C%E5%AD%B8">operations research</a>, this directed graph is usually called a network.</p>
+</blockquote>
+<p>A network is a directed graph \(G=(V,E)\). Here the edge weight \(c=(u,v),[(u,v)\in E]\) measures capacity, rather than the edge's value. If \(u,v\) have no connecting edge, take \(c_{(u,v)}=0\).</p>
+<p>A network has a source \(S\) and a sink \(T\), with \([S,T\in V]\).</p>
+<p>Picture a shipping network. A factory \((S)\) keeps producing goods, and a company \((T)\) receives them. The journey is too long for direct delivery, so parcels pass through transfer stations \((u_i) (v_i)\). There is limited room at each station: the whole shipment cannot pass through at once. That's the idea behind capacity \((\texttt{capacity}) (c_{(u,v)})\).</p>
+<hr />
+<h2>Flow</h2>
+<p>A flow \((\texttt{flow})\) is a real-valued function on edges, or ordered pairs of vertices. Write it as \(f(u,v)\space (u,v\in V)\).</p>
+<p>The <strong>flow on an edge</strong> is \(f(u,v)\). Its <strong>residual capacity</strong> is \(c(u,v)-f(u,v)\): how much more can we send? The value of the flow through the entire network is the sum leaving the source \(S\):
+\[
+\sum_{(S,v)\in E}f(S,v)
+\]</p>
+<p>Define the function by
+\[
+f(u,v)=\left\{\begin{aligned} &amp;f(u,v)&amp;(u,v)\in E\\ &amp;-f(v,u)&amp;(v,u)\in E \end{aligned}\right.
+\]
+We also have
+\[
+f(u,v)=0[(u,v),(v,u)\notin E]
+\]
+The following conventions apply:</p>
+<ul>
+<li>\(f(u,v) \leq c(u,v)\)</li>
+<li>\(\forall x\in \complement_V\{S,T\} , f(u,x)=f(x,v)\). From the definition of the overall flow value, \(\sum_{(u,x)\in E}f(u,x)=\sum_{(x,v)\in E}f(x,v)\).</li>
+<li>Also recall the condition above, \(f(u,v)=-f(v,u)\).</li>
+</ul>
+<p>These are the <strong>capacity constraint</strong>, <strong>flow conservation</strong>, and <strong>skew symmetry</strong>.</p>
+<p>Back to the factory. Goods are pouring out, and the couriers start moving \(( \texttt{flow} )(f(u,v))\). Limited space means some parcels have to wait before continuing (<strong>capacity</strong>). Sending a parcel back to the previous station undoes work done in the forward direction (<strong>skew symmetry</strong>). The couriers account for everything: whatever enters an intermediate station must eventually leave it, all the way to the receiving company (\(T\)). That's <strong>flow conservation</strong>. To assess how the whole delivery operation is doing, we count the combined throughput: the <strong>value of the network flow</strong>.</p>
+<hr />
+<p>The four main kinds of network-flow problems I'll cover are <strong>maximum flow</strong>, <strong>minimum cut</strong>, <strong>minimum-cost flow</strong>, and <strong>flow with lower and upper bounds</strong>.</p>
+<p>Let's take them one at a time.</p>
+<hr />
+<h1>Maximum flow</h1>
+<p>Maximum flow is the starting point for network-flow problems.</p>
+<p>The problem asks for the greatest flow we can send from the source to the sink.</p>
+<p><a href="https://en.wikipedia.org/wiki/Maximum_flow_problem">\(\texttt{wikipeida}\)</a> has a fairly comprehensive table of maximum-flow algorithms. I've borrowed it for the notes below. Please bear with me if I've missed something.</p>
+<p><strong>The table is a quick tour. I'll work through several algorithms in more detail afterward.</strong></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:center">\(\texttt{algorithm}\)</th>
+  <th style="text-align:center">\(\texttt{complexity}\)</th>
+  <th style="text-align:center">\(\texttt{About}\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:center">Linear programming</td>
+  <td style="text-align:center">/</td>
+  <td style="text-align:center">Formulate the problem as a linear program; see <a href="https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem#Linear_program_formulation">the formulation</a>.</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Ford-Fulkerson}\)</td>
+  <td style="text-align:center">\(O(E\times f_{max})\)</td>
+  <td style="text-align:center">Greedily find augmenting paths until the flow is maximal. Its running time and termination guarantees depend on the setting.</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Edmonds-Karp}\)</td>
+  <td style="text-align:center">\(O(VE^2)\)</td>
+  <td style="text-align:center">A \(\texttt{Ford-Fulkerson}\) method using BFS. <strong>Always choose a shortest augmenting path</strong>; its length never decreases, giving a bound on the process.</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Dinic}\)</td>
+  <td style="text-align:center">\(O(V^2E)\)</td>
+  <td style="text-align:center">At each phase, run BFS to assign each vertex a level \(H_i\). Find a blocking flow using the levels. Stop when <strong>the sink \(T\) has no level</strong>.</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Dinic with Dynamic Trees}\)</td>
+  <td style="text-align:center">\(O(VE\log{V})\)</td>
+  <td style="text-align:center">I haven't learned this one. <del>It's still Dinic, but I don't know dynamic trees.</del></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Malhotra, Kumar, Maheshwari(MKM)}\)</td>
+  <td style="text-align:center">\(O(V^3)\)</td>
+  <td style="text-align:center">Limited to acyclic graphs. <a href="https://www.sciencedirect.com/science/article/abs/pii/0020019078900169?via%3Dihub">\(\texttt{Paper}\)</a></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Improved Shortest Augment Path(ISAP)}\)</td>
+  <td style="text-align:center">\(O(V^2E)\)</td>
+  <td style="text-align:center"><del>That name has a whiff of SPFA.</del> I think of \(\texttt{ISAP}\) as an optimization of \(\texttt{Dinic}\). Recomputing every \(H_i\) when looking for augmenting paths can waste work. The labels encode levels, so during DFS we can <strong>relabel a vertex as soon as it has no outgoing edge along which to augment</strong>. Keep augmenting greedily using the minimum label; my shorthand stopping description was “until a vertex has been visited twice.”</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{KRT (King, Rao, Tarjan)}\)</td>
+  <td style="text-align:center">\(\displaystyle O(VE\log_{\frac{E}{V\log V}}V)\)</td>
+  <td style="text-align:center">This looks impressive. I don't know how to do it! <img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="Startled" /></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Binary blocking flow algorithm}\)</td>
+  <td style="text-align:center">\(O(E\times \min\{V^{\frac{2}{3}},E^{\frac{1}{2}}\}\times\log{\frac{V^2}{E}}\times \log U)\)</td>
+  <td style="text-align:center">The complexity parameter \(U\) depends on \(c_{max}\). This looks pretty amazing too! <img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="Startled" /></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{James B Orlin&#x27;s + KRT (King, Rao, Tarjan)}\)</td>
+  <td style="text-align:center">\(O(VE)\)</td>
+  <td style="text-align:center">A case analysis keeps the running time at the stated bound. How on earth did they come up with that? <img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="Startled" /><img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="Startled" /><img src="https://cdn.luogu.com.cn/upload/pic/62234.png" alt="Startled" /></td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{Push-Relabel}\)</td>
+  <td style="text-align:center">\(O(V^2E)\)</td>
+  <td style="text-align:center">I'm new to preflow-push, but here is my understanding. Temporarily <strong>relax flow conservation</strong> and allow inflow to exceed outflow. The excess \(\delta(u)\) is called <strong>excess flow</strong>. A height function \(h(i)\) allows excess to move downhill. Relabel the vertex if it cannot push. If \(u\) has excess, then along \((u,v),[h(u)=h(v)+1]\) push as much as possible from \(u\) to \(v\). If \((u,v)\) is saturated, remove it from consideration. Eventually the remaining excess flows back to \(S\), <strong>flow conservation</strong> is restored, and the maximum flow is \(\delta(T)\).</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\texttt{HLPP}\)</td>
+  <td style="text-align:center">\(O(n^2\sqrt{m})\)</td>
+  <td style="text-align:center">Improve the upper bound by <strong>giving priority to the highest overflowing vertex</strong>. Pick the highest vertex \(u\) with excess and push along all its eligible outgoing edges.</td>
+</tr>
+</tbody>
+</table>
+<p>Let's work through a few of the basic algorithms.</p>
+<p>I'll add the others once I've learned them better.</p>
+<p>First, two definitions that come up throughout maximum flow.</p>
+<h2>Residual network</h2>
+<p>The remaining capacity of an edge is \(c_f(u,v)=c(u,v)-f(u,v)\).</p>
+<p>The residual network \(G_f\) consists of the edges satisfying \(c_f(u,v)&gt;0\).</p>
+<p><strong>An edge in the residual network \(G_f\) need not belong to the original graph \(G\). In particular, the residual network can contain reverse edges.</strong></p>
+<hr />
+<h2>Augmenting paths</h2>
+<p>An augmenting path is a path in the residual network from \(S\) to \(T\).</p>
+<p>We keep augmenting and updating the residual network. Once no augmenting path remains, the flow is optimal.</p>
+<p>The question is how to find these paths using the structure of the network.</p>
+<p>This is where the individual algorithms differ.</p>
+<hr />
+<h2>Ford-Fulkerson</h2>
+<p>The basic idea is to find augmenting paths. Because of the concerns about complexity and correctness, I'll jump to the improved EK version.</p>
+<hr />
+<h2>Edmonds–Karp (EK, the “kinetic energy” algorithm)</h2>
+<p>This builds on \(\texttt{Ford-Fulkerson}\). Use BFS to find an augmenting path and update the network after each augmentation.</p>
+<ul>
+<li>For the path found by BFS, update the residual capacities by subtracting the flow just sent.</li>
+<li>Choose a shortest augmenting path. The most we can add is the smallest residual capacity on it.</li>
+<li>Repeat BFS until we can no longer augment.</li>
+</ul>
+<p>A first choice of path does not always lead directly to an optimal flow.</p>
+<p>Here the clever modeling trick is to use <strong>reverse edges</strong>, exploiting skew symmetry.</p>
+<p>Consider the following example:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/q9xvt25c.png" alt="" /></p>
+<p>Take \(S=1\) and \(T=4\) in the graph above.</p>
+<p>If we go straight along \(1\rightarrow 2 \rightarrow 3 \rightarrow 4\), it looks as though no more flow can get through, giving \(flow_{max}=5\). We can see by eye that this is wrong. The computer needs an operation that lets it revisit the choice.</p>
+<p>Computers can explore many possibilities without getting tired. Give the algorithm an <strong>undo move</strong>, as in a board game, and it can keep looking. That's what the <strong>reverse edge</strong> provides through <strong>skew symmetry</strong>.</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/85cf5h6v.png" alt="" /></p>
+<p>Add the reverse edge \(3\rightarrow 2\). Now we can undo the step \(2\rightarrow 3\). The resulting walk is \(1\rightarrow {\color{red}2\rightarrow 3\rightarrow 2} \rightarrow 4\); the opposing traversals cancel at \((3,2)\). The flow splits into \(1\rightarrow 3\rightarrow 4,1\rightarrow 2\rightarrow 4\), giving \(flow_{max}=10\).</p>
+<p>The algorithm can explore the reverse edges along with the forward ones, making the missing augmentations available.</p>
+<p>The argument is short. For an edge \((x,y)\) with \(f(x,y)&gt;0\), skew symmetry gives \(f(y,x)&lt;0\). Thus \(f(y,x)&lt;c(u,x)\), allowing the algorithm to traverse the reverse edge.</p>
+<p>Some implementation details:</p>
+<ul>
+<li>Initialize the edge counter to <code>cnt=1;</code>. The first forward edge gets index \(2\) and its reverse gets \(3\). So <strong>forward edges have even indices and reverse edges odd indices</strong>. If <code>u</code> is the current edge, <code>u xor 1</code> gives its reverse. With an adjacency matrix, use <code>e[x][y]</code> and <code>e[y][x]</code>.</li>
+<li>During BFS, assign flow along a shortest eligible route. Other routes can be explored in later iterations.</li>
+<li>If no flow reaches the sink, there is no augmenting path. Otherwise, remember to update the residual network \(G_f\).</li>
+<li>Add the minimum residual capacity on the path to the answer; that is the feasible amount to send.</li>
+</ul>
+<p>You can look up an implementation on Baidu. My EK code is a bit messy.</p>
+<hr />
+<h2>Dinic</h2>
+<p>This might be one of the most popular network-flow algorithms because it's fairly easy to write. Its constant factor can be large, but contest setters rarely push that too hard, so it's a reasonable first choice.</p>
+<p>As in the table, \(\texttt{Dinic}\) assigns each vertex a height \(H_i\). Set \(H_S=0\) and give every edge length \(1\). A vertex's shortest distance from the source is its height \(H\).</p>
+<p>Here is what I like about \(\texttt{Dinic}\):</p>
+<ul>
+<li><strong>Early exit.</strong> Once BFS fails to label the sink, there is no connection and no reason to run the rest of the phase.</li>
+<li>The level graph still gives shortest augmenting paths: augment along an edge \((u,v)\) only if \(H_v=H_u+1\).</li>
+<li><strong>Augment along several paths.</strong> DFS can send any remaining allowance down another branch in the same call. Now our stream can fork and fight on several fronts at once.</li>
+<li><strong>Current-arc optimization.</strong> Like the <code>vis[]</code> array in shortest-path problems, remember where each search stopped so it does not keep retrying exhausted edges. Together with branching the flow, this lets us find the blocking flow quickly.</li>
+</ul>
+<p>Here is my implementation:</p>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#include&lt;stack&gt;
+//#include&lt;bits/stdc++.h&gt;
+
+#define INF (1ll&lt;&lt;60)
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+//Tosaka Rin Suki~
+using namespace std;
+
+INL void read(int &amp;x)
+{
+	 x=0;int w=1;
+	 char ch=getchar();
+	 while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	 if(ch=='-')w=-1,ch=getchar();
+	 while(ch&gt;='0'&amp;&amp;ch&lt;='9')
+	 {x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();}
+	 x*=w;
+}
+
+INL int mx(int a,int b){return a&gt;b?a:b;}
+INL int mn(int a,int b){return a&lt;b?a:b;}
+
+struct Rey
+{
+    int nxt,to;
+    ll val;
+}e[5000005];
+int n,m,s,t;
+int cnt=1,head[200005],now[200005];
+ll dis[200005];
+
+void add(int u,int v,ll w)
+{
+    e[++cnt].nxt=head[u];
+    e[cnt].to=v;
+    e[cnt].val=w;
+    head[u]=cnt;
+}
+
+bool bfs()//bfs 分层
+{
+    for(int i=1;i&lt;=n;i++)
+    {
+        dis[i]=INF;
+        if(i==s)dis[i]=0;
+    }
+    queue &lt;int&gt; q;
+    q.push(s);
+    now[s]=head[s];
+    while(!q.empty())
+    {
+        int u=q.front();q.pop();
+        for(int i=head[u];i;i=e[i].nxt)
+        {
+            int v=e[i].to;
+            if(e[i].val&gt;0&amp;&amp;dis[v]==INF)
+            {
+                q.push(v);
+                now[v]=head[v];
+                dis[v]=dis[u]+1;//分层
+                if(v==t){return 1;}
+            }
+        }
+    }
+    return 0;//未到达过 T
+}
+
+ll dfs(int x,ll s)//dfs 求增广路
+{
+    if(x==t)return s;
+    ll res=0;
+    ll C;
+    for(int i=now[x];i&amp;&amp;s;i=e[i].nxt)
+    {
+        now[x]=i;//当前弧优化
+        int v=e[i].to;
+        if(e[i].val&gt;0&amp;&amp;dis[v]==dis[x]+1)
+        {
+            C=dfs(v,min(s,e[i].val));
+            if(!C)
+            {
+                dis[v]=INF;
+            }
+            e[i].val-=C,e[i^1].val+=C;//重新统计
+            res+=C;
+            s-=C;
+        }
+    }
+    return res;
+}
+
+ll ans;
+
+int main()
+{
+	//freopen(&quot;P3376.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;P3376.out&quot;,&quot;w&quot;,stdout);
+    read(n);read(m);read(s);read(t);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u,v;
+        ll w;
+        read(u);read(v);scanf(&quot;%lld&quot;,&amp;w);
+        add(u,v,w);add(v,u,0);
+    }
+    while(bfs())
+    {
+        ans+=dfs(s,INF);
+    }
+    printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+<p>A note on the running time of \(\texttt{Dinic}\). The bound is \(O(V^2E)\). <strong>After a blocking-flow phase, \(H_i\) never decreases and \(H_T\) increases, so there are at most \(V-1\) phases. With the optimizations, a current-arc pointer advances at most \(E\) times across the edges in a phase, yielding \(O(V^2E)\) overall.</strong> In practice it rarely reaches the bound. For bipartite matching it is \(O(E\sqrt{V})\). The <a href="https://oi-wiki.org/graph/flow/max-flow/#_4">proof</a> on \(\texttt{OI-wiki}\) gives the details.</p>
+<hr />
+<h2>Improved Shortest Augment Path(ISAP)</h2>
+<p>As mentioned above, \(\texttt{ISAP}\) takes the ideas in \(\texttt{Dinic}\) further. It has an attractive running-time bound. I'll just outline how I implement it.</p>
+<p>\(\texttt{ISAP}\) also labels heights, but starts its BFS from \(T\rightarrow S\). Going forward, we augment only toward vertices whose label is \(1\) smaller than the current one.</p>
+<p>Instead of rebuilding all labels, relabel as part of the augmentation. After exhausting vertex \(u\), scan the eligible outgoing edges for the smallest \(H_v\), then set \(H_u=H_v+1\). If there is no such edge, set \(H_u=V\).</p>
+<p>Stop when \(H_S\geq V\).</p>
+<p>Besides current arcs, \(\texttt{ISAP}\) has the \(\texttt{GAP}\) or <strong>gap heuristic</strong>. Keep a count of the vertices at each level. If a level becomes empty, a gap has opened up and there is no augmenting path through it; the search can stop.</p>
+<hr />
+<h2>Push–relabel and HLPP</h2>
+<p><del>Haven't learned these yet. I'll come back to them.</del></p>
+<hr />
+<h1>Minimum cut</h1>
+<p>The minimum-cut theorem is quite approachable.</p>
+<p>First, the definitions.</p>
+<hr />
+<h2>Cuts</h2>
+<p>In a flow network \(G=(V,E)\), partition the vertex set \(V\) into \(2\) sets \(S_1\) and \(S_2\), with \(S\in S_1,T\in S_2\).</p>
+<p>Define the capacity of the cut \((S_1,S_2)\) as \(c(S_1,S_2)=\displaystyle\sum_{u\in S_1,v\in S_2}c(u,v)\).</p>
+<p>A minimum cut is a cut with the smallest \(c(S_1,S_2)\).</p>
+<hr />
+<h2>The max-flow min-cut theorem</h2>
+<p>The theorem states \(f(S_1,S_2)_{\max}=c(S_1,S_2)_{\min}\).</p>
+<p>Proof.</p>
+<p>In set notation, take \(f(X,Y)=\displaystyle \sum_{u\in X,v\in Y}f(u,v)-\displaystyle \sum_{u\in X,v\in Y}f(v,u)\leq \sum_{u\in X,v\in Y}f(u,v)\leq \sum_{u\in X,v\in Y} c(u,v)=c(X,Y)\).</p>
+<p><strong>In this proof I'm counting the directed flows leaving \(u\) and \(v\) separately. Earlier, skew symmetry helped represent reverse moves in the residual graph. Here the signed difference comes from flow balance across the sets; the accounting convention needs to change accordingly.</strong></p>
+<p>Now take a maximum flow.</p>
+<p>For the maximum flow \(f_{\max}\) there is no augmenting path. Use the cut between the vertices still reachable from the source and the remaining vertices. For every pair \((u,v)\) with \((u\in S_1, v\in S_2)\), the forward flow \(f(u,v)\) must saturate its edge, so \(f(u,v)=c(u,v)\). No flow can cross back in the reverse direction, so \(f(v,u)=0\).</p>
+<p>We therefore have</p>
+<p>\(f(S_1,S_2)_{\max}=\displaystyle \sum_{u\in X,v\in Y}f(u,v)-\displaystyle \sum_{u\in X,v\in Y}f(v,u)=\displaystyle \sum_{u\in X,v\in Y}c(u,v)-\displaystyle 0=c(S_1,S_2)_{\min}\)</p>
+<p>This gives the theorem.</p>
+<hr />
+<p>Once we know the theorem, we can solve minimum-cut problems with maximum flow.</p>
+<p>Let's look at a few models.</p>
+<ul>
+<li><h2><a href="https://www.luogu.com.cn/problem/P2057">Luogu P2057, Benevolent Voting (SHOI 2007) / Championship Survey (JLOI 2010)</a></h2>
+</li>
+</ul>
+<p>This is a textbook minimum-cut problem, but the first time I saw it I couldn't tell why a cut would help.</p>
+<p>The interesting part of network flow here is building the model.</p>
+<p>There are \(2\) kinds of conflict:</p>
+<ul>
+<li>Going against your own preference to agree with a friend.</li>
+<li>Disagreeing with a friend.</li>
+</ul>
+<p>Let the \(2\) sides of the cut be \(A\) and \(B\), representing the \(2\) possible opinions. Connect each child to the side they originally prefer.</p>
+<p>At this stage the two sides look independent.</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/m48et222.png" alt="" /></p>
+<p>Now bring in condition \(2\): a conflict with a close friend.</p>
+<p>Without condition \(2\), no child has a reason to abandon their own preference. Condition \(2\) is what makes condition \(1\) relevant.</p>
+<p>Conditions \(1\) and \(2\) describe the penalties; whenever <strong>friends disagree</strong>, a conflict is unavoidable.</p>
+<p>If the source and sink stand for the opinions themselves, an edge directly to one of them represents <strong>the child's own preference</strong>.</p>
+<p>Put another way, <strong>our edge to a terminal</strong> represents <strong>the position we would choose for ourselves</strong>.</p>
+<p>A friendship edge now represents <strong>the position someone else wants us to take</strong>, or <strong>the position we want them to take</strong>. If two friends might disagree, that edge needs to be <strong>bidirectional</strong>.</p>
+<p>To see why, suppose we only put in one direction. The relation would lose its symmetry, and a disagreement might leave no \((A,B)\) path to cut.</p>
+<p>The resulting network might look like this:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/m795v6ju.png" alt="" /></p>
+<p>How do we minimize the conflicts?</p>
+<p>For condition \(1\), cutting a terminal edge means changing one's own position.</p>
+<p>For condition \(2\), one friend ends up on the other side of a disagreement, which also cuts an edge.</p>
+<p>The minimum total conflict is therefore the <strong>minimum cut</strong>.</p>
+<p>My implementation:</p>
+<pre><code class="language-cpp">#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;iostream&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;queue&gt;
+
+using namespace std;
+
+int n,m,s=0,t;
+
+struct Rey
+{
+	int nxt,to,val;
+}e[1000000];
+
+int head[3005],cnt=1;
+int H[3005],cur[3005];
+
+const int inf=1&lt;&lt;30; 
+
+void add(int u,int v,int w)
+{
+	e[++cnt].nxt=head[u];
+	head[u]=cnt;
+	e[cnt].to=v;
+	e[cnt].val=w;
+}
+
+queue &lt;int&gt; q;
+
+bool bfs()
+{
+	memset(H, -1 ,sizeof(H));
+	H[s]=0;
+	q.push(s);
+	cur[s]=head[s];
+	while(!q.empty())
+	{
+		int now = q.front();q.pop();
+		for(int i=head[now];i;i=e[i].nxt)
+		{
+			int go=e[i].to;
+			if(H[go]==-1 &amp;&amp; e[i].val&gt;0)
+			{
+				H[go] = H[now]+1;
+				cur[go] = head[go];
+				q.push(go);
+			}
+		}
+	}
+	if(H[t] == -1)return 0;
+	else return 1;
+}
+
+int dfs(int x,int s)
+{
+	if(x == t)return s;
+	int flow=0,c=0;
+	for(int i = cur[x]; i&amp;&amp;s ; i=e[i].nxt)
+	{
+		cur[x]=i;
+		int go = e[i].to;
+		if(e[i].val&gt;0&amp;&amp; H[go] == H[x]+1)
+		{
+			c=dfs(go,min(s,e[i].val));
+			if(!c){H[go]=inf;continue;}
+			e[i].val-=c;
+			e[i^1].val+=c;
+			flow+=c;
+			s-=c;
+		}
+	}
+	return flow;
+}
+
+int ans;
+
+void Dinic()
+{
+	while(bfs())
+	{
+		ans+=dfs(s,inf);
+	}
+	return ;
+}
+
+int main()
+{
+	scanf(&quot;%d %d&quot;,&amp;n,&amp;m);
+	t=n+1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x;
+		scanf(&quot;%d&quot;,&amp;x);
+		if(x){add(s,i,1);add(i,s,0);}
+		else {add(i,t,1);add(t,i,0);}
+	}
+	for(int i=1;i&lt;=m;i++)
+	{
+		int x,y;
+		scanf(&quot;%d %d&quot;,&amp;x,&amp;y);
+		add(x,y,1);add(y,x,0);add(y,x,1);add(x,y,0);
+	}
+	Dinic(); 
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+<hr />
+<ul>
+<li><h2><a href="https://www.luogu.com.cn/problem/P1361">Luogu P1361, Little M's Crops</a></h2>
+</li>
+</ul>
+<p>This is another model where we choose one of two alternatives.</p>
+<p>As above, partition the \(2\) fields into \(2\) sets.</p>
+<p>For the individual crops, connect the vertices to the source and sink with capacities representing their benefits.</p>
+<p>Consider what a <strong>cut</strong> means. We choose one of two crops, so cutting a field's connection to \(A\) or \(B\) means giving up the benefit of that planting choice.</p>
+<p>What remains is to model the extra benefit from a <strong>group of crops</strong>.</p>
+<p>The objective is <strong>total potential benefit minus the minimum cut</strong>.</p>
+<p>First, look at the model for individual fields:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/qklqq387.png" alt="" /></p>
+<p>For a group \(\{u,v,w\}\), if even one field is planted differently, the group loses the corresponding bonus.</p>
+<p>After cutting, there must be no remaining path \(A\rightarrow B\).</p>
+<p>Cutting an edge in the other direction for any one member loses the group bonus; if all the fields choose the same direction, the bonus for the opposite direction is still lost. Adding more edges between fields one pair at a time does not express the condition.</p>
+<p>To represent a <strong>set of vertices</strong>, add an <strong>auxiliary vertex</strong> that stands for the <strong>whole group</strong>. The picture then becomes:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/8xpu4acm.png" alt="" /></p>
+<p>If the members disagree, both \(C1,C2\) have to be cut to disconnect the graph. If they all agree, only the opposite bonus edge must be cut. Cutting a <strong>field-to-group edge</strong> could also disconnect the graph, but it has no valid interpretation in the problem. Give those edges capacity \(+\infty \).</p>
+<p>That finishes the model.</p>
+<p>My implementation:</p>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+
+using namespace std;
+
+const int INF=2147483646; 
+
+int n,m;
+int head[1000005];
+struct Rey
+{
+	int nxt,to,val;
+}e[5000005];
+int sum,cnt=1;
+int s,t;
+
+queue&lt;int&gt; q;
+
+int k,c1,c2;
+
+int H[1000005],cur[1000005];
+
+inline void add(int u,int v,int w)
+{
+	e[++cnt].nxt=head[u],e[cnt].to=v,e[cnt].val=w,head[u]=cnt;
+	e[++cnt].nxt=head[v],e[cnt].to=u,e[cnt].val=0,head[v]=cnt;
+}
+
+inline bool bfs()
+{
+	while(!q.empty())q.pop();
+	memset(H,-1,sizeof(H));
+	H[s]=0;
+	q.push(s);
+	cur[s]=head[s];
+	while(!q.empty())
+	{
+		int now=q.front();
+		q.pop();
+		for(int i=head[now];i;i=e[i].nxt)
+		{
+			int go=e[i].to;
+			if(e[i].val&gt;0&amp;&amp;H[go]==-1)
+			{
+				H[go]=H[now]+1;
+				q.push(go);
+				cur[go]=head[go];
+				if(go==t)return 1;
+			}
+		}
+	}
+	if(H[t]==-1)return 0;
+	else return 1;
+}
+
+inline int dfs(int x,int s)
+{
+	if(x==t)return s;
+	int res=0,c=0;
+	for(int i=cur[x];i&amp;&amp;s;i=e[i].nxt)
+	{
+		cur[x]=i;
+		int go=e[i].to;
+		if(e[i].val&gt;0&amp;&amp;H[go]==H[x]+1)
+		{
+			c=dfs(go,min(s,e[i].val));
+			if(!c){H[go]=-1;continue;}
+			e[i].val-=c;
+			e[i^1].val+=c;
+			res+=c,s-=c;
+		}
+	}
+	return res;
+}
+
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);s=n+1;t=n+2;
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x;
+		scanf(&quot;%d&quot;,&amp;x);
+		add(s,i,x);sum+=x;
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x;
+		scanf(&quot;%d&quot;,&amp;x);
+		add(i,t,x);sum+=x;
+	}
+	scanf(&quot;%d&quot;,&amp;m);
+	for(int i=1;i&lt;=m;i++)
+	{
+		scanf(&quot;%d %d %d&quot;,&amp;k,&amp;c1,&amp;c2);sum+=c1+c2;
+		add(s,i+t,c1);add(i+t+m,t,c2); 
+		while(k--)
+		{
+			int x;scanf(&quot;%d&quot;,&amp;x);add(i+t,x,INF);add(x,i+t+m,INF); 
+		}
+	}
+	int dec=0;
+	while(bfs()){dec+=dfs(s,INF);}
+	printf(&quot;%d\n&quot;,sum-dec);
+	return 0;
+}
+</code></pre>
+<hr />
+<h1>Minimum-cost flow</h1>
+<p>In the network \(G=(V,E)\), an edge has both its capacity \(c(u,v)\) and a cost \(w(u,v)\) <strong>per unit of flow</strong>.</p>
+<p>Sending \(f(u,v)\) units of flow along \((u,v)\) therefore costs \(f(u,v)\times w(u,v)\).</p>
+<p>The usual convention is \(w(u,v)=-w(v,u)\).</p>
+<p>A typical minimum-cost flow problem asks for the following:</p>
+<p>Subject to \(\displaystyle \max\sum_{(u,v)\in E}f(u,v)\), achieve \(\displaystyle \min \sum_{(u,v)\in E} f(u,v)\times w(u,v)\).</p>
+<hr />
+<h2>SSP (Successive Shortest Path)</h2>
+<p>This is a greedy algorithm. Change the search in ordinary maximum flow so that <strong>each augmentation takes a path of minimum cost per unit of flow</strong>. Continue until no augmenting path remains.</p>
+<p>Since we need shortest paths, negative cycles matter a great deal. I'll mention a technique for dealing with them later.</p>
+<p>\(\texttt{OI-wiki}\) gives a detailed <a href="https://oi-wiki.org//graph/flow/min-cost/#_2">proof</a> of this greedy choice.</p>
+<p>Here is my sketch. Suppose the first \(i-1\) augmentations have minimum cost \(f_{i-1}\). A shortest augmenting path then gives \(\min\{f_{i}\}\). If \(f_i\) were not optimal and a better \(f_i&#x27;\) existed, the difference \(f_i&#x27;-f_{i-1}\) would contradict the shortest-path choice unless a negative cycle were involved. The argument assumes no such cycle. <strong>If one were available, \(f_{i-1}\) would already fail to be minimal for the first \(i-1\) augmentations, since sending extra flow around that cycle could reduce its cost.</strong> That gives the greedy argument.</p>
+<p>The implementation is short: use \(\texttt{SPFA}\) when looking for an augmenting path in \(\texttt{EK}\) or \(\texttt{Dinic}\). With the negative costs involved, plain \(\texttt{Dijkstra}\) is unsuitable.</p>
+<p>Code:</p>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#include&lt;stack&gt;
+//#include&lt;bits/stdc++.h&gt;
+
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+//Tosaka Rin Suki~
+using namespace std;
+
+const int N=5005;
+const int M=50005;
+
+INL void read(int &amp;x)
+{
+	 x=0;int w=1;
+	 char ch=getchar();
+	 while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	 if(ch=='-')w=-1,ch=getchar();
+	 while(ch&gt;='0'&amp;&amp;ch&lt;='9')
+	 {x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();}
+	 x*=w;
+}
+
+INL int mx(int a,int b){return a&gt;b?a:b;}
+INL int mn(int a,int b){return a&lt;b?a:b;}
+
+struct Rey
+{
+	int nxt,to;
+	ll val,c;
+}e[M&lt;&lt;2];
+int cnt=-1,head[N];
+ll nowmn[N],pre[N];
+ll dis[N];
+bool vis[N];
+
+void add(int u,int v,ll w,ll c)
+{
+	e[++cnt].to=v;e[cnt].nxt=head[u];
+	e[cnt].val=c;e[cnt].c=w;
+	head[u]=cnt;
+}
+
+int n,m,s,t;
+
+bool SPFA()
+{
+	memset(dis,0x3f,sizeof(dis));
+	memset(vis,0,sizeof(vis));
+	queue &lt;int&gt; q;
+	q.push(s);
+	dis[s]=0;vis[s]=1;nowmn[s]=1ll&lt;&lt;60;
+	while(!q.empty())
+	{
+		int now=q.front();q.pop();
+		vis[now]=0;
+		for(int i=head[now];~i;i=e[i].nxt)
+		{
+			if(e[i].c&lt;=0)continue;
+			int go=e[i].to;
+			if(dis[go]&gt;dis[now]+e[i].val)
+			{
+				dis[go]=dis[now]+e[i].val;
+				nowmn[go]=min(nowmn[now],e[i].c);
+				pre[go]=i;
+				if(!vis[go])
+				{
+					q.push(go);	vis[go]=1;
+				}
+			}
+		}
+	}
+	if(dis[t]==4557430888798830399)
+	{
+		return 0;
+	}
+	else return 1;
+}
+
+ll ans1,ans2;
+
+void SSP()
+{
+	while(SPFA())//改为 SPFA
+	{
+		int to=t;
+		ans1+=nowmn[t];
+		ans2+=1ll*dis[t]*nowmn[t];
+		int now=0;
+		while(to!=s)
+		{
+			now=pre[to];
+			e[now].c-=nowmn[t],e[now^1].c+=nowmn[t];
+			to=e[now^1].to;
+		}
+	}
+}
+
+int main()
+{
+	//freopen(&quot;.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;.out&quot;,&quot;w&quot;,stdout);
+	read(n);read(m);read(s);read(t);
+	memset(head,-1,sizeof(head));
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u,v;
+		ll w,c;
+		read(u);read(v);
+		scanf(&quot;%lld %lld&quot;,&amp;w,&amp;c);
+		add(u,v,w,c);
+		add(v,u,0,-c);
+	}
+	SSP();
+	printf(&quot;%lld %lld\n&quot;,ans1,ans2);
+	return 0;
+}
+</code></pre>
+<hr />
+<h2>The primal–dual algorithm</h2>
+<p><del>If you subscribe to the school of “SPFA is dead,” this is one to learn. I haven't mastered it myself.</del></p>
+<p><a href="https://oi-wiki.org//graph/flow/min-cost/#primal-dual">Suggested reading</a></p>
+<p>That still isn't cycle canceling, though. Let's look at cycle canceling next.</p>
+<hr />
+<h2>Cycle canceling for minimum-cost flow</h2>
+<p>Suppose a flow we thought had minimum cost still offers a cheaper rerouting in its residual network. Sending flow along that rerouting would lower the cost, so the original flow could not have been optimal. We can turn this observation into an algorithm.</p>
+<p>Push as much flow as possible around each negative-cost cycle until no further such adjustment is possible. At that point there are no negative cycles left.</p>
+<p>I haven't had much practice with this algorithm. There's another neat trick for dealing with negative cycles, which I'll get to below.</p>
+<hr />
+<h1>Flows with lower and upper bounds</h1>
+<p>Flows with lower and upper bounds are an important step in modeling network-flow problems.</p>
+<p>In addition to an upper capacity, an edge can require a minimum flow.</p>
+<p>Let the capacity be \(c(u,v)\) and the lower bound \(b(u,v)\). The edge flow must satisfy \(b(u,v)\leq f(u,v)\leq c(u,v)\).</p>
+<p>The usual flow properties still apply.</p>
+<hr />
+<h2>Feasible circulation with lower and upper bounds</h2>
+<p>No source or sink is specified. Can we balance the flow at every vertex while satisfying every edge's bounds?</p>
+<p>Start by considering the bounds and giving each edge its initial flow \(f_0(u,v)=b(u,v)\).</p>
+<p>This initial assignment may violate flow conservation. For vertex \(u\), let the initial inflow minus outflow be \(\delta(u)\).</p>
+<ul>
+<li>\(\delta(u)=0\): the vertex is balanced.</li>
+<li>\(\delta(u)&gt;0\): inflow \(&gt;\) outflow. Add an edge directed into \(u\) with capacity \(|\delta(u)|\).</li>
+<li>\(\delta(u)&lt;0\): outflow \(&lt;\) inflow, as written in my original notes. Add an edge directed out of \(u\) with capacity \(|\delta(u)|\).</li>
+</ul>
+<p>If a flow through the auxiliary edges can balance the original network, we have a feasible solution. Run maximum flow and check whether all those edges are saturated.</p>
+<p>To enforce the upper bound, build \((u,v)&#x27;\) with the remaining allowance \(b(u,v)-c(u,v)\) in the initial network so the capacity cannot be exceeded.</p>
+<hr />
+<h2>Feasible bounded flow with a source and sink</h2>
+<p>Give \((S,T)\) upper bound \(+\infty\) and lower bound \(0\).</p>
+<p>This reduces the problem to feasible circulation without designated terminals.</p>
+<hr />
+<h2>Maximum bounded flow with a source and sink</h2>
+<p>First find a feasible flow.</p>
+<p>Then remove the edge used to join the terminals, form the residual network, and find the maximum flow from \((S,T)\) <strong>in that residual network</strong>.</p>
+<p>Remember to add this extra maximum flow to the value of the original feasible flow.</p>
+<hr />
+<h2>Minimum bounded flow with a source and sink</h2>
+<p>Similarly, first allow flow to be sent back and form the residual network.</p>
+<p>Run maximum flow from \((T,S)\). Subtract that amount from the feasible flow to obtain the answer.</p>
+<hr />
+<h2>Canceling negative cycles with bounded flow</h2>
+<p>Here's the trick I mentioned earlier.</p>
+<p>See <a href="https://www.luogu.com.cn/problem/P7173">Luogu P7173: Minimum-cost flow with negative cycles</a>.</p>
+<p>Think of an equivalent operation. If an edge is saturated at \(c\), sending \(c-f\) back leaves a net flow of \(f\).</p>
+<p>Consider a negative-cost edge \((u,v)\), with \(w&lt;0\).</p>
+<p>We can saturate it first and then allow flow to return. The return cost is \(-w\), so the algorithm only has to send additional flow along positive-cost edges for this transformation.</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/qq1cmw82.png" alt="" /></p>
+<p>Bounded flow lets us implement this operation.</p>
+<hr />
+<h2>Closing notes</h2>
+<p>By the time we get to bounded flow, most of the work is choosing the model. The flow algorithm itself can stay the same.</p>
+<p>There are far too many network-flow models to list. A classic collection is the <a href="https://www.luogu.com.cn/problem/list?keyword=&amp;tag=332&amp;page=1">24 network-flow problems</a>.</p>
+<p>For more on building these models, see the <a href="https://files.cnblogs.com/files/reywmp/%E5%9B%BD%E5%AE%B6%E9%9B%86%E8%AE%AD%E9%98%9F2016%E8%AE%BA%E6%96%87%E9%9B%86.7z">2016 national training team papers</a>, particularly Jiang Zhihao's “Some Modeling Methods for Network Flow,” written at Shengli No. 1 Middle School in Dongying.</p>
+<hr />
+<p>I'll stop here for now. I still have a lot to learn.</p>
+<hr />
+<p>\[
+\text{Network flow notes}\quad\texttt{2021.01.25–28}\quad\text{written at my laptop}
+\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>\(\text{OI Wiki}\) — <a href="https://oi-wiki.org/graph/flow/">Network flow section</a></li>
+<li>\(\text{Wikipedia}\) — <a href="https://en.wikipedia.org/wiki/Maximum_flow_problem">Maximum flow problem</a></li>
+</ul>
+</blockquote>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

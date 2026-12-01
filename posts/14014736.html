@@ -1,0 +1,321 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NotPod · Contest preparation journal · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Study journals · <time datetime="2020-11-21T10:15:00">2020-11-21</time> · <a href="https://www.cnblogs.com/reywmp/p/14014736.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>NotPod</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p><strong>学习杂记</strong></p>
+<p>2020要整点提高组的活，感觉比较难顶</p>
+<p>2020.09.13</p>
+<p>整活单调队列，单调栈咕了</p>
+<p>基于单调栈的活跃思维运用，感觉还是很重要的。</p>
+<ul>
+<li><strong>所以这里挖个坑，要记得巩固</strong></li>
+</ul>
+<hr />
+<p>2020.09.14</p>
+<p>整活莫队，吃下去板子和公式转换的思维，但是树上+修改感觉不好理解</p>
+<p>回滚教练没做要求，暂时没看</p>
+<p><a href="https://www.cnblogs.com/WAMonster/p/10118934.html">咕</a></p>
+<p>离线算法其实不是很合我胃口，对于答案存储的思考有时候比较阴间</p>
+<hr />
+<p>2020.09.15</p>
+<p>整活带权并查集，感觉我看的太快了，消化不良。</p>
+<p>带权并查集集合之间关系并没有太大要求，主要是father-&gt;son的权值关系公式。</p>
+<p>之前以为既然有树形那就可能是双向，但毕竟不是图论。</p>
+<p>所以带权并查集严格来说就是数学上的集合运算，这样理解代码实现相应可能简单</p>
+<p>Eg. sum(fy)= sum(x)- sum(y)+ s</p>
+<ul>
+<li><strong>模板甚至没A，后天继续。</strong></li>
+</ul>
+<hr />
+<p>2020.09.16</p>
+<p>今天不继续是因为模拟赛</p>
+<p>自然而然爆0，毕竟我是连ll数组能开多大都记不住是what B（只有1kw~）</p>
+<p>安息</p>
+<hr />
+<p>2020.09.17</p>
+<p>食物链调了半天，有点搞</p>
+<p>关系式的推法还是不够熟练，毕竟这题关系只有三种，所以列表举例居然可以推出正确关系式，但是上考场还是要学会画向量的推法。</p>
+<hr />
+<p>2020.09.18</p>
+<p>食物链过了，好像是初始化以及特判过多的情况</p>
+<p>准备搞LCA</p>
+<hr />
+<p>2020.09.19</p>
+<p>写（mo）作（yu）业（de）</p>
+<hr />
+<p>2020.09.20</p>
+<p>学了LCA模板，想了想还有些要复习的</p>
+<p>下周准备搞下</p>
+<ul>
+<li><p>LCA拓展题目</p>
+</li>
+<li><p>复习莫队</p>
+</li>
+<li><p>复习单调队列单调栈</p>
+</li>
+<li><p>学最短路</p>
+</li>
+</ul>
+<hr />
+<p>2020.09.21</p>
+<p><del>淦，最短路有点难啃</del></p>
+<p>P5836 LCA练手</p>
+<p>采用与LCA类似的思想，也就是树上倍增，每次更新x上面2^i区间内是否有<code>H或G</code></p>
+<p>答案通过LCA类似的倍增爬树思想，一直找区间内是否有对应喜好的点，最后没有找到就是0</p>
+<p><del>2份一样代码一个20一个100，xswl</del></p>
+<p>然后去学最短路，不得不说我学不下去，堆貌似不太熟练，找个机会练下堆优化。</p>
+<p>希望图论没事。????</p>
+<p>找几题LCA再练练。</p>
+<p>不想挖太多坑了</p>
+<p>所以当前目标还是<strong>最短路 LCA</strong></p>
+<p>顺便要练几道DP（<del>菜b Reywmp【就是我】</del></p>
+<hr />
+<p>2020.09.22</p>
+<p>首先今天跟同学坐在心理教室里面想了半天卫宫家的饭，推不出正解。</p>
+<p>然后就是继续LCA练手，多亏大佬们的帮助我找到qtree2这道LCA好题。</p>
+<p>可惜最短路仍然没有啃完，昨天啃Dij，今天SPFA，打算去找教练问问了，关于最短路不同题型的不同注意点，毕竟对于基础不好的我，堆优化甚至都不是很好理解。</p>
+<p>树的数据结构还有很带问题，但是我还是想学学数论换换思路。</p>
+<hr />
+<p>2020.09.23</p>
+<p>机房爆炸场</p>
+<hr />
+<p>2020.09.24</p>
+<p>CF下分场qwq</p>
+<hr />
+<p>2020.09.25</p>
+<p>作业场</p>
+<hr />
+<p>2020.09.26</p>
+<p>做了P4281（蓝题，但我觉得顶多绿了）</p>
+<p>其实我觉得就一LCA板子，对于集合点的判断应该推一下很好想，3个点的LCA至少有2个相等也是我第一次知道（我tcl</p>
+<p>最短路又忘了搞，彩笔</p>
+<hr />
+<p>2020.09.27</p>
+<p>做了P2910 Floyd板子</p>
+<p>裸floyd没什么水准，但我tcl</p>
+<p>今晚有CFqwq 打完来更</p>
+<p>CF战况：机房三兄贵再次获得只A两题的好成绩</p>
+<p>T1贪心比较水</p>
+<p>T2交替处理，用map匹配，想了蛮久</p>
+<p>T3也是贪心（当时没想出来</p>
+<hr />
+<p>2020.10.09</p>
+<p>咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕咕</p>
+<p>咕了很多篇，国庆都在上洛谷的课，所以就暂且没更。</p>
+<p>最近在学Tarjan一系列的图论算法</p>
+<p>打算写个浅谈的学习note，<del>（敬请期待</del></p>
+<hr />
+<p>2020.10.13</p>
+<p><a href="https://www.luogu.com.cn/blog/Stormy-Rey/tarjan-xue-xi-bi-ji">他来辣</a></p>
+<hr />
+<p>2020.10.15</p>
+<p>学校要办运动会，比较捞（还搁着下雨呢）</p>
+<hr />
+<p>2020.10.16</p>
+<p>莫名其妙A了一道TarjanP1262</p>
+<p>如果有大佬能帮我hack我程序，我反而会很高兴的，因为我的做法属实hap</p>
+<p>摸了2个星期的“卫宫家今天的饭”终于AC，不看题解属实不会做，暴力最多只能拿只存在0，1的点。</p>
+<p>这也提醒我要练练dp了/kk。</p>
+<hr />
+<p>2020.10.19</p>
+<p><del>TESNB! ×</del></p>
+<p><del>G2NB! √</del></p>
+<p>线段树对于我这个菜b来说真是麻烦</p>
+<hr />
+<p>2020.10.27</p>
+<p>新鲜出炉的<a href="https://www.luogu.com.cn/blog/Stormy-Rey/SegmentTree">线段树</a></p>
+<p>qwq</p>
+<p>我是菜b，我好多东西都不会，csp就那么几天了，我裂开了。</p>
+<hr />
+<p>2020.10.28</p>
+<p>我好菜啊就那么几天了我人要没了。</p>
+<p>我已经开始慌张了</p>
+<p>好多没学的</p>
+<p>加油吧！</p>
+<hr />
+<p>2020.11.02</p>
+<p><del>DWGnb！</del></p>
+<p><del>我170发没出泥岩要哭了/kk</del></p>
+<p><del>早知道出迷迭香就停手了</del></p>
+<p>现在要100%专心备考了</p>
+<p>开始学习部分数学知识并且全面复习</p>
+<hr />
+<p>2020.11.05</p>
+<p>明天试机，今晚在机房和同学们吹水</p>
+<p>谈到了谈恋爱的事情</p>
+<p><del>是 时 候 了</del></p>
+<hr />
+<p>2020.11.07</p>
+<p>CSP考完了，我qtmd。</p>
+<p><strong>AFO</strong></p>
+<hr />
+<p>2020.11.10</p>
+<p>貌似可以去NOIp，针不戳。</p>
+<p>开始大规模训练（雾）</p>
+<hr />
+<p>2020.11.11</p>
+<p>看了看以前我的blog</p>
+<p>真是Naive</p>
+<p>这几天把arknights第八章剧情看完了，震撼震撼</p>
+<hr />
+<p>2020.11.20</p>
+<p>这个停更了，请移步新坑</p>
+<p><a href="https://www.luogu.com.cn/blog/Stormy-Rey/notpod2-post">\(\texttt{Link1}\)</a></p>
+<p><a href="14014744.html#zh">\(\texttt{Link2}\)</a></p>
+</div></section><section id="en"><h1>NotPod · Contest preparation journal</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p><strong>Odds and ends from studying</strong></p>
+<p>Time to tackle some advanced-division material in 2020. This feels like a lot.</p>
+<p>2020.09.13</p>
+<p>Worked on monotonic queues. The monotonic stack will have to wait.</p>
+<p>Learning to spot less obvious uses of a monotonic stack seems pretty important.</p>
+<ul>
+<li><strong>Leaving myself a reminder to come back and practice this.</strong></li>
+</ul>
+<hr />
+<p>2020.09.14</p>
+<p>Worked on Mo's algorithm. I got the template and the idea behind the formula transformations, but the tree version with updates is hard to follow.</p>
+<p>Coach didn't ask us to cover rollback, so I haven't looked at it yet.</p>
+<p><a href="https://www.cnblogs.com/WAMonster/p/10118934.html">Saving this for later</a></p>
+<p>Offline algorithms aren't really my thing. Sometimes the bookkeeping for the answers feels downright cursed.</p>
+<hr />
+<p>2020.09.15</p>
+<p>Tried weighted disjoint sets. I read through them too quickly and didn't digest much.</p>
+<p>In a weighted disjoint-set structure I don't need much information about relations between different sets. The important part is the equation for the relative weight from parent to child.</p>
+<p>I used to think a tree meant I might go in either direction. This isn't really a graph traversal problem, though.</p>
+<p>I find weighted union–find easier to implement when I think of it as mathematical operations on sets.</p>
+<p>Eg. sum(fy)= sum(x)- sum(y)+ s</p>
+<ul>
+<li><strong>I didn't even get the template accepted. Back to it the day after tomorrow.</strong></li>
+</ul>
+<hr />
+<p>2020.09.16</p>
+<p>Taking a break from that today because of the mock contest.</p>
+<p>Naturally I scored zero. I can't even remember how big a long long array I can allocate. What a genius. (Only about ten million entries.)</p>
+<p>Rest in peace.</p>
+<hr />
+<p>2020.09.17</p>
+<p>Spent ages debugging Food Chain. What a mess.</p>
+<p>I'm still shaky at deriving the relationships. There are only three kinds in this problem, so listing examples in a table actually gave me the right equations. For the exam I need to learn how to draw the vectors and derive them that way.</p>
+<hr />
+<p>2020.09.18</p>
+<p>Food Chain passed. It seems initialization and having too many special cases were the problems.</p>
+<p>Getting ready to tackle LCA.</p>
+<hr />
+<p>2020.09.19</p>
+<p>Doing homework. (Read: slacking off.)</p>
+<hr />
+<p>2020.09.20</p>
+<p>Learned the lowest common ancestor (LCA) template. Thinking it over, there are a few things I still need to revisit.</p>
+<p>On the list for next week:</p>
+<ul>
+<li><p>LCA extensions</p>
+</li>
+<li><p>Review Mo's algorithm</p>
+</li>
+<li><p>Review monotonic queues and stacks</p>
+</li>
+<li><p>Learn shortest paths</p>
+</li>
+</ul>
+<hr />
+<p>2020.09.21</p>
+<p><del>Damn, shortest paths are a bit tough to chew through.</del></p>
+<p>Practiced LCA on P5836.</p>
+<p>I used the same binary-lifting idea as LCA. For each segment of length 2^i above x, record which labels occur (<code>H或G</code>).</p>
+<p>To answer a query, climb the tree with the same doubling technique, looking for a vertex with the requested label in each segment. If you never find one, the answer is 0.</p>
+<p><del>Two identical pieces of code, one scored 20 and the other 100. I'm dying.</del></p>
+<p>Then I went back to shortest paths. Honestly, I couldn't focus. I'm not comfortable enough with heaps yet. I'll have to practice heap optimization.</p>
+<p>Hope graph theory turns out okay. ????</p>
+<p>Find a few more LCA problems to practice.</p>
+<p>I don't want to start too many things at once.</p>
+<p>So for now my targets are <strong>shortest paths and LCA</strong>.</p>
+<p>And a few DP problems on the side (<del>Reywmp the noob, i.e., me</del>).</p>
+<hr />
+<p>2020.09.22</p>
+<p>First, I sat in the psychology classroom with a classmate for ages trying to solve Today's Menu for the Emiya Family. We couldn't derive the solution.</p>
+<p>Then back to LCA practice. Thanks to some much better problem-solvers, I found QTREE2, a good LCA problem.</p>
+<p>Still haven't finished shortest paths. Dijkstra yesterday, SPFA today. I'll ask Coach what to watch for in different kinds of shortest-path problems. My fundamentals are shaky enough that even heap optimization is hard to follow.</p>
+<p>Tree data structures still give me trouble, but I'd like to try some number theory for a change of pace.</p>
+<hr />
+<p>2020.09.23</p>
+<p>Disaster in the computer lab.</p>
+<hr />
+<p>2020.09.24</p>
+<p>Lost rating on Codeforces, qwq.</p>
+<hr />
+<p>2020.09.25</p>
+<p>Homework day.</p>
+<hr />
+<p>2020.09.26</p>
+<p>Solved P4281. It's rated blue on Luogu, but I'd call it green at most.</p>
+<p>It felt like an LCA template. A little reasoning gets you the meeting point. This was the first time I realized that of the three pairwise LCAs of three vertices, at least two coincide. (I'm such a beginner.)</p>
+<p>Forgot to work on shortest paths again. Rookie.</p>
+<hr />
+<p>2020.09.27</p>
+<p>Did P2910, a Floyd–Warshall template problem.</p>
+<p>Plain Floyd–Warshall is nothing fancy, but hey, I'm still learning.</p>
+<p>Codeforces tonight, qwq. I'll update after the round.</p>
+<p>Codeforces report: the three heroes of the computer lab have once again achieved the magnificent feat of solving only two problems.</p>
+<p>Problem 1 was pretty easy greedy.</p>
+<p>Problem 2 involved alternating the processing and using a map for matching. Took me a while.</p>
+<p>Problem 3 was greedy too. (Didn't see it at the time.)</p>
+<hr />
+<p>2020.10.09</p>
+<p>Procrastinating, procrastinating, procrastinating…</p>
+<p>I missed a bunch of entries. I spent the National Day holiday taking Luogu classes, so I put updates on hold.</p>
+<p>Recently I've been studying Tarjan's graph algorithms.</p>
+<p>Planning to write up some introductory study notes. <del>Stay tuned.</del></p>
+<hr />
+<p>2020.10.13</p>
+<p><a href="https://www.luogu.com.cn/blog/Stormy-Rey/tarjan-xue-xi-bi-ji">Here they are!</a></p>
+<hr />
+<p>2020.10.15</p>
+<p>School's holding a sports meet. Bit of a bust (it's still raining out there).</p>
+<hr />
+<p>2020.10.16</p>
+<p>Somehow got Tarjan problem P1262 accepted.</p>
+<p>I'd actually be delighted if someone found a test case that broke my program, because my approach is pretty ridiculous.</p>
+<p>Finally got Today's Menu for the Emiya Family accepted after poking at it for two weeks. I really couldn't solve it without reading the editorial. My brute force only got the cases containing 0s and 1s.</p>
+<p>Another reminder that I need more DP practice. /kk</p>
+<hr />
+<p>2020.10.19</p>
+<p><del>TESNB! ×</del></p>
+<p><del>G2NB! √</del></p>
+<p>Segment trees are a pain for a rookie like me.</p>
+<hr />
+<p>2020.10.27</p>
+<p>Fresh out of the oven: <a href="https://www.luogu.com.cn/blog/Stormy-Rey/SegmentTree">segment trees</a>.</p>
+<p>qwq</p>
+<p>I'm such a beginner, there's so much I don't know, and CSP is only a few days away. I'm falling apart.</p>
+<hr />
+<p>2020.10.28</p>
+<p>I'm so bad at this. Just a few days left and I feel like I'm done for.</p>
+<p>I'm starting to panic.</p>
+<p>Still so much I haven't learned.</p>
+<p>Keep going!</p>
+<hr />
+<p>2020.11.02</p>
+<p><del>DWGnb！</del></p>
+<p><del>170 pulls and no Mudrock. I could cry. /kk</del></p>
+<p><del>If only I'd stopped when I got Rosmontis.</del></p>
+<p>Time to give the exam 100% of my attention.</p>
+<p>Starting on some math topics and a full review.</p>
+<hr />
+<p>2020.11.05</p>
+<p>Machine check tomorrow. Spent tonight chatting with classmates in the computer lab.</p>
+<p>The conversation turned to dating.</p>
+<p><del>I T ' S   T I M E.</del></p>
+<hr />
+<p>2020.11.07</p>
+<p>CSP is over. To hell with it.</p>
+<p><strong>AFO</strong></p>
+<hr />
+<p>2020.11.10</p>
+<p>Looks like I might get to go to NOIp. Pretty nice.</p>
+<p>Let the massive training effort begin (yeah, right).</p>
+<hr />
+<p>2020.11.11</p>
+<p>Reread some of my old blog.</p>
+<p>So naive.</p>
+<p>Finished the story of Arknights Chapter 8 over the past few days. Wow. Just wow.</p>
+<hr />
+<p>2020.11.20</p>
+<p>I'm retiring this log. Come on over to the new one.</p>
+<p><a href="https://www.luogu.com.cn/blog/Stormy-Rey/notpod2-post">\(\texttt{Link1}\)</a></p>
+<p><a href="14014744.html#en">\(\texttt{Link2}\)</a></p>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

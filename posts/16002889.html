@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Early diagnosis of Alzheimer’s disease · Research journal · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Reading and research · <time datetime="2022-03-14T09:44:00">2022-03-14</time> · <a href="https://www.cnblogs.com/reywmp/p/16002889.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>Early Diagnosis of Alzheimer’s Disease using Deep Learning and Ensemble Learning Research</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p>本篇文章为 Early Diagnosis of Alzheimer’s Disease using Deep Learning and Ensemble Learning 的 research 日志。</p>
+<h1>Week 1</h1>
+<p>考虑个人没有生物学基础，所以要先从 Alzheimer Disease (后文简称 AD) 本身开始了解。</p>
+<p>通过阅读以下文章了解 AD 的诊断过程并做出总结：</p>
+<ul>
+<li><a href="https://www.alz.org/alzheimers-dementia/facts-figures">Alzheimer’s Disease facts and figures</a></li>
+<li><a href="https://www.webmd.com/alzheimers/guide/making-diagnosis-tests">Alzheimer's Disease: How It’s Diagnosed</a></li>
+<li><a href="https://www.frontiersin.org/articles/10.3389/fnins.2020.00259/full">Early Detection of Alzheimer’s Disease Using Magnetic Resonance Imaging: A Novel Approach Combining Convolutional Neural Networks and Ensemble Learning</a></li>
+<li>Wikipedia 上的 AD 相关内容</li>
+</ul>
+<p>初步发现关于诊断 AD 最困难的问题，本质在于并不知道该病的根源，医生无法通过从一个固定的方向进行诊断。</p>
+<p>具体总结在 <a href="https://docs.google.com/document/d/1DJElanIXeojprtHJDgflC_dlXo1Fc-Fx4U7otMBczkM/edit">AD background reading</a></p>
+<p>那么对于这种情况，我们可以通过较大的数据集分析出病状的 common feature 去找到 AD 患者的常见症状以及身体状况。</p>
+<p>此时便可以用到 deep learning 和 ensemble learning。</p>
+<p>为了建立对于该项目的初步了解，我阅读了 <a href="https://pubs.rsna.org/doi/full/10.1148/radiol.2018180958">A Deep Learning Model to Predict a Diagnosis of Alzheimer Disease by Using 18F-FDG PET of the Brain</a></p>
+<p>该篇文章针对 75.8 个月的患者数据集，采集 18F-FDG PET brain images，通过 deep learning model 发现该放射性 元素关于 AD 的 Specificity 和 Sensitvity。</p>
+<p>鉴于对专业术语和背景知识的不够了解，对本篇文章的解读并不够完善，可能还需要进一步学习。</p>
+<hr />
+<h1>Week 2</h1>
+<p>根据阅读之前那篇文章不够理解的部分进行学习</p>
+<p>通过阅读 <a href="https://towardsdatascience.com/evaluating-categorical-models-ii-sensitivity-and-specificity-e181e573cff8">Evaluating Categorical Models II: Sensitivity and Specificity</a> 我们学习到：</p>
+<ul>
+<li><p><strong>Sensitivity</strong></p>
+<ul>
+<li>the metric that evaluates a model’s ability to predict true positives of each available category<ul>
+<li>\( = \frac{\texttt{True Positives}}{\texttt{True Positives + False Negatives}}\)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Specificity</strong></p>
+<ul>
+<li>the metric that evaluates a model’s ability to predict true negatives of each available category.<ul>
+<li>= \(\frac{\texttt{True Negatives}}{\texttt{True Negatives + False Positives}}\)</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>在之前那篇文章中还有 F1 Score 和 ROC curve 的概念：</p>
+<ul>
+<li><p><strong>F1 Score</strong> (F-score, F-measure)</p>
+<ul>
+<li>measure of a test's accuracy</li>
+<li><strong>Precision</strong>: True Positive divided by all positive results<ul>
+<li>\(=\frac{\texttt{True Positives}}{\texttt{True Positives+False Positives}}\)</li>
+</ul>
+</li>
+<li><strong>Recall</strong>: True Positive divided by results that should have been postive<ul>
+<li>\(=\frac{\texttt{True Positives}}{\texttt{True Positives+False Positives}}\)</li>
+</ul>
+</li>
+<li>\(F_1\) Score is calculated from the precision and recall of the test by the equation:<ul>
+<li>\(F_1 = \frac{2}{\texttt{recall}^{-1}+\texttt{precision}^{-1}}=2\times \frac{\texttt{precision}\times\texttt{recall}}{\texttt{precision}+\texttt{recall}}=\frac{\text{tp}}{\text{tp}+\frac{1}{2}\text{(fp+fn)}}\)</li>
+</ul>
+</li>
+<li>\(F_\beta\) Score is a more general F score, \(\beta\) is chosen such that recall is considered \(\beta\) times as important as precision.<ul>
+<li>\(F_\beta=(1+\beta)^2\times\frac{\texttt{precision}\times\texttt{recall}}{(\beta^2\times\texttt{precision})+\texttt{recall}}\)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>ROC curve</strong> (receiver operating characteristic curve)</p>
+<ul>
+<li>The curve plots two parameters: True Positive Rate &amp; False Positive Rate</li>
+<li><strong>TPR</strong><ul>
+<li>\(=\frac{\text{TP}}{\text{TP+FN}}\)</li>
+</ul>
+</li>
+<li><strong>FPR</strong><ul>
+<li>\(=\frac{\text{FP}}{\text{FP+TN}}\)</li>
+</ul>
+</li>
+<li>A ROC curve plots TPR vs. FPR at different classification thresholds. If a point is more close to the top left corner, it has better prediction.</li>
+</ul>
+</li>
+<li><p><strong>AUC</strong> (Area under the Roc Curve)</p>
+<ul>
+<li>AUC provides an aggregate measure of performance across all possible classification thresholds. One way of interpreting AUC is as the probability that the model ranks a random positive example more highly than a random negative example.</li>
+</ul>
+</li>
+<li><p><strong>Transfer Learning</strong></p>
+<ul>
+<li>Generally, TL is to store knowledge gained while solving one problem and apply it to another related problem.<ul>
+<li>Reusing data and transfering information from previously learned tasks for the learning of new tasks help improve the sample efficiency of a reinforcement learning agent.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>有一个 machine learning algorithms 相关的 python library 叫做 Scikit-Learn。</p>
+<p>如果日后要做相关编程及研究，对该 package 的使用至关重要。</p>
+<p>Tutorial: <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.02-Introducing-Scikit-Learn.ipynb">Introducing-Scikit-Learn.ipynb</a></p>
+</div></section><section id="en"><h1>Early diagnosis of Alzheimer’s disease · Research journal</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p>This is my research log for <em>Early Diagnosis of Alzheimer’s Disease using Deep Learning and Ensemble Learning</em>.</p>
+<h1>Week 1</h1>
+<p>I started with the disease itself. I had no background in biology and first needed to understand what Alzheimer’s disease (AD) was.</p>
+<p>I read the following material to learn how AD is diagnosed and wrote up what I learned.</p>
+<ul>
+<li><a href="https://www.alz.org/alzheimers-dementia/facts-figures">Alzheimer’s Disease facts and figures</a></li>
+<li><a href="https://www.webmd.com/alzheimers/guide/making-diagnosis-tests">Alzheimer's Disease: How It’s Diagnosed</a></li>
+<li><a href="https://www.frontiersin.org/articles/10.3389/fnins.2020.00259/full">Early Detection of Alzheimer’s Disease Using Magnetic Resonance Imaging: A Novel Approach Combining Convolutional Neural Networks and Ensemble Learning</a></li>
+<li>Material on AD from Wikipedia</li>
+</ul>
+<p>My initial impression was that one of the hardest parts of diagnosing AD was that its underlying cause was unclear, leaving doctors without a single approach to diagnosis.</p>
+<p>My detailed notes are in <a href="https://docs.google.com/document/d/1DJElanIXeojprtHJDgflC_dlXo1Fc-Fx4U7otMBczkM/edit">AD background reading</a>.</p>
+<p>I wondered whether a larger dataset could reveal patterns in patients’ symptoms and physical condition.</p>
+<p>This is where deep learning and ensemble learning might come in.</p>
+<p>To get a sense of how such a project might work, I read <a href="https://pubs.rsna.org/doi/full/10.1148/radiol.2018180958">A Deep Learning Model to Predict a Diagnosis of Alzheimer Disease by Using 18F-FDG PET of the Brain</a>.</p>
+<p>In my reading of the paper, the authors used patient data spanning 75.8 months, collected brain images with 18F-FDG PET, and used a deep learning model to examine the specificity and sensitivity of AD prediction from those images.</p>
+<p>I was still unfamiliar with the terminology and the background. My understanding of this paper was incomplete, and I might need to come back to it after further study.</p>
+<hr />
+<h1>Week 2</h1>
+<p>This week I worked through the parts of the previous paper I had trouble understanding.</p>
+<p>From <a href="https://towardsdatascience.com/evaluating-categorical-models-ii-sensitivity-and-specificity-e181e573cff8">Evaluating Categorical Models II: Sensitivity and Specificity</a>, I learned the following.</p>
+<ul>
+<li><p><strong>Sensitivity</strong></p>
+<ul>
+<li>the metric that evaluates a model’s ability to predict true positives of each available category<ul>
+<li>\( = \frac{\texttt{True Positives}}{\texttt{True Positives + False Negatives}}\)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Specificity</strong></p>
+<ul>
+<li>the metric that evaluates a model’s ability to predict true negatives of each available category.<ul>
+<li>= \(\frac{\texttt{True Negatives}}{\texttt{True Negatives + False Positives}}\)</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>The previous paper also introduced the F1 score and the ROC curve.</p>
+<ul>
+<li><p><strong>F1 Score</strong> (F-score, F-measure)</p>
+<ul>
+<li>measure of a test's accuracy</li>
+<li><strong>Precision</strong>: True Positive divided by all positive results<ul>
+<li>\(=\frac{\texttt{True Positives}}{\texttt{True Positives+False Positives}}\)</li>
+</ul>
+</li>
+<li><strong>Recall</strong>: True Positive divided by results that should have been postive<ul>
+<li>\(=\frac{\texttt{True Positives}}{\texttt{True Positives+False Positives}}\)</li>
+</ul>
+</li>
+<li>\(F_1\) Score is calculated from the precision and recall of the test by the equation:<ul>
+<li>\(F_1 = \frac{2}{\texttt{recall}^{-1}+\texttt{precision}^{-1}}=2\times \frac{\texttt{precision}\times\texttt{recall}}{\texttt{precision}+\texttt{recall}}=\frac{\text{tp}}{\text{tp}+\frac{1}{2}\text{(fp+fn)}}\)</li>
+</ul>
+</li>
+<li>\(F_\beta\) Score is a more general F score, \(\beta\) is chosen such that recall is considered \(\beta\) times as important as precision.<ul>
+<li>\(F_\beta=(1+\beta)^2\times\frac{\texttt{precision}\times\texttt{recall}}{(\beta^2\times\texttt{precision})+\texttt{recall}}\)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>ROC curve</strong> (receiver operating characteristic curve)</p>
+<ul>
+<li>The curve plots two parameters: True Positive Rate &amp; False Positive Rate</li>
+<li><strong>TPR</strong><ul>
+<li>\(=\frac{\text{TP}}{\text{TP+FN}}\)</li>
+</ul>
+</li>
+<li><strong>FPR</strong><ul>
+<li>\(=\frac{\text{FP}}{\text{FP+TN}}\)</li>
+</ul>
+</li>
+<li>A ROC curve plots TPR vs. FPR at different classification thresholds. If a point is more close to the top left corner, it has better prediction.</li>
+</ul>
+</li>
+<li><p><strong>AUC</strong> (Area under the Roc Curve)</p>
+<ul>
+<li>AUC provides an aggregate measure of performance across all possible classification thresholds. One way of interpreting AUC is as the probability that the model ranks a random positive example more highly than a random negative example.</li>
+</ul>
+</li>
+<li><p><strong>Transfer Learning</strong></p>
+<ul>
+<li>Generally, TL is to store knowledge gained while solving one problem and apply it to another related problem.<ul>
+<li>Reusing data and transfering information from previously learned tasks for the learning of new tasks help improve the sample efficiency of a reinforcement learning agent.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>Scikit-Learn is a Python library for machine learning algorithms.</p>
+<p>Learning to use this package will be important for the programming and research I want to do next.</p>
+<p>Tutorial: <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.02-Introducing-Scikit-Learn.ipynb">Introducing-Scikit-Learn.ipynb</a></p>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

@@ -1,0 +1,365 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>True or false? An introduction to 2-SAT · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Algorithms · <time datetime="2021-06-24T23:52:00">2021-06-24</time> · <a href="https://www.cnblogs.com/reywmp/p/14929145.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>真真假假分不清——浅谈 2-SAT</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><h1>关于 SAT</h1>
+<p>SAT 问题是适定性（Satisfiability）问题的简称。中文是所谓的 k-适定性问题，也就是 k-SAT。</p>
+<p>这种问题的定义非常简单：</p>
+<p>给定布尔变量集合，每个变量只能赋值为真假，要求对每个变量赋值满足一个布尔方程。</p>
+<p>可能比较抽象，其实可以理解为有 <code>bool</code> 变量的集合 \(\mathbb B=\{a_1,a_2,a_3,\dots,a_n\}\)</p>
+<p>要求求出
+\[
+\begin{aligned}
+(\neg a_1\or a_2\or\neg a_3&amp;\dots\or a_n)\and(a_1\or a_2\or \neg a_3\dots\or \neg a_n)\and\cdots=1\\
+&amp;\Downarrow\\
+&amp;\begin{cases}
+\neg a_1\or a_2\or\neg a_3\dots\or a_n=1\\
+a_1\or a_2\or \neg a_3\dots\or \neg a_n=1\\
+\vdots \\
+\end{cases}
+\end{aligned}
+\]
+这样形式的一个方程的解。</p>
+<p>实际上，虽然集合元素达到有 \(n\) 个之多，但是我们的限制条件，也就是所谓的括号内单个的布尔方程不一定会关系到整个集合的所有元素。我们假设对于每一个括号内独立的方程存在一个布尔集合映射 \(\mathbb S_i\in\mathbb B\)。那么如果这些子集的元素个数都为 \(k\)（每个 clause 选取 \(k\) 个变量），那么我们认为这就构成了一个 \(k\) 适定性问题。</p>
+<p>没有理解没有关系，因为 k-SAT 不考（雾）。</p>
+<p>对于这样一个问题，我们显然可以暴力赋值解决。</p>
+<p>而且当这个问题的 \(k\) 满足 \(k\geq 3\) 时，被<a href="https://en.wikipedia.org/wiki/Cook%E2%80%93Levin_theorem">证明</a>为一个 NP-Complete 问题，只能暴力解决。</p>
+<p>但是当 \(k=2\) 时，也就是对应方程组中的每一个方程只为二元方程时，我们称之为 2-SAT 问题，这类问题是可以构建模型利用 \(\texttt{Tarjan}\) 算法在线性时间内解决的。</p>
+<hr />
+<h1>怎么解决 2-SAT</h1>
+<h2>问题转化</h2>
+<p>之前没有理解 k-SAT 没有关系，我们现在以一种通俗的方式重新定义 2-SAT 问题。</p>
+<p>对于每个变量我们将其看作一个集合 \(\mathbb A_i=\{\texttt{true,false}\}\)。给定若干个矛盾关系 \(&lt;a,b&gt;\) 表示 \(a,b\) 元素矛盾（\(a,b\) 来自不同集合）。现在要求求出一种可行解使得每个集合只选择一个元素（共 \(n\) 个）且这些元素之间互无矛盾关系。</p>
+<p>我们发现这类问题也可以通过列前文所述的布尔方程组解决。</p>
+<hr />
+<h2>模型建立</h2>
+<p>对于这类问题，我们不难想到建立图论模型解决。</p>
+<p>两两布尔变量间的逻辑关系可以有多种，但实际上我们可以在 2-SAT 问题中将他们规约成 3 种关系。</p>
+<ul>
+<li>\(\neg a\or b\)</li>
+<li>\(a\or b\)</li>
+<li>\(\neg a\or \neg b\)</li>
+</ul>
+<p>对于我们的 \(\or\) 运算，我们容易得到如果左边不成立则右边必须成立。所以对于 \(a,b,\neg a,\neg b\) 的状态我们用四个不同节点 \(T_a,T_b,F_a,F_b\) 表示。</p>
+<p>对于第一个式子，当选取 \(a\) 时我们必须选 \(b\)，如果选取 \(\neg b\) 时则必须选取 \(\neg a\)</p>
+<p>下面两式同理。</p>
+<p>所以现在我们得到一种依赖关系，可以建图了。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:center">\(\neg a\or b\)</th>
+  <th style="text-align:center">\(T_a\rightarrow T_a,F_b\rightarrow F_a\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:center">\(a\or b\)</td>
+  <td style="text-align:center">\(F_a\rightarrow T_b,F_b\rightarrow T_a\)</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\neg a\or \neg b\)</td>
+  <td style="text-align:center">\(T_a\rightarrow F_b,T_b\rightarrow F_b\)</td>
+</tr>
+</tbody>
+</table>
+<p>现在假设我们有依赖关系 \((\neg a\or \neg b)\and(\neg c\or a)\and(c\or\neg b)\)</p>
+<p>依照上面方法我们可以得到</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/66okkdrr.png" alt="" /></p>
+<p>这样的一个图。</p>
+<p>我们观察发现，这个图并非连通的有向图。所以对于每个点的情况都可以找到对应的依赖，也就是说，他是有解的。</p>
+<p>如果我们给出一个明显的无解的依赖关系：\((\neg a\or b)\and(\neg a\or\neg b)\and(a\or b)\and(a\or \neg b)\)</p>
+<p>我们构建出来的图长这样：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/wvsdrzrd.png" alt="" /></p>
+<p>我们发现，对于一个变量 \(a\) 或 \(b\)，他们的其中一值的依赖对象可以达到另一个取值。这样就会出现无解的情况。其实这是一个很容易去感谢理解的点。毕竟当对于一个布尔变量要求到其取 \(2\) 个值的时候，就一定是无解。</p>
+<p>那么转换一下我们发现，当一个变量的 \(2\) 个逻辑值的代表节点在同一个强连通分量时，这个 2-SAT 问题就是无解的。</p>
+<hr />
+<h2>寻找方案</h2>
+<p>其实模型建立出来了，找方案只需要一句话即可。</p>
+<p>我们可以通过判断每个点 \(2\) 个取值节点所在的强连通分量的拓扑序即可。</p>
+<p>由于拓扑序靠后必然不影响拓扑序靠前的节点，所以对于每个变量我们选择拓扑序更大的节点对应的逻辑值。</p>
+<p>不过对于 \(\texttt{Tarjan}\) 来说，由于栈的使用，拓扑序顺序是相反的，实现时需要注意，不过一般来说自己通过样例试验一下哪个是对的即可。</p>
+<hr />
+<h2>实现</h2>
+<p>参考模板题 <a href="https://www.luogu.com.cn/problem/P4782">Luogu P4782 【模板】2-SAT 问题</a></p>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define INL inline
+#define ll long long
+#define ull unsigned long long
+
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	if(ch=='-')ch=getchar(),w=-1;
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();
+	return x*w;
+}
+
+const int N=1e6+5;
+
+struct Rey{int nxt,to;}e[N&lt;&lt;1];
+int head[N&lt;&lt;1],cnt;
+
+INL void add(int u,int v)
+{
+	e[++cnt].nxt=head[u];
+	e[cnt].to=v;
+	head[u]=cnt;
+}
+
+int dfn[N&lt;&lt;1],low[N&lt;&lt;1],col[N&lt;&lt;1],secs,tot;
+int n,m;
+bool in_stk[N&lt;&lt;1];
+std::stack &lt;int&gt; stk;
+
+INL void Tarjan(int x)
+{
+	dfn[x]=low[x]=++tot;
+	stk.push(x);
+	in_stk[x]=1;
+	for(int i=head[x];i;i=e[i].nxt)
+	{
+		int v=e[i].to;
+		if(!dfn[v])
+		{
+			Tarjan(v);
+			low[x]=std::min(low[x],low[v]);
+		}
+		else 
+			if(in_stk[v])
+				low[x]=std::min(low[x],dfn[v]);
+	}
+	if(dfn[x]==low[x])
+	{
+		secs++;
+		int tp;
+		do
+		{
+			tp=stk.top();
+			stk.pop();
+			in_stk[tp]=0;
+			col[tp]=secs; 
+		}while(tp!=x);
+	}
+}
+
+int main()
+{
+	//freopen(&quot;.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;.out&quot;,&quot;w&quot;,stdout);
+	n=read(),m=read();
+	for(int i=1,u,v,a,b;i&lt;=m;i++)
+	{
+		u=read(),a=read(),v=read(),b=read();
+		if(!a&amp;&amp;!b){add(u+n,v);add(v+n,u);}
+		else if(!a&amp;&amp;b){add(u+n,v+n);add(v,u);}
+		else if(!b&amp;&amp;a){add(u,v);add(v+n,u+n);}
+		else if(a&amp;&amp;b){add(u,v+n);add(v,u+n);}
+	}
+	n&lt;&lt;=1;
+	for(int i=1;i&lt;=n;i++)if(!dfn[i])Tarjan(i);
+	n&gt;&gt;=1;
+	for(int i=1;i&lt;=n;i++)if(col[i]==col[i+n]){puts(&quot;IMPOSSIBLE&quot;);return 0;}
+	puts(&quot;POSSIBLE&quot;);
+	for(int i=1;i&lt;=n;i++)
+		if(col[i]&gt;col[i+n])
+			printf(&quot;1 &quot;);
+		else
+			printf(&quot;0 &quot;);
+	return 0;
+}
+</code></pre>
+<p>彩蛋：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/ac27xzsk.png" alt="" /></p>
+<hr />
+<p>\[
+\text{2-SAT}\texttt{——2021.06.24} \text{写在笔记本电脑前}
+\]</p>
+<hr />
+<p>Reference:</p>
+<blockquote>
+<ul>
+<li>\(\text{Anguei}\) - <a href="https://www.luogu.com.cn/blog/_post/61564">题解 P4782 【【模板】2-SAT 问题】</a></li>
+</ul>
+</blockquote>
+</div></section><section id="en"><h1>True or false? An introduction to 2-SAT</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><h1>About SAT</h1>
+<p>SAT is short for satisfiability. The version in which clauses have a fixed size k is called k-SAT.</p>
+<p>The problem has a simple definition.</p>
+<p>Given a set of Boolean variables, assign a value of true or false to each so that a Boolean expression is satisfied.</p>
+<p>To make that concrete, take a set of <code>bool</code> variables \(\mathbb B=\{a_1,a_2,a_3,\dots,a_n\}\).</p>
+<p>We want to find an assignment solving
+\[
+\begin{aligned}
+(\neg a_1\or a_2\or\neg a_3&amp;\dots\or a_n)\and(a_1\or a_2\or \neg a_3\dots\or \neg a_n)\and\cdots=1\\
+&amp;\Downarrow\\
+&amp;\begin{cases}
+\neg a_1\or a_2\or\neg a_3\dots\or a_n=1\\
+a_1\or a_2\or \neg a_3\dots\or \neg a_n=1\\
+\vdots \\
+\end{cases}
+\end{aligned}
+\]
+a system of this form.</p>
+<p>There may be \(n\) elements in the whole set, but a single constraint, the Boolean expression in one pair of parentheses, need not use all of them. For each such clause, consider the set of Boolean variables it involves, written \(\mathbb S_i\in\mathbb B\). If all those sets have size \(k\) (each clause picks \(k\) variables), this gives a \(k\)-satisfiability problem.</p>
+<p>Don't worry if that hasn't clicked yet. They won't test k-SAT anyway. (Kidding.)</p>
+<p>We could solve the problem by trying every assignment.</p>
+<p>In fact, for \(k\) satisfying \(k\geq 3\), this has been <a href="https://en.wikipedia.org/wiki/Cook%E2%80%93Levin_theorem">proved</a> NP-complete. Brute force was the general approach I had in mind.</p>
+<p>When \(k=2\), each clause has just two literals. We call this 2-SAT, and we can build a graph that lets us solve it in linear time with \(\texttt{Tarjan}\)'s algorithm.</p>
+<hr />
+<h1>Solving 2-SAT</h1>
+<h2>Rephrasing the problem</h2>
+<p>Even if k-SAT is unfamiliar, we can describe 2-SAT in more concrete terms.</p>
+<p>Represent each variable by a set \(\mathbb A_i=\{\texttt{true,false}\}\). A conflict \(&lt;a,b&gt;\) means that the choices \(a,b\) are incompatible (\(a,b\) come from different sets). Find a selection of one element from every set, \(n\) choices in all, with no conflicts between them.</p>
+<p>We can express those conditions using a system of Boolean clauses of the kind above.</p>
+<hr />
+<h2>Building the model</h2>
+<p>This looks like a problem we could model with a graph.</p>
+<p>Two Boolean variables can be related in several ways, but for 2-SAT the clauses can be reduced to three patterns.</p>
+<ul>
+<li>\(\neg a\or b\)</li>
+<li>\(a\or b\)</li>
+<li>\(\neg a\or \neg b\)</li>
+</ul>
+<p>For \(\or\), if the left side is false, the right must be true. Represent the states \(a,b,\neg a,\neg b\) by four distinct vertices \(T_a,T_b,F_a,F_b\).</p>
+<p>In the first clause, selecting \(a\) forces \(b\). Likewise, selecting \(\neg b\) forces \(\neg a\).</p>
+<p>The same reasoning applies to the next two clauses.</p>
+<p>These implications give us the edges of our graph.</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:center">\(\neg a\or b\)</th>
+  <th style="text-align:center">\(T_a\rightarrow T_a,F_b\rightarrow F_a\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:center">\(a\or b\)</td>
+  <td style="text-align:center">\(F_a\rightarrow T_b,F_b\rightarrow T_a\)</td>
+</tr>
+<tr>
+  <td style="text-align:center">\(\neg a\or \neg b\)</td>
+  <td style="text-align:center">\(T_a\rightarrow F_b,T_b\rightarrow F_b\)</td>
+</tr>
+</tbody>
+</table>
+<p>Suppose our constraints are \((\neg a\or \neg b)\and(\neg c\or a)\and(c\or\neg b)\).</p>
+<p>Applying the construction gives</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/66okkdrr.png" alt="" /></p>
+<p>the graph shown above.</p>
+<p>This directed graph breaks into separate parts. In this example we can follow the implications from the vertices consistently, so the formula has a solution.</p>
+<p>As an example with no solution, take \((\neg a\or b)\and(\neg a\or\neg b)\and(a\or b)\and(a\or \neg b)\).</p>
+<p>Its implication graph looks like this:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/wvsdrzrd.png" alt="" /></p>
+<p>Look at either variable, \(a\) or \(b\). Following the implications from one of its values leads us to the other, and the implications in this example force a contradiction. A Boolean variable clearly can't be required to take \(2\) values at once.</p>
+<p>In graph terms, if the vertices representing the \(2\) truth values of a variable belong to the same strongly connected component, the 2-SAT instance has no solution.</p>
+<hr />
+<h2>Finding an assignment</h2>
+<p>Once we've built the model, we can describe how to recover an assignment in a single sentence.</p>
+<p>For each variable, compare the topological positions of the strongly connected components containing its \(2\) value vertices.</p>
+<p>A component later in a topological order cannot reach an earlier one, so choose the truth value whose component is later in the order.</p>
+<p>With \(\texttt{Tarjan}\)'s algorithm, the stack gives us the components in the reverse order. Watch the numbering in the implementation. Running a sample by hand usually tells you which comparison to use.</p>
+<hr />
+<h2>Implementation</h2>
+<p>The template problem is <a href="https://www.luogu.com.cn/problem/P4782">Luogu P4782: 2-SAT</a>.</p>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define INL inline
+#define ll long long
+#define ull unsigned long long
+
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	if(ch=='-')ch=getchar(),w=-1;
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();
+	return x*w;
+}
+
+const int N=1e6+5;
+
+struct Rey{int nxt,to;}e[N&lt;&lt;1];
+int head[N&lt;&lt;1],cnt;
+
+INL void add(int u,int v)
+{
+	e[++cnt].nxt=head[u];
+	e[cnt].to=v;
+	head[u]=cnt;
+}
+
+int dfn[N&lt;&lt;1],low[N&lt;&lt;1],col[N&lt;&lt;1],secs,tot;
+int n,m;
+bool in_stk[N&lt;&lt;1];
+std::stack &lt;int&gt; stk;
+
+INL void Tarjan(int x)
+{
+	dfn[x]=low[x]=++tot;
+	stk.push(x);
+	in_stk[x]=1;
+	for(int i=head[x];i;i=e[i].nxt)
+	{
+		int v=e[i].to;
+		if(!dfn[v])
+		{
+			Tarjan(v);
+			low[x]=std::min(low[x],low[v]);
+		}
+		else 
+			if(in_stk[v])
+				low[x]=std::min(low[x],dfn[v]);
+	}
+	if(dfn[x]==low[x])
+	{
+		secs++;
+		int tp;
+		do
+		{
+			tp=stk.top();
+			stk.pop();
+			in_stk[tp]=0;
+			col[tp]=secs; 
+		}while(tp!=x);
+	}
+}
+
+int main()
+{
+	//freopen(&quot;.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;.out&quot;,&quot;w&quot;,stdout);
+	n=read(),m=read();
+	for(int i=1,u,v,a,b;i&lt;=m;i++)
+	{
+		u=read(),a=read(),v=read(),b=read();
+		if(!a&amp;&amp;!b){add(u+n,v);add(v+n,u);}
+		else if(!a&amp;&amp;b){add(u+n,v+n);add(v,u);}
+		else if(!b&amp;&amp;a){add(u,v);add(v+n,u+n);}
+		else if(a&amp;&amp;b){add(u,v+n);add(v,u+n);}
+	}
+	n&lt;&lt;=1;
+	for(int i=1;i&lt;=n;i++)if(!dfn[i])Tarjan(i);
+	n&gt;&gt;=1;
+	for(int i=1;i&lt;=n;i++)if(col[i]==col[i+n]){puts(&quot;IMPOSSIBLE&quot;);return 0;}
+	puts(&quot;POSSIBLE&quot;);
+	for(int i=1;i&lt;=n;i++)
+		if(col[i]&gt;col[i+n])
+			printf(&quot;1 &quot;);
+		else
+			printf(&quot;0 &quot;);
+	return 0;
+}
+</code></pre>
+<p>An Easter egg:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/ac27xzsk.png" alt="" /></p>
+<hr />
+<p>\[
+\text{2-SAT}\texttt{——2021.06.24} \text{written at my laptop}
+\]</p>
+<hr />
+<p>Reference:</p>
+<blockquote>
+<ul>
+<li>\(\text{Anguei}\) – <a href="https://www.luogu.com.cn/blog/_post/61564">Solution to P4782: 2-SAT</a></li>
+</ul>
+</blockquote>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

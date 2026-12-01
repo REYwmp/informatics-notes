@@ -1,0 +1,668 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Playing notes with segment trees · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Algorithms · <time datetime="2020-11-21T10:25:00">2020-11-21</time> · <a href="https://www.cnblogs.com/reywmp/p/14014767.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>用线段树演奏跳跃の音符——线段树各类操作相关</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p>线段树也开坑辣qwq，欢迎各位神仙来踩，now我们再来看看菜鸡是怎么从0到1学线段树的吧~</p>
+<hr />
+<p>线段树英文\(\text{Segment Tree}\)，他是一个二叉树，适用于<strong>区间修改与查询</strong>等相关问题。\(1977\)年由\(\text{Jon Louis Bentley}\)发明。</p>
+<p>显然，线段树更是一种数据结构，基于<strong>分治思想</strong>建立一棵储存区间信息的二叉树而来提高操作与查询效率。</p>
+<hr />
+<p>聊线段树之前，我觉得应该先学树状数组的相关知识，因为他们俩的相通性太多，作用与思想方面有相似性，而应用范围却又大有不同。如果还没有学过树状数组，可以先去了解并学习一下。</p>
+<p><strong>pre芝士</strong>:<a href="https://baike.baidu.com/item/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84/313739?fr=aladdin">树状数组;</a></p>
+<p>不过我还是多提一下树状数组相关的几个知识点。</p>
+<p>树状数组的存储思想也是树，但是存储原理是通过每个位置自身的二进制进行区间划分，是对下标做计算与修改。在根据二进制位给每个位置分层后，会发现就不约而同的形成了一棵树，具体演示可以去百度一下。</p>
+<p>线段树与树状数组的复杂度都是\(O(logN)\)（后面会进行进一步分析），</p>
+<p>但线段树相当于树状数组，他有更广的实用性。那么，为什么呢？</p>
+<p>树状数组主要维护的是前缀和与差分数组，通过<strong>前缀和</strong>或者<strong>差分数组</strong>对区间或点进行查询。前缀和大家都知道，是可以求出区间和的。</p>
+<p>公式为：</p>
+<p>\[
+
+\displaystyle sum_i = \sum_{j=0}^i a_{j}
+
+\]</p>
+<p>\[
+
+
+  \displaystyle sum_{[l,r]} = \sum_{i=l}^r a_{i}= \sum_{i=1}^r a_i-\sum_{i=1}^{l-1} a_i=sum_r-sum_{l-1}
+
+\]</p>
+<p>这样便是前缀和了，区间查询也通过2次前缀和完成，但是这并不是完美的。</p>
+<p>千万就不要以为树状数组就可以解决一切区间问题了，前缀和的这类操作仅限于存在逆元运算的时候。当某些区间操作的运算不存在逆元时，就不能通过2次前缀和查询解决区间查询。</p>
+<hr />
+<blockquote>
+<p>在区间操作查询维护方面，<del>树状数组没有精神</del>，我们线段树，才是你们的-<strong>老大哥</strong>！</p>
+</blockquote>
+<blockquote>
+<p>关于区间，有什么不懂的，可以来问我们，我们会，亲切地<del>搞死</del>告诉你们！</p>
+</blockquote>
+<p>树状数组他不行，为什么线段树他却可以？</p>
+<p>因为线段树他有明确的二分结构，每个节点就存储着节点的相关信息，通过结合与回溯必然能找到每个节点的相关信息，所以自然可以解决大部分区间问题。</p>
+<hr />
+<p>现在我们正式进入线段树的学习</p>
+<hr />
+<ul>
+<li><h2>线段树的区间修改与查询</h2>
+</li>
+</ul>
+<p>我们提过线段树的节点是存储区间信息的，那具体怎么搭建呢，我们只需要知道以下几点。</p>
+<blockquote>
+<ul>
+<li>线段树的每个节点都是一个区间，根节点代表整个统计范围。</li>
+<li>线段树的叶子节点都代表原区间中每个元素单独的那个元区间，也就是\(a_i\)</li>
+<li>线段树非叶子节点的两个子节点的区间是\([l,mid]\)和\([mid+1,r]\),\(mid=\lfloor \frac{l+r}{2} \rfloor \)</li>
+</ul>
+</blockquote>
+<p>那么如果我们有一颗线段树存储了一个\([1,10]\)的区间信息，它应该长这样。</p>
+<hr />
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/2z1m87ap.png" alt="" /></p>
+<hr />
+<p>我们来观察一下这颗<strong>二叉树</strong>，疑似像是一颗完全二叉树？如果我们把叶子节点删除，则保证它是一棵完全二叉树，而对于叶子节点，我们在上面说到他们就代表\(a_i\)，那么很显然我们在进行操作时几乎不需要考虑他们占用的时间，毕竟对于他们无法继续向下。</p>
+<p>那么我们就可以将线段树<strong>近似</strong>理解为一颗深度为 \(\text{log}N\) 的
+完全二叉树。</p>
+<p>因此，根据这点特性，我们想出了建树的方法。</p>
+<hr />
+<ul>
+<li><h3>建树</h3>
+</li>
+</ul>
+<p>二叉树是数据结构，虽然采用树的思想，但它并不是严格的图论算法，我们完全没必要去为了它用邻接矩阵或者链式前向星存储。</p>
+<p>因为二叉树只有二叉，所以我们可以在一维线性结构中搭建起父子节点的对应关系。</p>
+<p>我们设：</p>
+<blockquote>
+<ul>
+<li>根节点编号为1</li>
+<li>节点\(n\)的左子节点编号为\(n \times 2\),右子节点为\(n \times 2 + 1\)。</li>
+</ul>
+</blockquote>
+<p>第\(i\)层的节点个数对于完全二叉树来说有\(2^{i-1}\)个。那么我们根节点从1开始可以严格保证每一个空间都被充分利用并且不存在重复使用的空间。因为每一层的第一个节点的编号必定为上一层第一个\(\times 2\)，那么就都为\(2^{i-1}\)号，那么最后一个必定是\(2^{i-1}+(2^{i-1}-1) =  2^i-1\)号，下一个刚好又是下一层第一个，所以保证空间的充分利用。</p>
+<p>我们继续来看，一棵线段树存储了\([1,N]\)的区间信息，那么必然有\(N\)个叶子节点，对于有\(N\)个叶子节点的完美二叉树( \(\text{perfect binary tree}\)/满二叉树 )，设一共有\(m\)层，且\(2^{m-1}=N\)</p>
+<p>那么我们必然有</p>
+<p>\[
+
+\sum_{i=0}^{m-1} \frac{n}{2^i}=2n-1
+
+
+\]</p>
+<p>个节点，线段树虽然看作是满二叉树考虑，但是最后一层还是有剩余，所以最好我们要给线段树开\(4n\)的数组大小。</p>
+<p>我们在调用一个节点\(x\)的左右节点时可以直接使用</p>
+<p><code>x&lt;&lt;1</code>和<code>x&lt;&lt;1|1</code></p>
+<p>等价于</p>
+<p><code>x*2</code>和<code>x*2+1</code> (不熟悉可以手推一下)</p>
+<p>所以下面的我的代码中直接用函数</p>
+<p><code>int LS(int x){return x&lt;&lt;1;}</code></p>
+<p><code>int RS(int x){return x&lt;&lt;1|1;}</code></p>
+<p>前往左右节点。</p>
+<p>我们已经分配好了空间，那么怎么获取每个节点存储的相关信息呢。
+我们现在给出一个长度\(10\)的序列，首先显然要给叶子节点们赋上对应值。</p>
+<hr />
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/5aekgqyd.png" alt="" /></p>
+<p><del>(好臭的序列）</del></p>
+<hr />
+<p>我们现在要求对应区间的最大值，那该怎么建树呢。</p>
+<p>显然，对于区间\([l,r]\)，\(\text{max}_{l,r}=\text{max} ( \text{max}_{l,mid},\text{max}_{mid+1,r})\)</p>
+<p>且\(l=r=i\)时，\(\text{max}_{l,r}\)就是\(a_i\)</p>
+<p>这种自下而上的赋值方法，我们很容易想到递归。</p>
+<p>我们从根节点开始向两边子节点分别递归，直到叶子节点赋值为\(a_i\)开始回溯，回溯时用已经赋值过的2个子节点每次更新自身信息。</p>
+<hr />
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/2mzm9yb5.png" alt="" /></p>
+<p><del>最终这棵树变成了光（这样）</del></p>
+<hr />
+<p>代码如下</p>
+<pre><code class="language-cpp">struct Rey
+{
+	int l,r;
+	ll s,laz;
+}T[N&lt;&lt;2];
+//听说Au选手们都喜欢在函数递归时传递当前左右区间值，
+//在更新修改时也是，
+//但是一棵树建完后每个节点代表的区间就不变了，
+//于是我就直接存储在结构体中方便以后调用（我太懒了）
+
+void UPDATE_sum(int p)
+{
+	T[p].s=max(T[LS(p)].s,T[RS(p)].s); 
+   //线段树维护的信息不同更新的也不同，
+   //这里是区间最大值
+   //也就是上面我们推出来的左右子区间最大值的的较大值
+}
+
+void build(int p,int l,int r)
+{
+	T[p].l=l,T[p].r=r;//先存好区间端点
+	if(l==r){T[p].s=a[l];return;}//叶子节点直接赋值
+	int mid=(l+r)&gt;&gt;1;
+	build(LS(p),l,mid);//向左节点递归
+	build(RS(p),mid+1,r);//向右节点递归
+	UPDATE_sum(p); //更新
+}
+</code></pre>
+<hr />
+<ul>
+<li><h3>一般的区间查询</h3>
+</li>
+</ul>
+<p>区间查询就很显而易见了，对于包括在查询区间内的节点，他的信息一定是备选答案，然后回溯，去跟另外的<strong>被完全覆盖的那些区间</strong>的备选答案比较选出最佳答案就可以了。</p>
+<pre><code class="language-cpp">ll VUQ(int l,int r,int p)
+{
+	ll re=-(1&lt;&lt;30);
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)return T[p].s;//完全包括，返回
+	int mid=(T[p].l+T[p].r)&gt;&gt;1;
+	if(l&lt;=mid)re=max(re,VUQ(l,r,LS(p)));//及时更新
+    //左子节点仍然有范围包括在查询区间内
+	if(r&gt;mid)re=max(re,VUQ(l,r,RS(p)));
+    //右子节点仍然有范围包括在查询区间内
+	return re; 
+}
+</code></pre>
+<hr />
+<ul>
+<li><h3>单点修改</h3>
+</li>
+</ul>
+<p>单点修改很简单，我们简单说一下就好。</p>
+<p>我们像建树时那样向下递归，每次判断要修改的那个点在当前节点的<strong>左子树</strong>还是<strong>右子树</strong>内。直到走到那个要修改的单点的叶子节点并修改，回溯时顺带更新其到根节点路径上的那些点就行。</p>
+<p>代码不贴了，只需要在建树代码中加入对修改节点是在\(mid\)左还是右的判断即可。</p>
+<p>线段树其实根本不怎么考单点修改（吧）</p>
+<hr />
+<ul>
+<li><h3>区间修改</h3>
+</li>
+</ul>
+<p>这才是重头戏。</p>
+<p>顾名思义，区间修改就是对整个区间内的所有数进行<strong>同一种操作</strong>，如果是不同种那不就是多次单点修改了吗。</p>
+<p>区间修改有很多种，一般涉及数值的<strong>加减乘除</strong>。</p>
+<p>如果要对\([l,r]\)内每一个节点进行更新，我们承受不住那样的复杂度（\([l,r]\)本来被分成\(logN\)个被完全覆盖的子区间，返回答案也就只需要\(O(logN)\),但是以该节点为根的子树上所有节点都需要被修改的情况下，查询就是\(O(N)\)的复杂度）。于是我们引出新的工具：<strong>懒惰标记</strong>。（\(\text{lazytag}\))</p>
+<p>我们不难想到，虽然我们进行的是区间的修改，但是出题人询问答案时候又不一定要求我们输出整个修改过的区间（<del>毒瘤坏坏</del>）。假设我们对区间\([1,10]\)修改，下一次的查询却只查询\([1,5]\)，那么我们忙着去更新\([6,10]\)就没有必要了。</p>
+<p>那么懒惰标记顾名思义，我们就可以将\([6,10]\)先不管，在查询时利用懒惰标记先找到\([1,5]\)的信息再说，<del>反正就是“懒”</del>。</p>
+<p>那么到底如何实现呢？</p>
+<p>我们在更新一个区间\([l,r]\)时从根节点开始进行递归，当当前节点代表的区间\([P_l,P_r]\)刚好在这个区间内时就打上懒惰标记，我们以区间+6为例，那么\(Tag_{P_l,P_r}\)就是+6（懒惰标记我们可以在结构体内实现，因为懒惰标记对应的是节点，节点对应区间），一旦到达一个被\([l,r]\)完全覆盖的子区间就不用继续往下了，因为如果没用到更下方的那些子区间就很吃亏，需要时再下传懒惰标记就好了。</p>
+<p>后续指令中，无论是修改还是查询，我们需要到达\(p\)的子节点时，我们发现\(p\)有标记，那么我们就下传这个标记，然后记得清除\(p\)的标记，毕竟已经下传下去了，就没有重复更新的必要了（不如说根本不能更新两次，那便错了）</p>
+<p>其实这个东西挺抽象的。</p>
+<p>我们试着画图理解一下</p>
+<p>首先我们现在要对区间\([1,4]\)进行全体+6的修改。</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/perav6wh.png" alt="" /></p>
+<p>在遍历时我们第一次碰到的被\([1,4]\)完全覆盖的节点有2个，也就是\([1,2]\)与\([3,4]\)，我们给他们打上标记就可以<code>return</code>了，省去处理\(4\)个叶子节点的时间，这在大数据大范围时很显然是非常优秀的优化。</p>
+<p>然后我们又收到了查询\([2,3]\)区间的指令，</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/0dx0p8xp.png" alt="" /></p>
+<p>于是到达\([2,2]\)和\([3,3]\)的时候，我们判断这是2个被完全覆盖的点，而且在之前的\([1,2]\)和\([3,4]\)先下传了标记到这\(2\)个节点。再更新并返回。</p>
+<p>对于每个除了修改指令要求范围内那\(logN\)个节点外的所有子节点的修改都留到下次操作中需要递归到其父亲节点再修改执行。这样免去了不需要的那些区间修改。复杂度也就回归到\(logN\)。</p>
+<p>对于懒惰标记也有对应的注意事项：</p>
+<ul>
+<li><p>懒惰标记不是加上就行的，因为存储的是整个区间信息，所以在下传时要注意是区间值，例如加法懒惰标记就要乘上一个区间长度。</p>
+</li>
+<li><p>对于多个操作，要注意懒惰标记的优先级，这在<a href="https://www.luogu.com.cn/problem/P3373">P3373 【模板】线段树 2</a>中深有体会。</p>
+</li>
+</ul>
+<p>如果还是很模糊，就来看下代码。</p>
+<p>我们分别来看题目<a href="https://www.luogu.com.cn/problem/P3372">P3372 【模板】线段树 1</a>&amp;<a href="https://www.luogu.com.cn/problem/P3373">P3373 【模板】线段树 2</a>的对应代码。</p>
+<blockquote>
+<p>线段树模板1只有区间加法的操作：</p>
+</blockquote>
+<pre><code class="language-cpp">void pushdown(int p)
+{
+	int lf,rt;
+	lf=LS(p);rt=RS(p);
+	T[lf].s+=(T[lf].r-T[lf].l+1)*T[p].laz;
+	T[rt].s+=(T[rt].r-T[rt].l+1)*T[p].laz;
+   //加法就是懒惰标记乘上区间长度
+	T[rt].laz+=T[p].laz;
+	T[lf].laz+=T[p].laz;
+   //然后子节点也要更新懒惰标记，万一要求的区间是更小的呢?
+	T[p].laz=0; 
+   //已经给下面的传过了，于是清除
+   
+   //对于节点p如果在后续操作中我们需要考虑到其子节点并向下递归
+   //那么我们就用这种懒惰标记的下传把之前子节点欠下的补上。
+}
+
+void Fix(int p,int l,int r,ll ads)
+{
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)
+	{
+		T[p].s+=(ll)(T[p].r-T[p].l+1)*ads;
+		T[p].laz+=ads;
+     //我们一旦遇到一个完全覆盖在修改区间内的标记就加上懒惰标记
+		return ;
+     //然后扭头就走，不管子树了。
+	}
+	pushdown(p);//下传
+	int mid=(T[p].l+T[p].r)&gt;&gt;1;
+	if(l&lt;=mid)Fix(LS(p),l,r,ads);
+	if(r&gt;mid)Fix(RS(p),l,r,ads);
+	UPDATE_sum(p); 
+    //回溯时仍然记得更新
+}
+</code></pre>
+<blockquote>
+<p>对于线段树2有乘法和加法两种，于是需要考虑优先级：</p>
+</blockquote>
+<pre><code class="language-cpp">void Pushdown(int p)
+{
+	int L=LS(p);
+	int R=RS(p);
+	T[L].s=(T[p].lazm*T[L].s)%MOD;
+	T[L].s=(T[L].s+((T[L].r-T[L].l+1)*T[p].laza))%MOD;
+	T[R].s=(T[p].lazm*T[R].s)%MOD;
+	T[R].s=(T[R].s+((T[R].r-T[R].l+1)*T[p].laza))%MOD;
+	T[L].laza=((T[L].laza*T[p].lazm)%MOD+T[p].laza)%MOD;
+	T[R].laza=((T[R].laza*T[p].lazm)%MOD+T[p].laza)%MOD;
+	T[L].lazm=(T[L].lazm*T[p].lazm)%MOD;
+	T[R].lazm=(T[R].lazm*T[p].lazm)%MOD;
+   //我们把上面的过程详细分析一下：
+   //因为在下面的代码中，我们会给加法懒惰标记顺势做上乘的处理
+   //所以这里我们先乘上再加上那些&quot;已经乘过的&quot;加数
+   //这是严格按照分配律来的。
+	T[p].lazm=1;
+	T[p].laza=0;
+	return;
+}
+
+void FIX_mul(int p,int l,int r,ll k)//区间乘上k
+{
+	if(l&gt;T[p].r||r&lt;T[p].l)return;
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)
+	{
+		T[p].s=(T[p].s*k)%MOD;
+		T[p].lazm=(T[p].lazm*k)%MOD;
+		T[p].laza=(T[p].laza*k)%MOD;
+      //为什么加法懒惰标记也要乘上k呢
+      //显然，之前如果我们有一个操作是给区间s+x
+      //那么后续我们再给这个区间乘上y
+      //那么这个区间值应该是(s+x)*y=sy+xy而不是(s*y)+x
+		return ;
+	}
+	Pushdown(p);
+	FIX_mul(LS(p),l,r,k);
+	FIX_mul(RS(p),l,r,k);
+	UPDATE_sum(p);
+}
+
+void FIX_add(int p,int l,int r,ll k)
+{
+	if(l&gt;T[p].r||r&lt;T[p].l)return;
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)
+	{
+		T[p].s=(T[p].s+k*(T[p].r-T[p].l+1))%MOD;
+		T[p].laza=(T[p].laza+k)%MOD;
+		return ;
+	}
+	Pushdown(p);
+	FIX_add(LS(p),l,r,k);
+	FIX_add(RS(p),l,r,k);
+	UPDATE_sum(p);
+}
+//其他都是同理了
+</code></pre>
+<hr />
+<ul>
+<li><h3>带上懒惰标记的区间查询</h3>
+</li>
+</ul>
+<p>其实与一般区间查询同理，但是我们要知道，“查询”也是一种操作指令，所以那些被覆盖的节点也算是“被需求”了，于是我们在查询时也要记得在递归前下传懒惰标记保证后面查询正确。</p>
+<pre><code class="language-cpp">ll VUQ(int l,int r,int p)
+{
+	ll re=0;
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)return T[p].s;
+	int mid=(T[p].l+T[p].r)&gt;&gt;1;
+	pushdown(p);//下传
+	if(l&lt;=mid)re+=VUQ(l,r,LS(p));//改成加上
+	if(r&gt;mid)re+=VUQ(l,r,RS(p));
+	return re; 
+}
+</code></pre>
+<hr />
+<p><del>线段树大概就是这么些个破玩意，于是乎我们完成了大致的线段树学习awa。</del></p>
+<p><del>就是太难调了，不然谁不爱呢？</del></p>
+<hr />
+<p>博文中所有图均\(\textit{made by}\) \(\text{EXCEL}\)（雾）</p>
+<hr />
+<p>其余分析</p>
+<p>由于懒惰标记的优势，所以对于每一种区间操作，不论是查询修改，都只需要递归到完全覆盖在查询区间\([l,r]\)内的那\(logN\)个子区间（\(N\)就是区间长度），所以很明显处理的复杂度都是\(O(logN)\)</p>
+<p>对于网上一些线段树优化的学习，<del>其中看起来比较厉害的</del>包括标记永久化。</p>
+<p>对与一个标记如果保证他对后续值的影响并不会因为特殊条件而改变时（比如说溢出数据范围）我们可以直接将标记打在这个节点上并不清除也不下传，这样保证常数小，在可持久化线段树中可能有使用。</p>
+<p>还有就是zkw线段树这个东西，后面会考虑和可持久化线段树一起开坑。</p>
+<p>当然，还有非常显然的一点，叶子节点并不需要打懒惰标记，打了也下传不下去，<del>所以打了也没啥</del>，常数强迫症患者可以特判一下（？）</p>
+<hr />
+<p>\[\text{基础线段树部分}\texttt{——2020.10.27} \text{写在机房}\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>OI Wiki - <a href="https://oi-wiki.org/ds/seg/">线段树部分</a></li>
+</ul>
+</blockquote>
+<blockquote>
+<ul>
+<li>李煜东 - 《算法竞赛进阶指南》 第\(0x43\) &amp; \(0x48\)节</li>
+</ul>
+</blockquote>
+</div></section><section id="en"><h1>Playing notes with segment trees</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p>Time to start my segment-tree notes, too, qwq. Experts are welcome to drop by. Here is how a beginner like me learned segment trees from scratch.</p>
+<hr />
+<p>A <strong>segment tree</strong> (\(\text{Segment Tree}\)) is a binary tree for problems such as <strong>range updates and queries</strong>. \(\text{Jon Louis Bentley}\) invented it in \(1977\).</p>
+<p>As a data structure it uses <strong>divide and conquer</strong>: a binary tree stores information about intervals to speed up updates and queries.</p>
+<hr />
+<p>Before tackling segment trees, I suggest learning Fenwick trees (binary indexed trees). The two share ideas and uses, but the problems they handle differ quite a bit. If Fenwick trees are new to you, take a look at them first.</p>
+<p><strong>Prerequisite:</strong> <a href="https://baike.baidu.com/item/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84/313739?fr=aladdin">Fenwick trees</a></p>
+<p>Let me still mention a few things about Fenwick trees.</p>
+<p>A Fenwick tree also stores information in a tree. It uses the binary representation of each index to partition the intervals, and it computes and updates indices. Arrange the indices into layers by their bits and a tree emerges. You can look up a diagram on Baidu.</p>
+<p>Operations on both structures take \(O(logN)\) time (more on this later).</p>
+<p>Why, then, does a segment tree have a wider range of uses?</p>
+<p>Fenwick trees are usually used to maintain prefix sums or a difference array. Either representation can support queries about ranges or points. Prefix sums, for instance, let us obtain a range sum.</p>
+<p>Here are the formulas:</p>
+<p>\[
+
+\displaystyle sum_i = \sum_{j=0}^i a_{j}
+
+\]</p>
+<p>\[
+
+
+  \displaystyle sum_{[l,r]} = \sum_{i=l}^r a_{i}= \sum_{i=1}^r a_i-\sum_{i=1}^{l-1} a_i=sum_r-sum_{l-1}
+
+\]</p>
+<p>Two prefix-sum queries give us a range sum. There is a catch.</p>
+<p>A Fenwick tree cannot solve every range problem this way. Subtracting two prefix sums works because the operation has an inverse. For an operation without one, two prefix queries do not in general give the answer for the interval between them.</p>
+<hr />
+<blockquote>
+<p>When it comes to maintaining range queries, <del>Fenwick trees have no fighting spirit</del>. We segment trees are your <strong>big brothers</strong>!</p>
+</blockquote>
+<blockquote>
+<p>Got a question about intervals? Ask us and we'll kindly <del>finish you off</del> explain!</p>
+</blockquote>
+<p>Why can a segment tree do what a Fenwick tree cannot?</p>
+<p>Its binary subdivision is explicit. Each node retains information about its interval. We can find the information we need by combining nodes and returning up the tree, which takes care of a wide variety of range problems.</p>
+<hr />
+<p>Now for the segment tree itself.</p>
+<hr />
+<ul>
+<li><h2>Range updates and queries with a segment tree</h2>
+</li>
+</ul>
+<p>We said that each node stores information about an interval. To build the tree, we need three observations:</p>
+<blockquote>
+<ul>
+<li>Each node represents an interval. The root covers the whole range.</li>
+<li>Each leaf covers a single element of the original interval, namely \(a_i\).</li>
+<li>An internal node has children covering \([l,mid]\) and \([mid+1,r]\), where \(mid=\lfloor \frac{l+r}{2} \rfloor \).</li>
+</ul>
+</blockquote>
+<p>A segment tree over \([1,10]\) should look like this:</p>
+<hr />
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/2z1m87ap.png" alt="" /></p>
+<hr />
+<p>Does this <strong>binary tree</strong> look almost complete? Remove the leaves and the tree that remains is complete. As we saw above, each leaf represents one \(a_i\). When we get there, we cannot descend further, so there is very little work left to count.</p>
+<p>For our purposes we can <strong>approximate</strong> the segment tree as a complete binary tree of depth \(\text{log}N\).</p>
+<p>This suggests a way to build it.</p>
+<hr />
+<ul>
+<li><h3>Building the tree</h3>
+</li>
+</ul>
+<p>A binary tree is a data structure. Although it uses a tree, we have no particular need for a graph representation such as an adjacency matrix or a forward-star adjacency list.</p>
+<p>With only two children per node, we can express the parent–child relationship in a one-dimensional array.</p>
+<p>Number the nodes as follows:</p>
+<blockquote>
+<ul>
+<li>The root is node 1.</li>
+<li>The children of node \(n\) are numbered \(n \times 2\) and \(n \times 2 + 1\).</li>
+</ul>
+</blockquote>
+<p>A full level \(i\) contains \(2^{i-1}\) nodes. Starting the root at 1 lets us use consecutive slots without overlaps on the full levels. The first index of a level is the previous level's first index \(\times 2\), so it is \(2^{i-1}\). The last index is \(2^{i-1}+(2^{i-1}-1) =  2^i-1\), immediately before the first index on the next level.</p>
+<p>A tree for \([1,N]\) has \(N\) leaves. For a perfect binary tree (\(\text{perfect binary tree}\)) with \(N\) leaves and \(m\) levels, \(2^{m-1}=N\).</p>
+<p>The total is therefore</p>
+<p>\[
+
+\sum_{i=0}^{m-1} \frac{n}{2^i}=2n-1
+
+
+\]</p>
+<p>nodes. The segment tree is treated like a perfect tree for this estimate, but the last level can leave gaps in the array layout. It is best to allocate \(4n\) slots.</p>
+<p>The left and right children of a node \(x\) are given by</p>
+<p><code>x&lt;&lt;1</code> and <code>x&lt;&lt;1|1</code>,</p>
+<p>which are equivalent to</p>
+<p><code>x*2</code> and <code>x*2+1</code>. (Try them by hand if the shifts are unfamiliar.)</p>
+<p>In the code below I use the functions</p>
+<p><code>int LS(int x){return x&lt;&lt;1;}</code></p>
+<p><code>int RS(int x){return x&lt;&lt;1|1;}</code></p>
+<p>to move to the two children.</p>
+<p>We have allocated the space. How do we fill in the information for each node?
+Start with a sequence of length \(10\). First assign the corresponding values to its leaves.</p>
+<hr />
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/5aekgqyd.png" alt="" /></p>
+<p><del>What a delightfully awful sequence.</del></p>
+<hr />
+<p>Suppose we want the maximum over an interval. How should we build the tree?</p>
+<p>For an interval \([l,r]\), \(\text{max}_{l,r}=\text{max} ( \text{max}_{l,mid},\text{max}_{mid+1,r})\).</p>
+<p>When \(l=r=i\), \(\text{max}_{l,r}\) is just \(a_i\).</p>
+<p>Filling values from the bottom up suggests recursion.</p>
+<p>Starting at the root, recurse on the two children. Give each leaf its value \(a_i\). On the way back up, update the current node using the two children whose values are now known.</p>
+<hr />
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/2mzm9yb5.png" alt="" /></p>
+<p><del>And finally the tree turned into light (well, into this).</del></p>
+<hr />
+<p>Here is the code:</p>
+<pre><code class="language-cpp">struct Rey
+{
+	int l,r;
+	ll s,laz;
+}T[N&lt;&lt;2];
+//听说Au选手们都喜欢在函数递归时传递当前左右区间值，
+//在更新修改时也是，
+//但是一棵树建完后每个节点代表的区间就不变了，
+//于是我就直接存储在结构体中方便以后调用（我太懒了）
+
+void UPDATE_sum(int p)
+{
+	T[p].s=max(T[LS(p)].s,T[RS(p)].s); 
+   //线段树维护的信息不同更新的也不同，
+   //这里是区间最大值
+   //也就是上面我们推出来的左右子区间最大值的的较大值
+}
+
+void build(int p,int l,int r)
+{
+	T[p].l=l,T[p].r=r;//先存好区间端点
+	if(l==r){T[p].s=a[l];return;}//叶子节点直接赋值
+	int mid=(l+r)&gt;&gt;1;
+	build(LS(p),l,mid);//向左节点递归
+	build(RS(p),mid+1,r);//向右节点递归
+	UPDATE_sum(p); //更新
+}
+</code></pre>
+<hr />
+<ul>
+<li><h3>An ordinary range query</h3>
+</li>
+</ul>
+<p>If a node lies wholly inside the query interval, its value is a candidate answer. As the recursion returns, compare the candidates from the other <strong>fully covered intervals</strong> and choose the best one.</p>
+<pre><code class="language-cpp">ll VUQ(int l,int r,int p)
+{
+	ll re=-(1&lt;&lt;30);
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)return T[p].s;//完全包括，返回
+	int mid=(T[p].l+T[p].r)&gt;&gt;1;
+	if(l&lt;=mid)re=max(re,VUQ(l,r,LS(p)));//及时更新
+    //左子节点仍然有范围包括在查询区间内
+	if(r&gt;mid)re=max(re,VUQ(l,r,RS(p)));
+    //右子节点仍然有范围包括在查询区间内
+	return re; 
+}
+</code></pre>
+<hr />
+<ul>
+<li><h3>A point update</h3>
+</li>
+</ul>
+<p>Point updates are simple enough to cover briefly.</p>
+<p>Descend as in the build procedure, deciding at each step whether the point lies in the <strong>left</strong> or <strong>right subtree</strong>. Change the value at its leaf and update the nodes along the path back to the root.</p>
+<p>I'll skip the code: add a test to the build procedure for which side of \(mid\) contains the point.</p>
+<p>Besides, how often do segment-tree problems really ask for just point updates? (I think.)</p>
+<hr />
+<ul>
+<li><h3>Range updates</h3>
+</li>
+</ul>
+<p>Now for the main event.</p>
+<p>A range update applies <strong>the same operation</strong> to every number in the interval. If every number needed a different operation, we would just have a series of point updates.</p>
+<p>Common arithmetic range operations include <strong>addition, subtraction, multiplication, and division</strong>.</p>
+<p>We cannot afford to update every node in \([l,r]\) individually. A query normally returns the answer from \(logN\) fully covered subintervals in \(O(logN)\) time. If all their descendants have to be visited, the work becomes \(O(N)\). This brings us to <strong>lazy propagation</strong> and its <strong>lazy tag</strong> (\(\text{lazytag}\)).</p>
+<p>The next query need not cover the whole range that we modified (<del>those wicked problem setters</del>). If we update \([1,10]\) and the next query asks only about \([1,5]\), there was no need to rush to update every node in \([6,10]\).</p>
+<p>A lazy tag lets us leave \([6,10]\) alone for now and retrieve the information for \([1,5]\) when the query arrives. <del>It really is about being lazy.</del></p>
+<p>How does that work?</p>
+<p>To update \([l,r]\), recurse from the root. Whenever the current node's interval \([P_l,P_r]\) lies entirely inside the requested range, give that node a lazy tag. For a range addition of 6, \(Tag_{P_l,P_r}\) is +6. The tag can be a field of the node structure because each node corresponds to an interval. Stop descending at a fully covered node. We can push the tag down later if we actually need its children.</p>
+<p>On a later update or query, if we need to descend from \(p\) and it has a tag, push the tag to its children and then clear it on \(p\). Applying the same update a second time would give the wrong result.</p>
+<p>This is a little abstract.</p>
+<p>Let's draw it.</p>
+<p>First add 6 to the whole interval \([1,4]\).</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/perav6wh.png" alt="" /></p>
+<p>The first two nodes we encounter that are fully covered by \([1,4]\) are \([1,2]\) and \([3,4]\). Tag them and <code>return</code>. We have avoided visiting \(4\) leaves, a much bigger saving for larger inputs and intervals.</p>
+<p>Next we receive a query for \([2,3]\).</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/0dx0p8xp.png" alt="" /></p>
+<p>We recognize \([2,2]\) and \([3,3]\) as fully covered. We pushed the tags down to these \(2\) nodes from \([1,2]\) and \([3,4]\) before reaching them, so we can return the updated values.</p>
+<p>Apart from the \(logN\) nodes needed to cover the requested range, updates to descendants wait until an operation actually needs to pass through their parent. This saves unnecessary updates and brings the complexity back to \(logN\).</p>
+<p>A few details about lazy tags:</p>
+<ul>
+<li><p>A tag is more than a number to add blindly. The stored value describes the entire interval. For example, when updating the sum with an additive tag, multiply the increment by the length of that interval.</p>
+</li>
+<li><p>With multiple operations, watch the order in which the tags take effect. <a href="https://www.luogu.com.cn/problem/P3373">P3373: Segment Tree 2</a> brought that home to me.</p>
+</li>
+</ul>
+<p>If this still feels vague, look at the code.</p>
+<p>Here are the corresponding operations for <a href="https://www.luogu.com.cn/problem/P3372">P3372: Segment Tree 1</a> and <a href="https://www.luogu.com.cn/problem/P3373">P3373: Segment Tree 2</a>.</p>
+<blockquote>
+<p>Segment Tree 1 has only range addition:</p>
+</blockquote>
+<pre><code class="language-cpp">void pushdown(int p)
+{
+	int lf,rt;
+	lf=LS(p);rt=RS(p);
+	T[lf].s+=(T[lf].r-T[lf].l+1)*T[p].laz;
+	T[rt].s+=(T[rt].r-T[rt].l+1)*T[p].laz;
+   //加法就是懒惰标记乘上区间长度
+	T[rt].laz+=T[p].laz;
+	T[lf].laz+=T[p].laz;
+   //然后子节点也要更新懒惰标记，万一要求的区间是更小的呢?
+	T[p].laz=0; 
+   //已经给下面的传过了，于是清除
+   
+   //对于节点p如果在后续操作中我们需要考虑到其子节点并向下递归
+   //那么我们就用这种懒惰标记的下传把之前子节点欠下的补上。
+}
+
+void Fix(int p,int l,int r,ll ads)
+{
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)
+	{
+		T[p].s+=(ll)(T[p].r-T[p].l+1)*ads;
+		T[p].laz+=ads;
+     //我们一旦遇到一个完全覆盖在修改区间内的标记就加上懒惰标记
+		return ;
+     //然后扭头就走，不管子树了。
+	}
+	pushdown(p);//下传
+	int mid=(T[p].l+T[p].r)&gt;&gt;1;
+	if(l&lt;=mid)Fix(LS(p),l,r,ads);
+	if(r&gt;mid)Fix(RS(p),l,r,ads);
+	UPDATE_sum(p); 
+    //回溯时仍然记得更新
+}
+</code></pre>
+<blockquote>
+<p>Segment Tree 2 has both multiplication and addition, so their order matters:</p>
+</blockquote>
+<pre><code class="language-cpp">void Pushdown(int p)
+{
+	int L=LS(p);
+	int R=RS(p);
+	T[L].s=(T[p].lazm*T[L].s)%MOD;
+	T[L].s=(T[L].s+((T[L].r-T[L].l+1)*T[p].laza))%MOD;
+	T[R].s=(T[p].lazm*T[R].s)%MOD;
+	T[R].s=(T[R].s+((T[R].r-T[R].l+1)*T[p].laza))%MOD;
+	T[L].laza=((T[L].laza*T[p].lazm)%MOD+T[p].laza)%MOD;
+	T[R].laza=((T[R].laza*T[p].lazm)%MOD+T[p].laza)%MOD;
+	T[L].lazm=(T[L].lazm*T[p].lazm)%MOD;
+	T[R].lazm=(T[R].lazm*T[p].lazm)%MOD;
+   //我们把上面的过程详细分析一下：
+   //因为在下面的代码中，我们会给加法懒惰标记顺势做上乘的处理
+   //所以这里我们先乘上再加上那些&quot;已经乘过的&quot;加数
+   //这是严格按照分配律来的。
+	T[p].lazm=1;
+	T[p].laza=0;
+	return;
+}
+
+void FIX_mul(int p,int l,int r,ll k)//区间乘上k
+{
+	if(l&gt;T[p].r||r&lt;T[p].l)return;
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)
+	{
+		T[p].s=(T[p].s*k)%MOD;
+		T[p].lazm=(T[p].lazm*k)%MOD;
+		T[p].laza=(T[p].laza*k)%MOD;
+      //为什么加法懒惰标记也要乘上k呢
+      //显然，之前如果我们有一个操作是给区间s+x
+      //那么后续我们再给这个区间乘上y
+      //那么这个区间值应该是(s+x)*y=sy+xy而不是(s*y)+x
+		return ;
+	}
+	Pushdown(p);
+	FIX_mul(LS(p),l,r,k);
+	FIX_mul(RS(p),l,r,k);
+	UPDATE_sum(p);
+}
+
+void FIX_add(int p,int l,int r,ll k)
+{
+	if(l&gt;T[p].r||r&lt;T[p].l)return;
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)
+	{
+		T[p].s=(T[p].s+k*(T[p].r-T[p].l+1))%MOD;
+		T[p].laza=(T[p].laza+k)%MOD;
+		return ;
+	}
+	Pushdown(p);
+	FIX_add(LS(p),l,r,k);
+	FIX_add(RS(p),l,r,k);
+	UPDATE_sum(p);
+}
+//其他都是同理了
+</code></pre>
+<hr />
+<ul>
+<li><h3>Range queries with lazy tags</h3>
+</li>
+</ul>
+<p>This follows the same logic as an ordinary range query. A query is also a request to use the covered nodes. Remember to push down pending tags before recursing so the values returned below are correct.</p>
+<pre><code class="language-cpp">ll VUQ(int l,int r,int p)
+{
+	ll re=0;
+	if(l&lt;=T[p].l&amp;&amp;r&gt;=T[p].r)return T[p].s;
+	int mid=(T[p].l+T[p].r)&gt;&gt;1;
+	pushdown(p);//下传
+	if(l&lt;=mid)re+=VUQ(l,r,LS(p));//改成加上
+	if(r&gt;mid)re+=VUQ(l,r,RS(p));
+	return re; 
+}
+</code></pre>
+<hr />
+<p><del>That's about it for the odds and ends in an ordinary segment tree. Basic segment trees: done, awa.</del></p>
+<p><del>If only they weren't so hard to debug. What's not to love?</del></p>
+<hr />
+<p>Every diagram in this post was \(\textit{made by}\) \(\text{EXCEL}\) (well, sort of).</p>
+<hr />
+<p>Further analysis</p>
+<p>With lazy tags, each range operation, whether a query or an update, visits the \(logN\) subintervals that make up the query range \([l,r]\) (where \(N\) is the length of the sequence). The resulting running time is \(O(logN)\).</p>
+<p>One optimization I've seen online <del>that looks pretty impressive</del> is keeping tags permanently.</p>
+<p>If a tag's effect on later values cannot change because of a special condition such as overflow, we can leave it on the node without clearing or pushing it down. This can reduce constant factors and may be useful in persistent segment trees.</p>
+<p>There is also the ZKW segment tree. I may start a separate set of notes on it and persistent segment trees later.</p>
+<p>Leaves obviously don't need lazy tags: there's nowhere to propagate them. <del>Giving them tags anyway doesn't do much.</del> If tiny constant factors bother you, you can special-case that (I suppose?).</p>
+<hr />
+<p>\[\text{Basic segment trees}\ \texttt{—2020.10.27}\ \text{Written in the computer lab}\]</p>
+<hr />
+<p>References</p>
+<blockquote>
+<ul>
+<li>OI Wiki — <a href="https://oi-wiki.org/ds/seg/">Segment trees</a></li>
+</ul>
+</blockquote>
+<blockquote>
+<ul>
+<li>Li Yudong, <em>Advanced Guide to Algorithm Competitions</em>, sections \(0x43\) and \(0x48\).</li>
+</ul>
+</blockquote>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

@@ -1,0 +1,841 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linear algebra · Determinants · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Mathematics · <time datetime="2021-03-21T17:59:00">2021-03-21</time> · <a href="https://www.cnblogs.com/reywmp/p/14563501.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>数学(5)——线性代数：行列式</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><aside>作者勘误：性质（2）已更正。转置时，每个元素的行、列下标都要互换。</aside><div class="prose"><p><del>我也不知道为什么要学这个</del>，不过线性代数相关的内容确实是计算机科学非常重要的知识。</p>
+<h1>关于行列式</h1>
+<p>前置芝士：<a href="https://oi-wiki.org/math/matrix/">矩阵</a>和<a href="https://oi-wiki.org/math/gauss/">高斯消元</a>。</p>
+<h2>行列式的定义</h2>
+<p>行列式 (\(\texttt{Determinant}\)) 是一个函数定义，取值是一个标量。</p>
+<p>对一个 \(n\times n\) 的矩阵 \(A\)（\(n\) 阶方阵），其 \(n\) 阶行列式写作 \(\det(A)\) 或者 \(|A|\)，定义为：
+\[
+\det(A)=|A|=\sum_p(-1)^{\tau(p)}\prod_{i=1}^n a_{i,p_i}
+\]
+\(p\) 表示一个排列，所有可能的 \(p\) 则是 \(1\) 到 \(n\) 这 \(n\) 个数的全排列。<strong>\(\tau(p)\) 表示一个排列 \(p\) 的逆序对个数</strong>。</p>
+<p>行列式可以理解为所有列向量所夹的几何体的有向体积，这样可以结合从几何直观出发理解为线性变换的伸缩因子。</p>
+<p><del>不过，这些都不重要！</del> 在 OI 中，我们最应该了解的，是如何高效地求出一个矩阵的行列式然后去做题。至于其更深层次的数学意义，交给数学家们吧。</p>
+<hr />
+<h2>关于排列的奇偶性</h2>
+<p>我们发现 \(\tau(p)\) 的奇偶性对行列式求值起到了很大的影响，所以我们需要了解排列的奇偶性相关。</p>
+<ul>
+<li>我们约定：如果 \(\tau(p)\) 为奇数，则 \(p\) 为一个奇排列，否则是一个偶排列；</li>
+<li>对于一个 \(n(n\geq2)\) 阶排列的所有排列情况，奇排列与偶排列的情况各 \(\displaystyle \frac{1}{2}\)；</li>
+<li>对于排列 \(p\) 我们交换其中的 \(2\) 个元素，其余元素不边，会得到一个新的排列，这种操作叫<strong>对换</strong>；</li>
+<li>一次对换会改变排列的奇偶性；</li>
+<li>一个排列可以通过若干次对换变成一个元素严格递增的<strong>自然排列</strong>，对换次数的奇偶性与原排列的奇偶性相同。</li>
+</ul>
+<hr />
+<h2>行列式的性质与定理</h2>
+<p>行列式有着一些有助于我们做题的性质。</p>
+<p>行列式的不变性从体积的几何意义上理解非常直观，但是我们这里不做讨论。</p>
+<ul>
+<li>交换对应矩阵的 \(2\) 行（列），行列式取反；\((1)\)</li>
+<li><strong>矩阵转置</strong>将每个元素的行、列下标互换，即对所有 \(i,j\) 都有 \((A^{\mathsf T})_{ij}=A_{ji}\)。对方阵 \(A\)，\(\det(A^{\mathsf T})=\det(A)\)。\((2)\)</li>
+</ul>
+<p>这两个性质的证明，可以考虑结合排列的奇偶性，然后直接重新带入公式观察。</p>
+<ul>
+<li><p>行列式的行（列）所有元素等比例变化，则行列式也等比例变化；\((3)\)</p>
+<ul>
+<li>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    k\times a_{i,1} &amp;k\times a_{i,2} &amp;\cdots &amp;k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =k\times
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</li>
+</ul>
+</li>
+<li><p>如果行列式对应矩阵 \(A\) 中有一行（列），是对应 \(2\) 个矩阵 \(B,C\) 中分别的 \(2\) 行（列）所有元素之和。那么有 \(\det(A)=\det(B)+\det(C)\)；\((4)\)</p>
+<ul>
+<li>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    b_{i,1}+c_{i,1} &amp;b_{i,2}+c_{i,2} &amp;\cdots &amp;b_{i,n}+c_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    b_{i,1} &amp;b_{i,2} &amp;\cdots &amp;b_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    +
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    c_{i,1} &amp;c_{i,2} &amp;\cdots &amp;c_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</li>
+</ul>
+</li>
+<li><p>如果一个矩阵存在两行（列）成比例则 \(\det(A)=0\)；\((5)\)</p>
+<ul>
+<li><p>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    k\times a_{i,1} &amp;k\times a_{i,2} &amp;\cdots &amp;k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}=0
+    \]</p>
+</li>
+<li><p>这个证明可以直接代，但也有巧妙的办法：我们可以通过交换有比例关系的这两行得到新的矩阵 \(A&#x27;\) \(k\times a_{i,1}, k\times a_{i,2}, \cdots ,k\times a_{i,n}\) 现在就在上面的位置，一次交换使得 \(\det(A)=-\det(A&#x27;)\) ，我们通过 \((3)\) 将 \(k\) 的比例变化放到行列式前，也就是 \(A,A&#x27;\) 的 \(k\times a_{i,1} k\times a_{i,2} \cdots k\times a_{i,n}\) 一行（列）变成 \(a_{i,1},a_{i,2} \cdots ,a_{i,n}\)，得到的新的矩阵分别是 \(A&#x27;&#x27;,A&#x27;&#x27;&#x27;\) 我们发现 \(A&#x27;&#x27;=A&#x27;&#x27;&#x27;\) 又有 \(k\times |A&#x27;&#x27;|=|A|=-k\times |A&#x27;&#x27;&#x27;|=-|A&#x27;|\)，一个数等于其相反数，所以有 \(|A|=0\)；</p>
+</li>
+</ul>
+</li>
+<li><p>把一个矩阵的一行（列）的值全部乘一个常数加到另一行（列）上，行列式值不变。\((6)\)</p>
+<ul>
+<li><p>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1}+k\times a_{i,1} &amp;a_{j,2}+k\times a_{i,2} &amp;\cdots &amp;a_{j,2}+k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1} &amp;a_{j,2} &amp;\cdots &amp;a_{j,2}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</p>
+</li>
+<li><p>证明也很简单，根据 \((4)\) 有：</p>
+</li>
+<li><p>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1}+k\times a_{i,1} &amp;a_{j,2}+k\times a_{i,2} &amp;\cdots &amp;a_{j,2}+k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1} &amp;a_{j,2} &amp;\cdots &amp;a_{j,2}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}+\begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    k\times a_{i,1} &amp;k\times a_{i,2} &amp;\cdots &amp;k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</p>
+</li>
+<li><p>\(\because (5)\)</p>
+</li>
+<li><p>\[
+    \therefore \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1}+k\times a_{i,1} &amp;a_{j,2}+k\times a_{i,2} &amp;\cdots &amp;a_{j,2}+k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1} &amp;a_{j,2} &amp;\cdots &amp;a_{j,2}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}+0
+    \]</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h1>行列式求值</h1>
+<p>那么知道了行列式这样一些性质，怎样在 OI 中高效地去求行列式呢。</p>
+<p>直接根据定义计算，行列式求值是 \(\Theta(n\times n!)\) 的。显然太高了。</p>
+<p>有上面这些性质我们怎么该将问题简化呢。</p>
+<hr />
+<h2>消元</h2>
+<p>我们考虑一个情况，当一个矩阵任意一个位置出现 \(0\)，其对行列式的影响非常大。</p>
+<p>因为我们考虑公式中 \(\displaystyle\prod_{i=1}^n a_{i,p_i}\) 一项，一旦选到 \(0\) 整个 \(p\) 在 \(\displaystyle \sum_p\) 中就没有贡献了。</p>
+<p>我们利用上面的一些性质显然是可以让矩阵不断变化出现 \(0\) 的。运用定理 \((1),(3),(4)\) 就可以做到。</p>
+<p>显然瞎转化肯定是不行的，我们要让运算次数尽可能少。</p>
+<p>如果学习了前置知识。我们知道求解线性方程组的算法<strong>高斯消元</strong>。其实高斯消元在做<strong>增广矩阵行（初等）变换为行最简形</strong>时的步骤和我们的转化有异曲同工之妙。</p>
+<p>我们现在考虑将矩阵一行（列）消成只有最后一个元素非 \(0\) 该怎么做。也就是说：
+\[
+A=\begin{bmatrix}
+a_{1,1} &amp; a_{1,2} &amp; a_{1,3} &amp; \cdots &amp;a_{1,n}\\
+a_{2,1} &amp; a_{2,2} &amp; a_{2,3} &amp; \cdots &amp;a_{2,n}\\
+a_{3,1} &amp; a_{3,2} &amp; a_{3,3} &amp; \cdots &amp;a_{3,n}\\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n}\\
+\end{bmatrix}\Rightarrow
+\begin{bmatrix}
+a_{1,1} &amp; a_{1,2} &amp; a_{1,3} &amp; \cdots &amp;a_{1,n}\\
+a_{2,1} &amp; a_{2,2} &amp; a_{2,3} &amp; \cdots &amp;a_{2,n}\\
+a_{3,1} &amp; a_{3,2} &amp; a_{3,3} &amp; \cdots &amp;a_{3,n}\\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+0 &amp; 0 &amp; 0 &amp; \cdots &amp;a_{n,n}\\
+\end{bmatrix}
+\]
+对于 \(1\) 到第 \(n-1\) 列中的第 \(i\) 列，我们只需要让第 \(i\) 列整列加上第 \(n\) 列的 \(\displaystyle-\frac{a_{n,i}}{a_{n,n}}\) 倍就可以在 \(\det(A)\) 不变的情况下使得整行前 \(n-1\) 个元素被消掉。</p>
+<hr />
+<h2>代数余子式求值</h2>
+<p>消元有什么用呢，我们引入线性代数中帮助我们求行列式的一个概念——<strong>代数余子式</strong>。</p>
+<p>在一个 \(n\) 阶行列式 \(D\) 中选定 \(k\) 行 \(k\) 列可以组成一个 <strong>\(k\) 阶子行列式 \(A\)</strong>；</p>
+<p>删除在 \(k\) 行 \(k\) 列后剩下的 \(n-k\) 阶行列式称为 \(A\) 对应的 <strong>\(n-k\) 阶余子式 \(M\)</strong>。</p>
+<p>设 \(A\) 在 \(D\) 中原来的元素行下标有集合 \(\mathbb I=\{i_1,i_2 ,\dots ,i_k\}\) 列下标有集合 \(\mathbb J=\{j_1,j_2 ,\dots ,j_k\}\)，则有 \(\displaystyle(-1)^{\displaystyle(i_1+i_2+\dots+i_k)(j_1+j_2+\dots+j_k)}\times \det(M)\) 为 \(n\) 阶行列式 \(D\) 的 \(k\) 阶子式 \(A\) 的<strong>代数余子式</strong>。</p>
+<p>对于单一元素 \(a_{i,j}\) 我们令其代数余子式为 \(A_{i,j}\) ，余子式为 \(M_{i,j}\) 。有 \(A_{i,j}=(-1)^{i+j}M_{i,j}\)。</p>
+<p>我们有如下命题：</p>
+<ul>
+<li><p>\(n\) 阶行列式 \(D\) 等于其任意一行（列）所有元素与其对应代数余子式的乘积之和。</p>
+<ul>
+<li><p>\[
+    D=\sum_{j=1}^na_{i,j}\times A_{i,j},(i\in[1,n])
+    \]</p>
+</li>
+<li><p>\[
+    D=\sum_{i=1}^na_{i,j}\times A_{i,j},(j\in[1,n])
+    \]</p>
+</li>
+</ul>
+</li>
+<li><p>\(n\) 阶行列式 \(D\) 的任意一行（列）余另不同的一行（列）对应元素的代数余子式之和为 \(0\)。</p>
+<ul>
+<li><p>\[
+    \sum_{k=1}^na_{i,k}\times A_{j,k}=0,(i,j\in[1,n],i\neq j)
+    \]</p>
+</li>
+<li><p>\[
+    \sum_{k=1}^na_{k,i}\times A_{k,j}=0,(i,j\in[1,n],i\neq j)
+    \]</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>求值</h2>
+<p>我们回到刚才最后一行消元后的情况。运用第一个命题我们发现 \(D\) 的值只是 \(a_{n,n}\times A_{n,n}\)。这个时候如果我们继续对 \(A_{n,n}\) 做同样的消元呢？
+\[
+\begin{vmatrix}
+\color{red}a_{1,1} &amp; \color{red}a_{1,2} &amp; \color{red}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} &amp;a_{1,n}\\
+\color{red}a_{2,1} &amp; \color{red}a_{2,2} &amp; \color{red}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1} &amp;a_{2,n}\\
+\color{red}a_{3,1} &amp;\color{red} a_{3,2} &amp;\color{red} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} &amp;a_{3,n}\\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots &amp;\vdots\\
+\color{red}a_{n-1,1} &amp;\color{red} a_{n-1,2} &amp; \color{red}a_{n-1,3} &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1} &amp;a_{n,n-1}\\
+a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n-1} &amp;a_{n,n}\\
+\end{vmatrix}
+\]
+也就是说如果对于这个 \(n-1\) 阶的红色余子式继续做消元使得其变成：
+\[
+\begin{vmatrix}
+\color{red}a_{1,1} &amp; \color{red}a_{1,2} &amp; \color{red}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} \\
+\color{red}a_{2,1} &amp; \color{red}a_{2,2} &amp; \color{red}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1}\\
+\color{red}a_{3,1} &amp;\color{red} a_{3,2} &amp;\color{red} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} \\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots \\
+0 &amp; 0 &amp; 0 &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1}\\
+\end{vmatrix}
+\]
+我们发现之前余子式 \(A_{n,n}\) 又只等于 \(a_{n-1,n-1}\times A_{n-1,n-1}\)。</p>
+<p>以此类推，如果我们一直：</p>
+<ul>
+<li><p>对当前行列式消元</p>
+</li>
+<li><p>取最末（右下角）位的值和其余子式，余子式作为新行列式重新做；</p>
+</li>
+</ul>
+<p>\[
+\begin{vmatrix}
+\color{orange}a_{1,1} &amp; \color{green}a_{1,2} &amp; \color{blue}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} &amp;a_{1,n}\\
+\color{green}a_{2,1} &amp; \color{green}a_{2,2} &amp; \color{blue}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1} &amp;a_{2,n}\\
+\color{blue}a_{3,1} &amp;\color{blue} a_{3,2} &amp;\color{blue} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} &amp;a_{3,n}\\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots &amp;\vdots\\
+\color{red}a_{n-1,1} &amp;\color{red} a_{n-1,2} &amp; \color{red}a_{n-1,3} &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1} &amp;a_{n,n-1}\\
+a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n-1} &amp;a_{n,n}\\
+\end{vmatrix}
+\]</p>
+<p>按不同颜色一直递归下去做，我们发现最后我们得到
+\[
+\begin{vmatrix}
+\color{orange}a_{1,1} &amp; \color{green}a_{1,2} &amp; \color{blue}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} &amp;a_{1,n}\\
+0 &amp; \color{green}a_{2,2} &amp; \color{blue}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1} &amp;a_{2,n}\\
+0 &amp;0 &amp;\color{blue} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} &amp;a_{3,n}\\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots &amp;\vdots\\
+0 &amp;0 &amp; 0 &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1} &amp;a_{n,n-1}\\
+0 &amp; 0 &amp; 0 &amp; \cdots &amp;0 &amp;a_{n,n}\\
+\end{vmatrix}
+\]
+这样的一个下三角行列式。</p>
+<p>我们就会发现这样一个矩阵的行列式是其对角线所有元素的乘积，也就是 \(\displaystyle\prod_{i=1}^na_{i,i}\)。</p>
+<p>这样就可以做了。</p>
+<p>实现的时候有一些细节：</p>
+<ul>
+<li><p>每次取新的余子式的时候需要注意奇偶性，及时变化正负，因为记得代数余子式是要乘上一个 \((-1)^{(i_1+i_2+\dots+i_k)(j_1+j_2+\dots+j_k)}\) 的；</p>
+</li>
+<li><p>如果题目要求 \(\bmod p\) 情况下的行列式，有些数是不一定有逆元的，或者说消元的时候精度出问题，我们可以考虑对两行（列）做辗转相减消元。</p>
+<ul>
+<li><p>\[
+    \begin{bmatrix}
+    10 &amp; a_{1,2} &amp; a_{1,3} &amp; \cdots &amp;a_{1,n}\\
+    4 &amp; a_{2,2} &amp; a_{2,3} &amp; \cdots &amp;a_{2,n}\\
+    a_{3,1} &amp; a_{3,2} &amp; a_{3,3} &amp; \cdots &amp;a_{3,n}\\
+    \vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+    a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n}\\
+    \end{bmatrix}
+    \]</p>
+</li>
+<li><p>对于这样的情况，求 \(a_{1,1}=a_{1,1}\bmod a_{2,1}\)</p>
+</li>
+<li><p>有 \(\begin{bmatrix}2\\4\\\end{bmatrix}\)（我们现在只考虑这两个位置）</p>
+</li>
+<li><p><code>swap(a[1][1],a[2][1])</code></p>
+</li>
+<li><p>有 \(\begin{bmatrix}4\\2\\\end{bmatrix}\)</p>
+</li>
+<li><p>再做 \(a_{1,1}=a_{1,1}\bmod a_{2,1}\)</p>
+</li>
+<li><p>有 \(\begin{bmatrix}0\\2\\\end{bmatrix}\)</p>
+</li>
+<li><p><code>swap(a[1][1],a[2][1])</code></p>
+</li>
+<li><p>有 \(\begin{bmatrix}2\\0\\\end{bmatrix}\)</p>
+</li>
+<li><p>这样分别解决了精度，逆元的一些问题。</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>消元操作是 \(\Theta(n^3)\) 的，辗转相除法是 \(\Theta(\log p)\) 的，因为辗转相除和消元每次必然使得数变小，势能只会减少，所以这个是均摊到 \(\Theta(n^2)\) 的，最终有复杂度 \(\Theta(n^2\log n+n^3)\)。</p>
+<hr />
+<h2>代码</h2>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define INL inline
+#define ll long long 
+
+using namespace std;
+
+const int N=605;
+
+int n,a[N][N],MOD;
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	if(ch=='-')w=-1,ch=getchar();
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();
+	return x*w;
+}
+
+INL int sol()
+{
+	int res=1,w=1;
+	for(int i=1;i&lt;=n;i++)
+	{ 
+		for(int j=i+1;j&lt;=n;++j)
+		{
+    		while(a[i][i])
+			{
+     	    	int div=a[j][i]/a[i][i];
+        		for(int k=i;k&lt;=n;++k)
+				{
+        		    a[j][k]=(a[j][k]-1ll*div*a[i][k]%MOD+MOD)%MOD;
+        		}
+        		swap(a[i],a[j]);w=-w;
+    		}//对第 i 行和第 j 行做辗转相减。	
+    		swap(a[i],a[j]);w=-w;
+		}
+	}
+	for(int i=1;i&lt;=n;i++)res=1ll*a[i][i]*res%MOD;
+	res=1ll*w*res;
+	return (res+MOD)%MOD;//经 典 模 加 模
+}
+
+int main()
+{
+	n=read(),MOD=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+			a[i][j]=read();
+	int ans=sol();printf(&quot;%d\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+<hr />
+<p>\[
+\text{Determinant}\texttt{——2021.03.21} \text{写在机房}
+\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>\(\text{Zhaoyuhang2008}\) - <a href="https://www.luogu.com.cn/blog/242524/solution-p7112">题解 P7112 【【模板】行列式求值】</a></li>
+</ul>
+</blockquote>
+</div></section><section id="en"><h1>Linear algebra · Determinants</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><aside>Author’s correction to property (2): transposition exchanges the indices of every entry.</aside><div class="prose"><p><del>I have no idea why I’m learning this</del>, but linear algebra really is important to computer science.</p>
+<h1>About determinants</h1>
+<p>Prerequisites: <a href="https://oi-wiki.org/math/matrix/">matrices</a> and <a href="https://oi-wiki.org/math/gauss/">Gaussian elimination</a>.</p>
+<h2>Definition of the determinant</h2>
+<p>A determinant (\(\texttt{Determinant}\)) is a function whose value is a scalar.</p>
+<p>For an \(n\times n\) matrix \(A\) (a square matrix of order \(n\)), the determinant of order \(n\) is written \(\det(A)\) or \(|A|\) and is defined as follows.
+\[
+\det(A)=|A|=\sum_p(-1)^{\tau(p)}\prod_{i=1}^n a_{i,p_i}
+\]
+Here \(p\) is a permutation. The possible values of \(p\) are all permutations of the \(n\) integers from \(1\) to \(n\). <strong>\(\tau(p)\) counts the inversions in permutation \(p\).</strong></p>
+<p>Geometrically, the determinant is the oriented volume spanned by the column vectors. This also gives an intuitive interpretation as the volume scale factor of a linear transformation.</p>
+<p><del>But none of that matters!</del> In competitive programming, the immediate question is how to evaluate determinants efficiently enough to solve problems. I’ll leave the deeper mathematics to the mathematicians.</p>
+<hr />
+<h2>Parity of permutations</h2>
+<p>The parity of \(\tau(p)\) plays an important role in the determinant, so let’s recall what permutation parity means.</p>
+<ul>
+<li>If \(\tau(p)\) is odd, \(p\) is an odd permutation. Otherwise it is even.</li>
+<li>Among permutations of order \(n(n\geq2)\), odd and even permutations each account for \(\displaystyle \frac{1}{2}\).</li>
+<li>Swapping \(2\) elements of permutation \(p\) and leaving the others fixed produces a new permutation. This operation is a <strong>transposition</strong>.</li>
+<li>A transposition changes the parity of a permutation.</li>
+<li>Successive transpositions can bring a permutation into <strong>natural order</strong>, with entries strictly increasing. The parity of the number of swaps equals the parity of the original permutation.</li>
+</ul>
+<hr />
+<h2>Properties and theorems</h2>
+<p>Several properties of determinants are useful for solving problems.</p>
+<p>The geometric interpretation of volume makes the invariance properties intuitive, but I won’t develop that argument here.</p>
+<ul>
+<li>Interchange \(2\) rows (or columns), and the determinant changes sign. \((1)\)</li>
+<li>A <strong>matrix transpose</strong> interchanges the row and column indices of every entry: \((A^{\mathsf T})_{ij}=A_{ji}\) for all \(i,j\). For a square matrix \(A\), \(\det(A^{\mathsf T})=\det(A)\). \((2)\)</li>
+</ul>
+<p>To prove both properties, consider permutation parity and substitute directly into the definition.</p>
+<ul>
+<li><p>Scaling every entry of one row or column scales the determinant by the same factor. \((3)\)</p>
+<ul>
+<li>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    k\times a_{i,1} &amp;k\times a_{i,2} &amp;\cdots &amp;k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =k\times
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</li>
+</ul>
+</li>
+<li><p>Suppose one row (or column) of matrix \(A\) is the entrywise sum of the \(2\) corresponding rows (or columns) from \(2\) matrices \(B,C\), with the other rows (or columns) identical. Then \(\det(A)=\det(B)+\det(C)\). \((4)\)</p>
+<ul>
+<li>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    b_{i,1}+c_{i,1} &amp;b_{i,2}+c_{i,2} &amp;\cdots &amp;b_{i,n}+c_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    b_{i,1} &amp;b_{i,2} &amp;\cdots &amp;b_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    +
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    c_{i,1} &amp;c_{i,2} &amp;\cdots &amp;c_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</li>
+</ul>
+</li>
+<li><p>If two rows (or columns) are proportional, \(\det(A)=0\). \((5)\)</p>
+<ul>
+<li><p>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    k\times a_{i,1} &amp;k\times a_{i,2} &amp;\cdots &amp;k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}=0
+    \]</p>
+</li>
+<li><p>Direct substitution proves this, but there is also a neat argument. Swap the two proportional rows to form \(A&#x27;\), with \(k\times a_{i,1}, k\times a_{i,2}, \cdots ,k\times a_{i,n}\) now in the upper position. One swap gives \(\det(A)=-\det(A&#x27;)\). By \((3)\), pull the factor \(k\) outside each determinant: in \(A,A&#x27;\) the row (or column) \(k\times a_{i,1} k\times a_{i,2} \cdots k\times a_{i,n}\) becomes \(a_{i,1},a_{i,2} \cdots ,a_{i,n}\). Call the resulting matrices \(A&#x27;&#x27;,A&#x27;&#x27;&#x27;\). We see that \(A&#x27;&#x27;=A&#x27;&#x27;&#x27;\) and \(k\times |A&#x27;&#x27;|=|A|=-k\times |A&#x27;&#x27;&#x27;|=-|A&#x27;|\). A number equals its own negative, so \(|A|=0\).</p>
+</li>
+</ul>
+</li>
+<li><p>Adding a constant multiple of one row (or column) to another leaves the determinant unchanged. \((6)\)</p>
+<ul>
+<li><p>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1}+k\times a_{i,1} &amp;a_{j,2}+k\times a_{i,2} &amp;\cdots &amp;a_{j,2}+k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1} &amp;a_{j,2} &amp;\cdots &amp;a_{j,2}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</p>
+</li>
+<li><p>The proof is short. From \((4)\) we have:</p>
+</li>
+<li><p>\[
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1}+k\times a_{i,1} &amp;a_{j,2}+k\times a_{i,2} &amp;\cdots &amp;a_{j,2}+k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1} &amp;a_{j,2} &amp;\cdots &amp;a_{j,2}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}+\begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    k\times a_{i,1} &amp;k\times a_{i,2} &amp;\cdots &amp;k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    \]</p>
+</li>
+<li><p>\(\because (5)\)</p>
+</li>
+<li><p>\[
+    \therefore \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1}+k\times a_{i,1} &amp;a_{j,2}+k\times a_{i,2} &amp;\cdots &amp;a_{j,2}+k\times a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    a_{1,1} &amp;a_{1,2} &amp;\cdots &amp;a_{1,n}\\
+    a_{2,1} &amp;a_{2,2} &amp;\cdots &amp;a_{2,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{i,1} &amp;a_{i,2} &amp;\cdots &amp;a_{i,n}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{j,1} &amp;a_{j,2} &amp;\cdots &amp;a_{j,2}\\
+    \vdots &amp;\vdots &amp;\ddots &amp;\vdots\\
+    a_{n,1}&amp;a_{n,2}&amp;\cdots&amp;a_{n,n}\\
+    \end{vmatrix}+0
+    \]</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h1>Evaluating determinants</h1>
+<p>With these properties in hand, how do we evaluate a determinant efficiently in a programming contest?</p>
+<p>Computing directly from the definition takes \(\Theta(n\times n!)\). That is clearly too expensive.</p>
+<p>How can those properties simplify the problem?</p>
+<hr />
+<h2>Elimination</h2>
+<p>Even one \(0\) anywhere in a matrix has a large effect on the determinant expansion.</p>
+<p>Consider the factor \(\displaystyle\prod_{i=1}^n a_{i,p_i}\) in the definition. Once we select a \(0\), the whole term for \(p\) contributes nothing to \(\displaystyle \sum_p\).</p>
+<p>The identities above let us transform the matrix to introduce \(0\) entries. Property \((1),(3),(4)\) does this.</p>
+<p>Arbitrary transformations won’t do. We want the fewest operations possible.</p>
+<p>If you’ve studied the prerequisites, you’ve seen <strong>Gaussian elimination</strong> for solving systems of linear equations. Its <strong>elementary row operations on an augmented matrix to reach reduced row echelon form</strong> resemble the transformations we need.</p>
+<p>How can we eliminate entries in a row (or column) until only its last entry is non-\(0\)? In other words:
+\[
+A=\begin{bmatrix}
+a_{1,1} &amp; a_{1,2} &amp; a_{1,3} &amp; \cdots &amp;a_{1,n}\\
+a_{2,1} &amp; a_{2,2} &amp; a_{2,3} &amp; \cdots &amp;a_{2,n}\\
+a_{3,1} &amp; a_{3,2} &amp; a_{3,3} &amp; \cdots &amp;a_{3,n}\\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n}\\
+\end{bmatrix}\Rightarrow
+\begin{bmatrix}
+a_{1,1} &amp; a_{1,2} &amp; a_{1,3} &amp; \cdots &amp;a_{1,n}\\
+a_{2,1} &amp; a_{2,2} &amp; a_{2,3} &amp; \cdots &amp;a_{2,n}\\
+a_{3,1} &amp; a_{3,2} &amp; a_{3,3} &amp; \cdots &amp;a_{3,n}\\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+0 &amp; 0 &amp; 0 &amp; \cdots &amp;a_{n,n}\\
+\end{bmatrix}
+\]
+For each column \(i\) from \(1\) to \(n-1\), add \(\displaystyle-\frac{a_{n,i}}{a_{n,n}}\) times column \(n\) to column \(i\). This eliminates the first \(n-1\) entries of that row without changing \(\det(A)\).</p>
+<hr />
+<h2>Evaluation by cofactors</h2>
+<p>What did elimination achieve? A concept from linear algebra, the <strong>cofactor</strong>, explains how to use it.</p>
+<p>In a determinant \(D\) of order \(n\), select \(k\) rows and \(k\) columns. They define a <strong>minor \(A\) of order \(k\)</strong>.</p>
+<p>Deleting those \(k\) rows and \(k\) columns leaves a determinant of order \(n-k\): the <strong>complementary minor \(M\) of order \(n-k\)</strong> corresponding to \(A\).</p>
+<p>Suppose the entries of \(A\) originally occupied rows \(\mathbb I=\{i_1,i_2 ,\dots ,i_k\}\) and columns \(\mathbb J=\{j_1,j_2 ,\dots ,j_k\}\) of \(D\). Then \(\displaystyle(-1)^{\displaystyle(i_1+i_2+\dots+i_k)(j_1+j_2+\dots+j_k)}\times \det(M)\) is the <strong>algebraic complement</strong> of the order-\(k\) minor \(A\) in determinant \(D\) of order \(n\).</p>
+<p>For one entry \(a_{i,j}\), denote its cofactor by \(A_{i,j}\) and its minor by \(M_{i,j}\). Then \(A_{i,j}=(-1)^{i+j}M_{i,j}\).</p>
+<p>Two useful statements follow.</p>
+<ul>
+<li><p>A determinant \(D\) of order \(n\) equals the sum, along any row or column, of each entry times its own cofactor.</p>
+<ul>
+<li><p>\[
+    D=\sum_{j=1}^na_{i,j}\times A_{i,j},(i\in[1,n])
+    \]</p>
+</li>
+<li><p>\[
+    D=\sum_{i=1}^na_{i,j}\times A_{i,j},(j\in[1,n])
+    \]</p>
+</li>
+</ul>
+</li>
+<li><p>For a determinant \(D\) of order \(n\), multiplying the entries of one row (or column) by the corresponding cofactors of a <em>different</em> row (or column) and summing gives \(0\).</p>
+<ul>
+<li><p>\[
+    \sum_{k=1}^na_{i,k}\times A_{j,k}=0,(i,j\in[1,n],i\neq j)
+    \]</p>
+</li>
+<li><p>\[
+    \sum_{k=1}^na_{k,i}\times A_{k,j}=0,(i,j\in[1,n],i\neq j)
+    \]</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>Putting it together</h2>
+<p>Return to the last row after elimination. By the first statement, \(D\) is simply \(a_{n,n}\times A_{n,n}\). What if we carry out the same elimination on \(A_{n,n}\)?
+\[
+\begin{vmatrix}
+\color{red}a_{1,1} &amp; \color{red}a_{1,2} &amp; \color{red}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} &amp;a_{1,n}\\
+\color{red}a_{2,1} &amp; \color{red}a_{2,2} &amp; \color{red}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1} &amp;a_{2,n}\\
+\color{red}a_{3,1} &amp;\color{red} a_{3,2} &amp;\color{red} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} &amp;a_{3,n}\\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots &amp;\vdots\\
+\color{red}a_{n-1,1} &amp;\color{red} a_{n-1,2} &amp; \color{red}a_{n-1,3} &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1} &amp;a_{n,n-1}\\
+a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n-1} &amp;a_{n,n}\\
+\end{vmatrix}
+\]
+In other words, eliminate the entries of this red minor of order \(n-1\) until it looks like this:
+\[
+\begin{vmatrix}
+\color{red}a_{1,1} &amp; \color{red}a_{1,2} &amp; \color{red}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} \\
+\color{red}a_{2,1} &amp; \color{red}a_{2,2} &amp; \color{red}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1}\\
+\color{red}a_{3,1} &amp;\color{red} a_{3,2} &amp;\color{red} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} \\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots \\
+0 &amp; 0 &amp; 0 &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1}\\
+\end{vmatrix}
+\]
+The previous minor \(A_{n,n}\) now equals \(a_{n-1,n-1}\times A_{n-1,n-1}\).</p>
+<p>Repeat the following procedure.</p>
+<ul>
+<li><p>Apply elimination to the current determinant.</p>
+</li>
+<li><p>Take the bottom-right entry and its minor, and use that minor as the next determinant.</p>
+</li>
+</ul>
+<p>\[
+\begin{vmatrix}
+\color{orange}a_{1,1} &amp; \color{green}a_{1,2} &amp; \color{blue}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} &amp;a_{1,n}\\
+\color{green}a_{2,1} &amp; \color{green}a_{2,2} &amp; \color{blue}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1} &amp;a_{2,n}\\
+\color{blue}a_{3,1} &amp;\color{blue} a_{3,2} &amp;\color{blue} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} &amp;a_{3,n}\\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots &amp;\vdots\\
+\color{red}a_{n-1,1} &amp;\color{red} a_{n-1,2} &amp; \color{red}a_{n-1,3} &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1} &amp;a_{n,n-1}\\
+a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n-1} &amp;a_{n,n}\\
+\end{vmatrix}
+\]</p>
+<p>Recurse through the different colors in the diagram to obtain:
+\[
+\begin{vmatrix}
+\color{orange}a_{1,1} &amp; \color{green}a_{1,2} &amp; \color{blue}a_{1,3} &amp; \color{red}\cdots &amp;\color{red}a_{1,n-1} &amp;a_{1,n}\\
+0 &amp; \color{green}a_{2,2} &amp; \color{blue}a_{2,3} &amp; \color{red}\cdots &amp;\color{red}a_{2,n-1} &amp;a_{2,n}\\
+0 &amp;0 &amp;\color{blue} a_{3,3} &amp;\color{red} \cdots &amp;\color{red}a_{3,n-1} &amp;a_{3,n}\\
+\color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\vdots &amp; \color{red}\ddots &amp;\color{red} \vdots &amp;\vdots\\
+0 &amp;0 &amp; 0 &amp; \color{red}\cdots &amp;\color{red}a_{n-1,n-1} &amp;a_{n,n-1}\\
+0 &amp; 0 &amp; 0 &amp; \cdots &amp;0 &amp;a_{n,n}\\
+\end{vmatrix}
+\]
+This is a lower triangular determinant.</p>
+<p>Its value is the product of its diagonal entries, namely \(\displaystyle\prod_{i=1}^na_{i,i}\).</p>
+<p>We now have an algorithm.</p>
+<p>A few implementation details:</p>
+<ul>
+<li><p>When taking a new minor, track parity and change the sign when appropriate. Remember the \((-1)^{(i_1+i_2+\dots+i_k)(j_1+j_2+\dots+j_k)}\) factor in a cofactor.</p>
+</li>
+<li><p>If the problem asks for the determinant \(\bmod p\), some entries may have no modular inverse. Precision can also be an issue in elimination. We can instead repeatedly subtract multiples of one row (or column) from the other, as in the Euclidean algorithm.</p>
+<ul>
+<li><p>\[
+    \begin{bmatrix}
+    10 &amp; a_{1,2} &amp; a_{1,3} &amp; \cdots &amp;a_{1,n}\\
+    4 &amp; a_{2,2} &amp; a_{2,3} &amp; \cdots &amp;a_{2,n}\\
+    a_{3,1} &amp; a_{3,2} &amp; a_{3,3} &amp; \cdots &amp;a_{3,n}\\
+    \vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+    a_{n,1} &amp; a_{n,2} &amp; a_{n,3} &amp; \cdots &amp;a_{n,n}\\
+    \end{bmatrix}
+    \]</p>
+</li>
+<li><p>In this example we want \(a_{1,1}=a_{1,1}\bmod a_{2,1}\).</p>
+</li>
+<li><p>We have \(\begin{bmatrix}2\\4\\\end{bmatrix}\) (consider only these two positions for now).</p>
+</li>
+<li><p><code>swap(a[1][1],a[2][1])</code></p>
+</li>
+<li><p>This gives \(\begin{bmatrix}4\\2\\\end{bmatrix}\).</p>
+</li>
+<li><p>Next perform \(a_{1,1}=a_{1,1}\bmod a_{2,1}\).</p>
+</li>
+<li><p>Then \(\begin{bmatrix}0\\2\\\end{bmatrix}\).</p>
+</li>
+<li><p><code>swap(a[1][1],a[2][1])</code></p>
+</li>
+<li><p>We obtain \(\begin{bmatrix}2\\0\\\end{bmatrix}\).</p>
+</li>
+<li><p>This addresses the precision and inverse issues.</p>
+</li>
+</ul>
+</li>
+</ul>
+<p>Elimination costs \(\Theta(n^3)\) and the Euclidean algorithm costs \(\Theta(\log p)\). Both reduce the values at each step, so the potential decreases. The latter work is amortized across \(\Theta(n^2)\), giving total complexity \(\Theta(n^2\log n+n^3)\).</p>
+<hr />
+<h2>Code</h2>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define INL inline
+#define ll long long 
+
+using namespace std;
+
+const int N=605;
+
+int n,a[N][N],MOD;
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();
+	if(ch=='-')w=-1,ch=getchar();
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();
+	return x*w;
+}
+
+INL int sol()
+{
+	int res=1,w=1;
+	for(int i=1;i&lt;=n;i++)
+	{ 
+		for(int j=i+1;j&lt;=n;++j)
+		{
+    		while(a[i][i])
+			{
+     	    	int div=a[j][i]/a[i][i];
+        		for(int k=i;k&lt;=n;++k)
+				{
+        		    a[j][k]=(a[j][k]-1ll*div*a[i][k]%MOD+MOD)%MOD;
+        		}
+        		swap(a[i],a[j]);w=-w;
+    		}//对第 i 行和第 j 行做辗转相减。	
+    		swap(a[i],a[j]);w=-w;
+		}
+	}
+	for(int i=1;i&lt;=n;i++)res=1ll*a[i][i]*res%MOD;
+	res=1ll*w*res;
+	return (res+MOD)%MOD;//经 典 模 加 模
+}
+
+int main()
+{
+	n=read(),MOD=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+			a[i][j]=read();
+	int ans=sol();printf(&quot;%d\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+<hr />
+<p>\[
+\text{Determinant}\texttt{——2021.03.21}\quad\text{Written in the computer lab}
+\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>\(\text{Zhaoyuhang2008}\) — <a href="https://www.luogu.com.cn/blog/242524/solution-p7112">Solution to P7112: Determinant Evaluation</a></li>
+</ul>
+</blockquote>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

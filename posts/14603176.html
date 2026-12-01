@@ -1,0 +1,285 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Number Tables · SDOI 2017 · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Problems · <time datetime="2021-03-31T18:37:00">2021-03-31</time> · <a href="https://www.cnblogs.com/reywmp/p/14603176.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>题解 P3704 【[SDOI2017]数字表格】</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><h1><a href="https://www.luogu.com.cn/problem/P3704">Luogu P3704 [SDOI2017]数字表格</a></h1>
+<hr />
+<p>同步更新在我的<a href="https://www.luogu.com.cn/blog/Stormy-Rey/shuo-xue-2-mu-bi-wu-si-fan-yan-zuo-ti-ji-lu">莫比乌斯反演做题记录</a>，里面有一些莫反的套路题和基础前置芝士。</p>
+<hr />
+<p><del>在机房复盘 SDOI 2017 的模拟赛第一次场 A 黑题写题解纪念一下。</del></p>
+<p>这个题要你求：
+\[
+\prod_{i=1}^n\prod_{j=1}^m \mathrm{fib_{\gcd(i,j)}}
+\]
+其中 \(\mathrm{fib_{i}}\) 表示斐波拉契数列第 \(i\) 项。</p>
+<p>\(\prod\) 连乘运算做不了 \(\sum\) 的一些卷积公式（尤其是 \(\texttt{Dirichlet}\) 卷积）。我们考虑把这个式子换成可以用 \(\sum\) 推的情况。</p>
+<p>首先一般性地，我们保证 \({\color{red}{n\leq m}}\)。</p>
+<p>我们枚举 \(\displaystyle\sum_i\sum_j f(i,j)\) 这一类式子的时候会习惯性地枚举一个 \(k\) 让其满足和式内部的条件。</p>
+<p>这题即使是 \(\prod\) 也可以套路化地使用这个方法。</p>
+<p>所以原式可以转换为
+\[
+\prod_{k=1}^n\prod_{i=1}^n\prod_{j=1}^m \mathrm{fib}_k\times[\gcd(i,j)=k]
+\]
+我们发现每个 \(\mathrm{fib}_d\) 都会与自己相乘很多次，于是我们可以将每个 \(d\) 的贡献考虑写成幂的形式。</p>
+<p>显然每个 \(\mathrm{fib}_d\) 的幂的指数就是其等于 \(\gcd(i,j)\) 对应的数对 \((i,j)\) 的个数。</p>
+<p>现在我们有
+\[
+\prod_{k=1}^n\mathrm {fib}_k^{\displaystyle\bigg({\color{blue}{\sum_{i=1}^n\sum_{j=1}^m[\gcd(i,j)=k]}}\bigg)}
+\]
+我们把指数特地标记出来。因为我们发现他是一个老朋友。</p>
+<p>我们在做形似 \(\displaystyle\sum_{i=1}^n\sum_{j=1}^n\gcd(i,j)\) 的一类莫反题是会将式子转换成 \(\displaystyle \sum_{k=1}^n\bigg(k{\color{blue}{\sum_{i=1}^n\sum_{j=1}^n[\gcd(i,j)=k]}}\bigg)\)</p>
+<p>我们考虑怎么将这个式子转化成可做的形式（以下皆是莫反题老套路，跟不上请先去做一些基础莫反题<del>，不是幽灵乐团，别信 CYJian</del>）。
+\[
+\begin{aligned}
+{\color{blue}{\texttt{blue part}}}&amp;=\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}\sum_{j=1}^{\lfloor\frac{m}{k}\rfloor}[\gcd(i,j)=1]\\
+&amp;=\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}\sum_{j=1}^{\lfloor\frac{m}{k}\rfloor}\epsilon(\gcd(i,j))\\
+&amp;=\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}\sum_{j=1}^{\lfloor\frac{m}{k}\rfloor}\sum_{d|\gcd(i,j)}\mu(d)\\
+&amp;=\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}[ d|i]\sum_{j=1}^{\lfloor \frac{m}{k}\rfloor}[d|j]\\
+&amp;=\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\lfloor\frac{n}{k\times d}\rfloor\lfloor\frac{m}{k\times  d}\rfloor
+\end{aligned}
+\]
+这个东西已经可以 \(\Theta(\sqrt n)\) 级别的数论分块做了，但是我们要把其代入原式继续看。</p>
+<p>现在原式变成了：
+\[
+\prod_{k=1}^n\mathrm {fib}_k^{\bigg (\displaystyle\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\lfloor\frac{n}{k\times d}\rfloor\lfloor\frac{m}{k\times  d}\rfloor\bigg)}
+\]
+我们设 \(T=k\times d\)。</p>
+<p>我们发现这样方便让我们将 \(\displaystyle\sum_{d=1}^{\lfloor \frac{n}{k}\rfloor}\)  与 \(\mathrm{fib}_k\) 以幂的形式结合。所有变量用 \(T\) 表示出来后贡献到一个 \(\prod\) 中。</p>
+<p>写出来就是：
+\[
+\prod_{T=1}^n\bigg({\color{blue}{\prod_{k|T}\mathrm{fib}_k^{\mu(\frac{T}{k})}}}\bigg)^{\lfloor\frac{n}{T}\rfloor\lfloor\frac{m}{T}\rfloor}
+\]
+蓝色部分我们可以通过类似筛法预处理的方法求出：</p>
+<ul>
+<li>线筛 \(\mu\) 函数。</li>
+<li>对于每一个 \(k\) 枚举其倍数 \(T\) ，乘上这个 \(\mathrm{fib}_k\) 算入这个 \(T\) 的贡献。</li>
+<li>因为 \(\mu\) 只有三种取值，有影响的只有 \(\{1,-1\}\) 两种。</li>
+<li>所以问题就变成了乘上 \(\mathrm {fib}_{k}\) 或除以 \(\mathrm {fib}_k\)。这里就变成 \(\mathrm{inv  fib}\)（逆元）和 \(\mathrm{fib}\) 两种情况。</li>
+</ul>
+<p>外层我们做数论分块的时候，每次求内部只需要一次 \(\Theta (\log p)\)（\(p\) 是模数）和 \(\Theta(\log(\lfloor\frac{n}{T}\rfloor\lfloor\frac{m}{T}\rfloor))\)的快速幂分别求逆元和与外层指数的幂。</p>
+<p>预处理复杂度是 \(\Theta(n\log n+n\log p)\)，数论分块复杂度是 \(\Theta(t\sqrt n (\log p+\log \lfloor\frac{n}{T}\rfloor\lfloor\frac{m}{T}\rfloor))\) 小写 \(t\) 是数据组数。</p>
+<p>实现看代码（考试时忘了写逆元卡了好久导致 T2 LCT 都没写完）：</p>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+#define Re register
+
+//Tosaka Rin Suki~
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();if(ch=='-')w=-1,ch=getchar();
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();return x*w;
+}
+
+const int N=1e6+5;
+const ll MOD=1e9+7;
+
+ll f[N],finv[N],prime[N],mu[N],cnt,prod[N];
+bool vis[N];
+
+INL ll fpow(ll x,ll p)
+{
+	ll res=1;
+	while(p)
+	{
+		if(p&amp;1)res=(1ll*res*x)%MOD;
+		x=(1ll*x*x)%MOD;p&gt;&gt;=1;
+	}
+	return res;
+}
+
+INL void get_mu(ll n)
+{
+	f[0]=0,f[1]=1;
+	for(int i=2;i&lt;=n;i++)f[i]=(f[i-1]+f[i-2])%MOD;
+	for(int i=0;i&lt;=n;i++)finv[i]=fpow(f[i],MOD-2),prod[i]=1;
+	//fib 和 invfib
+	vis[1]=1,vis[0]=1,mu[1]=1;
+	for(int i=2;i&lt;=n;i++)
+	{
+		if(!vis[i])prime[++cnt]=i,mu[i]=-1;
+		for(int j=1;j&lt;=cnt&amp;&amp;prime[j]*i&lt;=n;j++)
+		{
+			vis[prime[j]*i]=1;
+			if(i%prime[j])mu[i*prime[j]]=-mu[i];
+			else {mu[i*prime[j]]=0;break;}
+		}
+	}//筛出 mu 
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=i;j&lt;=n;j+=i)
+		{
+			int now=j/i;
+			if(mu[now]==-1)prod[j]=1ll*prod[j]*finv[i]%MOD;
+			else if(mu[now]==1)prod[j]=1ll*prod[j]*f[i]%MOD;
+		}
+	}//每个 k 在其对应 \prod T 中的贡献 
+	for(int i=1;i&lt;=n;i++)prod[i]=1ll*prod[i-1]*prod[i]%MOD;
+}
+
+int main()
+{
+	//freopen(&quot;product.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;product.out&quot;,&quot;w&quot;,stdout);
+	int T=read();
+	get_mu(1000000);
+	while(T--)
+	{
+		ll n=read(),m=read();
+		if(n&lt;m)std::swap(n,m);
+		ll l=1,r,ans=1;
+		while(l&lt;=m)
+		{
+			r=std::min(n/(n/l),m/(m/l));
+			ans=1ll*ans*fpow(1ll*prod[r]*fpow(prod[l-1],MOD-2)%MOD,1ll*(n/l)*(m/l)%(MOD-1))%MOD;
+			//数论分块，后面这个指数可以通过 mod MOD-1 减少量级 
+			l=r+1;
+		}
+		printf(&quot;%lld\n&quot;,(ans%MOD+MOD)%MOD);
+	}
+	return 0;
+}
+</code></pre>
+</div></section><section id="en"><h1>Number Tables · SDOI 2017</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><h1><a href="https://www.luogu.com.cn/problem/P3704">Luogu P3704 [SDOI2017]: Number Table</a></h1>
+<hr />
+<p>This also appears in my <a href="https://www.luogu.com.cn/blog/Stormy-Rey/shuo-xue-2-mu-bi-wu-si-fan-yan-zuo-ti-ji-lu">Möbius inversion problem notes</a>, which include standard exercises and prerequisites.</p>
+<hr />
+<p><del>Writing this up to commemorate my first accepted black-rated problem during a contest, in an SDOI 2017 mock exam in the computer lab.</del></p>
+<p>The problem asks us to compute:
+\[
+\prod_{i=1}^n\prod_{j=1}^m \mathrm{fib_{\gcd(i,j)}}
+\]
+Here \(\mathrm{fib_{i}}\) is the \(i\)-th Fibonacci number.</p>
+<p>A product \(\prod\) doesn’t let us apply the convolution formulas for sums \(\sum\), particularly \(\texttt{Dirichlet}\) convolution. Let’s recast the expression so we can work with \(\sum\).</p>
+<p>Without loss of generality, assume \({\color{red}{n\leq m}}\).</p>
+<p>When we encounter an expression like \(\displaystyle\sum_i\sum_j f(i,j)\), we usually enumerate a value \(k\) satisfying a condition inside the sum.</p>
+<p>The same trick works here even though we have \(\prod\).</p>
+<p>Rewrite the original expression as
+\[
+\prod_{k=1}^n\prod_{i=1}^n\prod_{j=1}^m \mathrm{fib}_k\times[\gcd(i,j)=k]
+\]
+Each \(\mathrm{fib}_d\) is multiplied by itself repeatedly, so express the contribution for each \(d\) as a power.</p>
+<p>The exponent of \(\mathrm{fib}_d\) counts the pairs \((i,j)\) for which the corresponding \(\gcd(i,j)\) has that index as its value.</p>
+<p>We now have
+\[
+\prod_{k=1}^n\mathrm {fib}_k^{\displaystyle\bigg({\color{blue}{\sum_{i=1}^n\sum_{j=1}^m[\gcd(i,j)=k]}}\bigg)}
+\]
+I’ve highlighted the exponent because it’s an old friend.</p>
+<p>In Möbius inversion problems like \(\displaystyle\sum_{i=1}^n\sum_{j=1}^n\gcd(i,j)\), we transform the expression into \(\displaystyle \sum_{k=1}^n\bigg(k{\color{blue}{\sum_{i=1}^n\sum_{j=1}^n[\gcd(i,j)=k]}}\bigg)\).</p>
+<p>How do we simplify it further? The steps below are standard Möbius inversion tricks. If they feel unfamiliar, try a few introductory problems first. <del>And no, not the Phantom Ensemble. Don’t believe CYJian.</del>
+\[
+\begin{aligned}
+{\color{blue}{\texttt{blue part}}}&amp;=\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}\sum_{j=1}^{\lfloor\frac{m}{k}\rfloor}[\gcd(i,j)=1]\\
+&amp;=\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}\sum_{j=1}^{\lfloor\frac{m}{k}\rfloor}\epsilon(\gcd(i,j))\\
+&amp;=\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}\sum_{j=1}^{\lfloor\frac{m}{k}\rfloor}\sum_{d|\gcd(i,j)}\mu(d)\\
+&amp;=\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\sum_{i=1}^{\lfloor\frac{n}{k}\rfloor}[ d|i]\sum_{j=1}^{\lfloor \frac{m}{k}\rfloor}[d|j]\\
+&amp;=\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\lfloor\frac{n}{k\times d}\rfloor\lfloor\frac{m}{k\times  d}\rfloor
+\end{aligned}
+\]
+We could already evaluate this in \(\Theta(\sqrt n)\) using quotient grouping, but let’s substitute it back into the original expression.</p>
+<p>The original expression becomes:
+\[
+\prod_{k=1}^n\mathrm {fib}_k^{\bigg (\displaystyle\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\lfloor\frac{n}{k\times d}\rfloor\lfloor\frac{m}{k\times  d}\rfloor\bigg)}
+\]
+Set \(T=k\times d\).</p>
+<p>This lets us combine \(\displaystyle\sum_{d=1}^{\lfloor \frac{n}{k}\rfloor}\) and \(\mathrm{fib}_k\) using powers. Express all variables in terms of \(T\), then collect their contributions in one \(\prod\).</p>
+<p>Written out, we get:
+\[
+\prod_{T=1}^n\bigg({\color{blue}{\prod_{k|T}\mathrm{fib}_k^{\mu(\frac{T}{k})}}}\bigg)^{\lfloor\frac{n}{T}\rfloor\lfloor\frac{m}{T}\rfloor}
+\]
+Precompute the blue part with a sieve-like procedure.</p>
+<ul>
+<li>Compute the \(\mu\) function with a linear sieve.</li>
+<li>For each \(k\), enumerate its multiples \(T\). Multiply by the appropriate power of \(\mathrm{fib}_k\) to account for its contribution to \(T\).</li>
+<li>The function \(\mu\) takes only three values, and only the two values \(\{1,-1\}\) affect the product.</li>
+<li>So we either multiply by \(\mathrm {fib}_{k}\) or divide by \(\mathrm {fib}_k\): the cases are \(\mathrm{inv  fib}\) (the modular inverse) and \(\mathrm{fib}\).</li>
+</ul>
+<p>For each outer quotient block, use binary exponentiation twice: once in \(\Theta (\log p)\) time for the modular inverse (\(p\) is the modulus) and once in \(\Theta(\log(\lfloor\frac{n}{T}\rfloor\lfloor\frac{m}{T}\rfloor))\) time for the outer power.</p>
+<p>Preprocessing costs \(\Theta(n\log n+n\log p)\). Quotient grouping costs \(\Theta(t\sqrt n (\log p+\log \lfloor\frac{n}{T}\rfloor\lfloor\frac{m}{T}\rfloor))\), where lowercase \(t\) is the number of test cases.</p>
+<p>See the code for the implementation. In the exam I forgot the modular inverse, got stuck for ages, and didn’t even finish the link-cut tree for problem two.</p>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+#define Re register
+
+//Tosaka Rin Suki~
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();if(ch=='-')w=-1,ch=getchar();
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();return x*w;
+}
+
+const int N=1e6+5;
+const ll MOD=1e9+7;
+
+ll f[N],finv[N],prime[N],mu[N],cnt,prod[N];
+bool vis[N];
+
+INL ll fpow(ll x,ll p)
+{
+	ll res=1;
+	while(p)
+	{
+		if(p&amp;1)res=(1ll*res*x)%MOD;
+		x=(1ll*x*x)%MOD;p&gt;&gt;=1;
+	}
+	return res;
+}
+
+INL void get_mu(ll n)
+{
+	f[0]=0,f[1]=1;
+	for(int i=2;i&lt;=n;i++)f[i]=(f[i-1]+f[i-2])%MOD;
+	for(int i=0;i&lt;=n;i++)finv[i]=fpow(f[i],MOD-2),prod[i]=1;
+	//fib 和 invfib
+	vis[1]=1,vis[0]=1,mu[1]=1;
+	for(int i=2;i&lt;=n;i++)
+	{
+		if(!vis[i])prime[++cnt]=i,mu[i]=-1;
+		for(int j=1;j&lt;=cnt&amp;&amp;prime[j]*i&lt;=n;j++)
+		{
+			vis[prime[j]*i]=1;
+			if(i%prime[j])mu[i*prime[j]]=-mu[i];
+			else {mu[i*prime[j]]=0;break;}
+		}
+	}//筛出 mu 
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=i;j&lt;=n;j+=i)
+		{
+			int now=j/i;
+			if(mu[now]==-1)prod[j]=1ll*prod[j]*finv[i]%MOD;
+			else if(mu[now]==1)prod[j]=1ll*prod[j]*f[i]%MOD;
+		}
+	}//每个 k 在其对应 \prod T 中的贡献 
+	for(int i=1;i&lt;=n;i++)prod[i]=1ll*prod[i-1]*prod[i]%MOD;
+}
+
+int main()
+{
+	//freopen(&quot;product.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;product.out&quot;,&quot;w&quot;,stdout);
+	int T=read();
+	get_mu(1000000);
+	while(T--)
+	{
+		ll n=read(),m=read();
+		if(n&lt;m)std::swap(n,m);
+		ll l=1,r,ans=1;
+		while(l&lt;=m)
+		{
+			r=std::min(n/(n/l),m/(m/l));
+			ans=1ll*ans*fpow(1ll*prod[r]*fpow(prod[l-1],MOD-2)%MOD,1ll*(n/l)*(m/l)%(MOD-1))%MOD;
+			//数论分块，后面这个指数可以通过 mod MOD-1 减少量级 
+			l=r+1;
+		}
+		printf(&quot;%lld\n&quot;,(ans%MOD+MOD)%MOD);
+	}
+	return 0;
+}
+</code></pre>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

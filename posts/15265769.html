@@ -1,0 +1,371 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reflections and contest notes · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Study journals · <time datetime="2021-09-14T02:55:00">2021-09-14</time> · <a href="https://www.cnblogs.com/reywmp/p/15265769.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>思考</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p>记录一些日常思绪见闻，保持脑子清晰。。。
+欢迎评论见解。。。</p>
+<blockquote>
+<p>2021.09.13</p>
+</blockquote>
+<ol>
+<li>U群看到的：有一个最密排堆积的球阵（每个球周围有12个球紧密结合的那种），球阵中有两种球，红色蓝色，全部随机分布，从球阵中挑选出颜色相同且至少能堆积为一个正四面体的子球阵。</li>
+</ol>
+<p>直接暴力。将同规模的紧密结构进行暴力或随机重排。
+或者直接取出同色球匹配子球阵。
+不会写也不会分析，征求原题。。。</p>
+<ol start="2">
+<li>还是U群：估算一个区间内所有数字的最小质因数的和的复杂度</li>
+</ol>
+<p>群友：</p>
+<pre><code class="language-plain">oeis A088821
+a(n) ~ n^2/(2 log n)
+</code></pre>
+<hr />
+<blockquote>
+<p>2021.11.26</p>
+</blockquote>
+<p>果真是非常颓废，好久没更新了。</p>
+<p>昨天是感恩节，趁着假期更新一下，就暂时决定 vp 一下 csp 和 NOIp 吧。</p>
+<h2>CSP-S 2021</h2>
+<h3><a href="https://www.luogu.com.cn/problem/P7913">[CSP-S 2021] 廊桥分配</a></h3>
+<p>CSP 的 t1，一道性质良好的签到题。</p>
+<p>首先该题不保证单峰，所以无需考虑三分等奇怪做法。</p>
+<p>因为廊桥之间没有限制，所以每次到达一架飞机我们将其安排到编号最小的廊桥。</p>
+<p>我们考虑对某个区域加入一个廊桥的影响和性质。</p>
+<p>如果我们加入一个廊桥，必然有一架飞机会停在这个廊桥边。根据题目性质，这架飞机的停留区间必须是最靠近上一个已选区间的。</p>
+<p>也就是该飞机的到达时间必须最靠近上一架停留飞机离开时的时间。</p>
+<p>现在需要知道的是怎么实现安排廊桥的过程。</p>
+<p>建立两个堆，一个放空闲廊桥称为 \(h_1\)，一个放停在机场的飞机称为 \(h_2\)。</p>
+<p>首先对两种航班按照起飞时间排序。</p>
+<p>然后当一架飞机落地时，我们先将起飞时间小于当前降落飞机的飞机移出 \(h_2\)，然后再把他们对应的廊桥放回 \(h_1\)。 然后我们分配一个编号最小的廊桥给当前降落飞机，移出 \(h_1\)，再把飞机放入 \(h_2\)，最后该廊桥的贡献 \(+1\)。</p>
+<p>我们分别对国内航班和国际航班进行以上过程。复杂度是 \( \Theta (n\log n)\)。因为廊桥和飞机只会进出堆一次。</p>
+<p>我们发现我们记录下的是每一个廊桥的贡献，那我们该怎么求总贡献的最优解。</p>
+<p>我们已知，如果一个廊桥不空闲且是当前区域编号最大的，那么之前必然没有空闲廊桥因为我们每次分配的是编号最小的。</p>
+<p>那么对于每个区域，我们发现其前缀和，就是给其安排廊桥数量的贡献。</p>
+<p>听起来很抽象，我们将其显式地表达出来。我们设 \(f(x)\) 为到第 \(x\) 个航桥加入国内区域的贡献，设第 \(i\) 个廊桥在国内区域的贡献是 \(s_i\) 那么其本质是 \(\displaystyle \sum_{i=0}^{x}s_i\)。而设 \(g(x)\) 为从第 \(x+1\) 个廊桥开始到最后一个廊桥加入国际区域的贡献。</p>
+<p>那么最后我们只需要判断给两个区域分配多少廊桥达到最大值，则我们的答案是：
+\[
+\max\{f(i)+g(i)\}
+\]</p>
+<h3><a href="https://www.luogu.com.cn/problem/P7914">[CSP-S 2021] 括号序列</a></h3>
+<p>\(n\leq 500\)，一眼区间 dp。</p>
+<p>设 \(f_{i,j}\) 为将 \([i,j]\) 区间的问号填满后可能的序列方案数。</p>
+<p>对于区间有多种情况：</p>
+<ul>
+<li><p><code>()</code></p>
+</li>
+<li><p><code>(A)</code></p>
+</li>
+<li><p><code>(S)</code></p>
+</li>
+<li><p><code>(SA)</code></p>
+</li>
+<li><p><code>(AS)</code></p>
+</li>
+<li><p><code>AB</code></p>
+</li>
+<li><p><code>ASB</code></p>
+</li>
+</ul>
+<p>我们可以 \(O(n)\) 预处理 <code>S</code> 串方便 \(O(1)\) 判断某个区间是否为 <code>S</code> 串。</p>
+<p>对于区间 \([i,j]\) 我们分类转移：</p>
+<ul>
+<li>\([i+1,j-1]\) 是裸的 <code>S</code> 串直接转移。</li>
+<li>\([i+1,j-1]\) 是否可以为 <code>AS</code> 或 <code>SA</code> 串。</li>
+<li>\([i+1,j-1]\) 为 <code>ASB</code> 串</li>
+</ul>
+<p>对于第三种情况较难处理。</p>
+<p>我们可以枚举断点 \(l,r\) 那么转移是 \(f_{i,l}\times f_{r,j}\) 且 \(s_{l+1,r-1}\) 是 <code>S</code> 串。</p>
+<p>但是我们发现有些情况下两个断点会被重复计算，所以我们只需要强制只在第一个断点计算。所以给状态加一维表示能否进行后一次转移，所以只需要保证 \(f_{i,l}\times f_{r,j}\) 的第三维 \([0/1]\) 不同即可。</p>
+<p>由于第三种要枚举 \(2\) 个断点是 \(O(n^4)\) 的，于是我们进行前缀和或者后缀和优化即可 \(O(n^3)\)。</p>
+<h3><a href="https://www.luogu.com.cn/problem/P7915">[CSP-S 2021] 回文</a></h3>
+<p>据说是签到题，不过我觉得前三题难度都差不多。</p>
+<p>由于得到的是回文串，那么我们在 \(a\) 中取出一个字符时放到 \(b\) 的末尾时，另一个仍存在于 \(a\) 中的字符取出的时间和在 \(b\) 中的位置是确定的。</p>
+<p>同样，我们不难发现对于回文 \(b\) 串，\(b_{[1,n]}\) 和 \(b_{[n+1,2n]}\) 一定都是一个 \(1\) ~ \(n\) 的排列。</p>
+<p>我们假设第一个取出 \(a_1\)</p>
+<p>现在我们找到一个 \(a_k,(k\in[2,2n])\) 且 \(a_k=a_1\)。</p>
+<p>现在我们将 \(k\) 作为分割点，那么我们接下来必须要在 \(a_{[2,k-1]},a_{[k+1,2n]}\) 中取字符。</p>
+<p>而且这两个序列我们分别只能从左或者右取字符。</p>
+<p>于是我们可以将它们考虑成 2 个栈。</p>
+<p>我们设这两个栈为 \(s_1,s_2\)。</p>
+<p><code>L</code> 表示从 \(s_1\) 弹出一个元素放入 \(b\) 尾，<code>R</code> 是从 \(s_2\) 中弹出。</p>
+<p>现在要求一个字典序最小的操作序列使得 \(b\) 为回文串。</p>
+<p>还是利用之前那个结论，我们发现弹出一个元素时另一个存在于栈内的同元素应该在另一个对称的时间点也被弹出。所以此时另一个元素应该位于该栈栈底或另一边的栈底。因为保证弹出后另一边栈或当前栈的栈底相同的那个元素在对应位置弹出之前可以弹出其他的所有元素并保证数量对称。</p>
+<p>所以很简单了，我们只需要每次弹出同时存在于两个栈之一的栈顶，和两个栈之一的栈底的元素，并同时删除这两个位置。如果存在 2 个这样的字符，优先选择 \(s_1\) 内的，因为需要保证字典序最小。</p>
+<p>如果没有这种情况，说明这个字符弹出后无论如何都没办法让另一个达到匹配的位置，则是无解。</p>
+<h3><a href="https://www.luogu.com.cn/problem/P7916">[CSP-S 2021] 交通规划</a></h3>
+<p>暂时不会，有待研究。。。</p>
+<p>subtasks:</p>
+<p>\(k\leq 2\) 网络流染色。</p>
+<p>小数据直接暴力。</p>
+<p><del>这样你就得到了优秀的暴力分。</del></p>
+<hr />
+<p>没有时间严格地 vp，得分大概是 \(100+40+48+40\)</p>
+<hr />
+<blockquote>
+<p>2021.12.24</p>
+</blockquote>
+<p>大噶好啊，今天平安夜，提前祝大家圣诞节快乐。。。</p>
+<p>所以我又趁着假期来更新解题报告了，这次是 NOIP 2021。</p>
+<p>下次估计还能把 USACO 更了。</p>
+<p>看了一下我是感觉难度比去年高了不少。</p>
+<h2>NOIP 2021</h2>
+<h3><a href="https://www.luogu.com.cn/problem/P7960">[NOIP2021] 报数</a></h3>
+<p>直接筛法就好。</p>
+<p>遇到一个数，如果没有被筛过，则将其进行拆分判断是否数位上含有 \(7\)，然后再将其倍数标记。</p>
+<p>然后对于合法数字，我们将其记录在一个单独的数组中并记下其在这个数字中的序号。</p>
+<p>这样输出时输出询问值在数组中的下一个元素即可。</p>
+<p>虽然复杂度是 \(O(n\log n)\) 的，但是有极大优化空间且每次询问只需要 \(O(1)\)。可以通过本题。</p>
+<hr />
+<h3><a href="https://www.luogu.com.cn/problem/P7961">[NOIP2021] 数列</a></h3>
+<p>看着有点像计数。</p>
+<p>原来是计数 dp 啊，那没事了。</p>
+<p>考场上遇见的话，先写个记忆化拿 50 分。</p>
+<p>然后有记忆化自然可以考虑 dp 了。</p>
+<p>我们为了满足 dp 的无后效性，我们可以考虑从低位往高位转换，因为低位的进位对高位有影响。</p>
+<p>每次考虑将同一指数的所有数的贡献同时加入 \(S\)。</p>
+<p>所以我们需要记录四种状态：</p>
+<ul>
+<li>当前枚举到 \(2^i\) ；</li>
+<li>序列中已经取 \(j\) 个数；</li>
+<li>\(k\) 个低位的 \(1\)；</li>
+<li>\(l\) 个低位的 \(1\)；</li>
+</ul>
+<p>所以有转移方程：
+\[
+\displaystyle f_{i,j,k,l}=(\sum_{a=0}^{n-j}f_{i+1,j+a,k+((l+a)\&amp;1),\lfloor \frac{l+a}{2}\rfloor}\times v_i^a\times\binom{a}{n-j})
+\]
+预处理幂和组合数就可以通过了。</p>
+<p>复杂度是 \(O(mn^4)\)。</p>
+<p>应该是可以滚动数组的。。。</p>
+<hr />
+<h3><a href="https://www.luogu.com.cn/problem/P7962">[NOIP2021] 方差</a></h3>
+<p>好题。</p>
+<p>模拟退火可以拿很高的分数，考场上的话推荐一写。</p>
+<p>这题要我们求
+\[
+\begin{align}
+n^2\times\bigg(\frac{\displaystyle\sum_{i=1}^n(a_i-\frac{\sum_{i=1}^na_i}{n})^2}{n}\bigg)
+\end{align}
+\]
+我们设 \(S=\sum_{i=1}^n a_i\)
+\[
+\begin{align}
+\texttt {ans}&amp;= n\sum_{i=1}^n(a_i-\frac{S}{n})^2\\
+&amp;=n\sum_{i=1}^n(a_i^2-\frac{2a_iS}{n}+\frac{S^2}{n^2})\\
+&amp;=n\sum_{i=1}^na_i^2-2S\sum_{i=1}^na_i+S^2\\
+&amp;=n\sum_{i=1}^na_i^2-2S^2+S^2\\
+&amp;=n\sum_{i=1}^na_i^2-S^2
+\end{align}
+\]
+不难发现一次操作的本质是交换了差分数组的相邻两项。</p>
+<p>因为对于 \(i\) 两边做差分的结果从原来的 \(a_i-a_{i-1},a_{i+1}-a_i\) 变成了 \(a_{i+1}-a_i,a_i-a_{i-1}\)。</p>
+<p>然后呢？</p>
+<p>不会做了。。。</p>
+<p>我们打开神 syksykCCC 的题解发现一个性质我们没有发现。</p>
+<p>对于最优解的数列，新的差分序列必须是<strong>单谷</strong>序列。</p>
+<p>感性理解一下，在单谷情况下，你仍然去交换差分数组的两个相邻元素 \(d_i,d_{i+1}\)，这样函数的变化图象会产生波动，存在波动的情况下差异自然也就变大，因为在同一个区间内折线产生的差异贡献经过了多次，而方差的本质就是差异大小，所以方差会变大。</p>
+<p>虽然很不严谨，但是有助于理解。</p>
+<p>当然，还要注意的是本题给的序列的单调不递减的，在这样的操作下可以保证差分永远 \(\geq 0\)。</p>
+<p>@MoYuFang 这篇<a href="https://www.luogu.com.cn/blog/MoYuFang/p7962-noip2021-fang-ci-ti-xie">题解</a>有很详细的证明可以参考一下。</p>
+<p>这样可以 dp 了。</p>
+<p>我们考虑 \(f_{i,j}\) 表示考虑前 \(i\) 项，当前和为 \(j\)，最小的平方和是多少。</p>
+<p>我们排序差分数组，然后每次考虑对于每项直接移到左端或右端。</p>
+<ul>
+<li>\(d_i\) 放在右端，则当前位置的值为 \(s=\sum_{k=1}^i d_k\)，有 \(f_{i,j}=f_{i-1,j-s}+s^2\)；</li>
+<li>\(d_i\) 放在左边，这 \(i\) 个数都需要 \(+d_i\)，所以总和 \(+i\times d_i\)，平方和推一下式子发现变化为 \(2d_i\times j+i\times d_i^2\)，于是有 \(f_{i,j}=f_{i-1,j-i\times d_i}+2d_i\times j+i\times d_i^2\)。</li>
+</ul>
+<p>复杂度是 \(O(n^2a)\) 的，最后 \(n\) 比较大的点 \(a\) 比较小，考虑一下很多方差会为 \(0\)，把 \(0\) 放在里面就好，这样就是 \(O(na^2)\) 的。</p>
+<hr />
+<h3><a href="https://www.luogu.com.cn/problem/P7963">[NOIP2021] 棋局</a></h3>
+<p>2 道 dp 都是好题，而且码量清新。</p>
+<p>然后眼睛一睁看到数据结构当场去世。</p>
+<p>先暴力，bfs。</p>
+<p>就随便讲几个思路吧。</p>
+<p>棋子会将图分裂，如果直接添加棋子很难维护分裂过程，于是离线倒过来做删除棋子的操作，这样就成了维护连通块等一系列操作了。</p>
+<p>一类边直接暴力查询。</p>
+<p>二类边维护并查集并，不应和三类边有冲突。</p>
+<p>三类边直接维护连通块，需要删点和合并操作，通过线段树合并+并查集实现。</p>
+<p>口胡了一下感觉很有道理，不知道猴年马月可以补代码。。。</p>
+</div></section><section id="en"><h1>Reflections and contest notes</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p>Jotting down things I see and think about, to keep my head clear…
+Other perspectives are welcome in the comments…</p>
+<blockquote>
+<p>2021.09.13</p>
+</blockquote>
+<ol>
+<li>Something I saw in the U group chat: Imagine a close packing of spheres, the kind where each sphere touches twelve neighbors. The spheres are randomly colored red or blue. Find a subset of one color that can form at least a regular tetrahedron in the packing.</li>
+</ol>
+<p>Try brute force. For close-packed structures of the same size, enumerate the arrangements or shuffle them randomly.
+Or take the spheres of a single color and look for a matching substructure.
+I don't know how to code or analyze this one. Does anyone have the original problem?</p>
+<ol start="2">
+<li>Another one from the U chat: Estimate the complexity of computing the sum of the smallest prime factors of every integer in an interval.</li>
+</ol>
+<p>Someone in the chat wrote:</p>
+<pre><code class="language-plain">oeis A088821
+a(n) ~ n^2/(2 log n)
+</code></pre>
+<hr />
+<blockquote>
+<p>2021.11.26</p>
+</blockquote>
+<p>I really have been slacking. It's been ages since I updated this.</p>
+<p>Yesterday was Thanksgiving. While I'm on break, I'll try sitting CSP and NOIP as virtual contests.</p>
+<h2>CSP-S 2021</h2>
+<h3><a href="https://www.luogu.com.cn/problem/P7913">[CSP-S 2021] Airport Gate Allocation</a></h3>
+<p>The first CSP problem is a nice warm-up with a useful structural property.</p>
+<p>First, the objective isn't guaranteed to be unimodal, so there's no reason to try ternary search or anything like it.</p>
+<p>The gates have no individual restrictions, so whenever a plane arrives, assign it the available gate with the smallest index.</p>
+<p>What changes when we add a gate to one section of the airport?</p>
+<p>Once we add a gate, a plane can park there. Given the way the problem works, its occupancy interval must be the nearest eligible interval to the previous one chosen.</p>
+<p>In other words, its arrival should be the closest eligible arrival to the previous plane's departure.</p>
+<p>Now we need to implement the gate assignments.</p>
+<p>Use two heaps. Put available gates in \(h_1\) and planes currently at the airport in \(h_2\).</p>
+<p>First sort both types of flights by departure time.</p>
+<p>When a plane lands, remove from \(h_2\) the planes whose departure time is earlier than this arrival, and return their gates to \(h_1\). Assign the lowest-numbered available gate to the arriving plane, remove the gate from \(h_1\), put the plane in \(h_2\), and count \(+1\) for that gate.</p>
+<p>Do this separately for domestic and international flights. It takes \( \Theta (n\log n)\) because each plane and each gate assignment enters and leaves the heaps once.</p>
+<p>We now know the contribution of each gate. How do we maximize their total?</p>
+<p>Every time we assign a gate, we choose the lowest available index. So when we assign the highest-numbered gate in use in a section, every lower-numbered gate is already occupied.</p>
+<p>A prefix sum for each section therefore gives the total contribution for a given number of gates.</p>
+<p>More explicitly, let \(f(x)\) be the domestic contribution when gates through number \(x\) are assigned to that section. If domestic gate \(i\) contributes \(s_i\), the total is \(\displaystyle \sum_{i=0}^{x}s_i\). Let \(g(x)\) be the international contribution when gates from \(x+1\) to the final gate are assigned to that section.</p>
+<p>All that remains is to choose the split that maximizes the total. The answer is
+\[
+\max\{f(i)+g(i)\}
+\]</p>
+<h3><a href="https://www.luogu.com.cn/problem/P7914">[CSP-S 2021] Bracket Sequence</a></h3>
+<p>With \(n\leq 500\), this immediately looks like interval DP.</p>
+<p>Let \(f_{i,j}\) count possible sequences formed by filling the question marks in interval \([i,j]\).</p>
+<p>An interval can take several forms:</p>
+<ul>
+<li><p><code>()</code></p>
+</li>
+<li><p><code>(A)</code></p>
+</li>
+<li><p><code>(S)</code></p>
+</li>
+<li><p><code>(SA)</code></p>
+</li>
+<li><p><code>(AS)</code></p>
+</li>
+<li><p><code>AB</code></p>
+</li>
+<li><p><code>ASB</code></p>
+</li>
+</ul>
+<p>We can preprocess <code>S</code> strings in \(O(n)\) time, so testing whether an interval is an <code>S</code> string takes \(O(1)\).</p>
+<p>For interval \([i,j]\), split the transitions into cases:</p>
+<ul>
+<li>If \([i+1,j-1]\) is a plain <code>S</code> string, transition directly.</li>
+<li>Check whether \([i+1,j-1]\) can be an <code>AS</code> or an <code>SA</code> string.</li>
+<li>\([i+1,j-1]\) is an <code>ASB</code> string.</li>
+</ul>
+<p>The third case is trickier.</p>
+<p>Enumerate the split points \(l,r\). The transition contributes \(f_{i,l}\times f_{r,j}\) when \(s_{l+1,r-1}\) is an <code>S</code> string.</p>
+<p>Some pairs of split points would count the same arrangement more than once. Count it only at the first split. Add a dimension indicating whether the later transition is allowed, and require the two factors in \(f_{i,l}\times f_{r,j}\) to have different flags in that third dimension, \([0/1]\).</p>
+<p>Enumerating \(2\) split points in the third case costs \(O(n^4)\) overall. Prefix or suffix sums bring it down to \(O(n^3)\).</p>
+<h3><a href="https://www.luogu.com.cn/problem/P7915">[CSP-S 2021] Palindrome</a></h3>
+<p>Apparently this was a warm-up. I thought the first three problems were about equally difficult.</p>
+<p>Because the result is a palindrome, once we take a character from \(a\) and append it to \(b\), we know when its other occurrence, still in \(a\), must be taken and where it must go in \(b\).</p>
+<p>For the same reason, the two halves of palindrome \(b\), namely \(b_{[1,n]}\) and \(b_{[n+1,2n]}\), must each be a permutation of \(1\) through \(n\).</p>
+<p>Suppose we take \(a_1\) first.</p>
+<p>Find \(a_k,(k\in[2,2n])\) such that \(a_k=a_1\).</p>
+<p>Use \(k\) as a divider. From here on we have to take characters from \(a_{[2,k-1]},a_{[k+1,2n]}\).</p>
+<p>In each of these two sequences we can take characters from only one end, the left or the right respectively.</p>
+<p>We can therefore treat them as two stacks.</p>
+<p>Call the stacks \(s_1,s_2\).</p>
+<p><code>L</code> means pop from \(s_1\) and append to \(b\). <code>R</code> means pop from \(s_2\).</p>
+<p>We want the lexicographically smallest sequence of operations that makes \(b\) a palindrome.</p>
+<p>When we pop an element, its matching copy still in a stack must be popped at the symmetric time. The match must therefore be at the bottom of this stack or the other stack. Reserving that bottom element lets us remove everything in between before its turn and keep the two sides the same length.</p>
+<p>At each step, look for a value at the top of either stack whose match is at the bottom of either stack. Remove both occurrences. If two values qualify, prefer the top of \(s_1\) to keep the operation sequence lexicographically smallest.</p>
+<p>If no such pair exists, popping a character cannot bring its partner to the matching position, so this attempt has no solution.</p>
+<h3><a href="https://www.luogu.com.cn/problem/P7916">[CSP-S 2021] Transportation Planning</a></h3>
+<p>I still don't know how to solve this one. More to look into…</p>
+<p>subtasks:</p>
+<p>For \(k\leq 2\), use network flow for coloring.</p>
+<p>For small inputs, brute-force it.</p>
+<p><del>And there you have an excellent brute-force score.</del></p>
+<hr />
+<p>I didn't have time to sit the virtual contest under strict conditions. My score was roughly \(100+40+48+40\).</p>
+<hr />
+<blockquote>
+<p>2021.12.24</p>
+</blockquote>
+<p>Hi everyone! It's Christmas Eve. Merry Christmas a little early…</p>
+<p>Another holiday, another batch of solution notes. This time it's NOIP 2021.</p>
+<p>Maybe I can write up USACO next.</p>
+<p>From a first look, this feels considerably harder than last year's contest.</p>
+<h2>NOIP 2021</h2>
+<h3><a href="https://www.luogu.com.cn/problem/P7960">[NOIP2021] Counting Off</a></h3>
+<p>A sieve will do.</p>
+<p>When you reach a number that hasn't been sieved out, split it into digits. If any digit is \(7\), mark its multiples.</p>
+<p>Collect the valid numbers in a separate array and record each one's index.</p>
+<p>For a query, print the array element immediately after the queried value.</p>
+<p>Although the running time is \(O(n\log n)\), there's plenty of room for optimization. Each query takes just \(O(1)\), which is enough to pass.</p>
+<hr />
+<h3><a href="https://www.luogu.com.cn/problem/P7961">[NOIP2021] Sequence</a></h3>
+<p>Looks like a counting problem.</p>
+<p>Oh, it's a counting DP. That figures.</p>
+<p>In a contest I'd start with memoization to get 50 points.</p>
+<p>Once you have a memoized solution, a DP is the natural next step.</p>
+<p>For each DP transition to depend only on the current state, process the bits from low to high. Carries from the lower bits affect the higher ones.</p>
+<p>Add the contributions from all numbers with the same exponent to \(S\) at the same time.</p>
+<p>That gives us four quantities to track:</p>
+<ul>
+<li>The current power \(2^i\).</li>
+<li>The \(j\) numbers already selected for the sequence.</li>
+<li>\(k\) occurrences of \(1\) in the low bits.</li>
+<li>\(l\) occurrences of \(1\) in the low bits.</li>
+</ul>
+<p>The transition is
+\[
+\displaystyle f_{i,j,k,l}=(\sum_{a=0}^{n-j}f_{i+1,j+a,k+((l+a)\&amp;1),\lfloor \frac{l+a}{2}\rfloor}\times v_i^a\times\binom{a}{n-j})
+\]
+Precomputing the powers and binomial coefficients is enough to pass.</p>
+<p>The complexity is \(O(mn^4)\).</p>
+<p>I think we could use a rolling array here…</p>
+<hr />
+<h3><a href="https://www.luogu.com.cn/problem/P7962">[NOIP2021] Variance</a></h3>
+<p>Nice problem.</p>
+<p>Simulated annealing can earn a lot of points here. I'd give that a try in a contest.</p>
+<p>We need to find
+\[
+\begin{align}
+n^2\times\bigg(\frac{\displaystyle\sum_{i=1}^n(a_i-\frac{\sum_{i=1}^na_i}{n})^2}{n}\bigg)
+\end{align}
+\]
+Set \(S=\sum_{i=1}^n a_i\).
+\[
+\begin{align}
+\texttt {ans}&amp;= n\sum_{i=1}^n(a_i-\frac{S}{n})^2\\
+&amp;=n\sum_{i=1}^n(a_i^2-\frac{2a_iS}{n}+\frac{S^2}{n^2})\\
+&amp;=n\sum_{i=1}^na_i^2-2S\sum_{i=1}^na_i+S^2\\
+&amp;=n\sum_{i=1}^na_i^2-2S^2+S^2\\
+&amp;=n\sum_{i=1}^na_i^2-S^2
+\end{align}
+\]
+One operation amounts to swapping two adjacent entries in the difference array.</p>
+<p>Taking differences on either side of \(i\) used to give \(a_i-a_{i-1},a_{i+1}-a_i\). After the operation we get \(a_{i+1}-a_i,a_i-a_{i-1}\).</p>
+<p>So what next?</p>
+<p>This is where I got stuck…</p>
+<p>I opened syksykCCC's solution and found a property I had missed.</p>
+<p>In an optimal sequence, the new sequence of differences must have a <strong>single valley</strong>.</p>
+<p>Here's my intuition. Start with a single valley and swap two adjacent differences \(d_i,d_{i+1}\). That can introduce a wiggle in the graph. The resulting piecewise linear curve crosses the same range several times and accumulates more variation. Since variance measures spread, that suggests it goes up.</p>
+<p>This is hardly rigorous, but it helped me picture it.</p>
+<p>Also, the input sequence is nondecreasing. These swaps keep every difference \(\geq 0\).</p>
+<p>@MoYuFang gives a detailed proof in this <a href="https://www.luogu.com.cn/blog/MoYuFang/p7962-noip2021-fang-ci-ti-xie">write-up</a>.</p>
+<p>Now we can use DP.</p>
+<p>Let \(f_{i,j}\) be the smallest sum of squares using the first \(i\) entries when their current sum is \(j\).</p>
+<p>Sort the difference array, then consider placing each entry at the left or right end.</p>
+<ul>
+<li>Put \(d_i\) on the right. The value at the new position is \(s=\sum_{k=1}^i d_k\), so \(f_{i,j}=f_{i-1,j-s}+s^2\).</li>
+<li>Put \(d_i\) on the left. Each of the \(i\) values gets \(+d_i\), so the sum changes by \(+i\times d_i\). Expanding the squares gives a change of \(2d_i\times j+i\times d_i^2\), hence \(f_{i,j}=f_{i-1,j-i\times d_i}+2d_i\times j+i\times d_i^2\).</li>
+</ul>
+<p>The running time is \(O(n^2a)\). In the last test cases \(n\) is large but \(a\) is small. Many differences are \(0\). Put the \(0\) entries in the middle and the bound becomes \(O(na^2)\).</p>
+<hr />
+<h3><a href="https://www.luogu.com.cn/problem/P7963">[NOIP2021] Chess</a></h3>
+<p>The two DP problems were good, and pleasantly short to code.</p>
+<p>Then I opened my eyes, saw a data structures problem, and died on the spot.</p>
+<p>Start with brute force: BFS.</p>
+<p>Here are a few thoughts.</p>
+<p>Adding a piece can split the graph, and maintaining those splits is difficult. Process the operations offline in reverse, removing pieces instead. Then we can work with connected components and merges.</p>
+<p>For type-one edges, answer queries by brute force.</p>
+<p>For type-two edges, maintain unions with a disjoint-set structure. These should be kept distinct from type-three edges.</p>
+<p>For type-three edges, maintain connected components directly. We need vertex deletion and component merges, which can be handled by merging segment trees and using disjoint sets.</p>
+<p>Sounds plausible when I talk my way through it. Who knows when I'll finally write the code…</p>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

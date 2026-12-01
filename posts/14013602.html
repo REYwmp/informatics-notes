@@ -1,0 +1,563 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Returning the Classroom · Luogu P2122 · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Problems · <time datetime="2020-11-21T00:00:00">2020-11-21</time> · <a href="https://www.cnblogs.com/reywmp/p/14013602.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>Luogu P2122 【还教室】</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><ul>
+<li><h2>P2122 还教室</h2>
+</li>
+</ul>
+<p>这熟悉的题面与输入</p>
+<p>三种操作：1个修改2种查询。</p>
+<p>足以想到我们的经典数据结构——线段树。</p>
+<p>没有完全掌握或者不会线段树的同学可以康康我的<a href="14014767.html#zh"><strong>学习笔记</strong></a>然后A了模板再来看这题哦</p>
+<hr />
+<p>这是一道基本可以说是模板形式的线段树题目，但是难度却不低。</p>
+<p>无非是给定序列，让你<strong>维护区间平均值与方差</strong>。</p>
+<p>但是这道题目离谱之处在于：</p>
+<ul>
+<li><strong>要求输出分数形式</strong></li>
+</ul>
+<p>不过如果了解了思路与做法后也就是多对通分约分操作进行了要求。</p>
+<hr />
+<ul>
+<li><h3>Prelude</h3>
+</li>
+</ul>
+<p>这是我们机房模拟赛的题目。我就顺便说说我的思路历程吧。</p>
+<p>其实最开始我的想法是线段树，但是我想得就是直接维护方差平均值(指线段树内就存方差和平均值，<del>我是个狼灭</del>）。</p>
+<p>我是怎么想的呢，我建了一个子结构体，存储分数的分子分母。顺便写了分数加分数乘以及简化分数的函数。</p>
+<p>我仔细分析复杂度与实现难度，炸了。</p>
+<p>然后我脑中就开始思考方差和平均值的共性，拿出草稿纸计算，于是得出正解思路。如下。</p>
+<hr />
+<ul>
+<li><h3>Solution</h3>
+</li>
+</ul>
+<p>做这题你需要一定的小学(<del>或初中</del>?)数学知识:</p>
+<p>首先区间<code>[l,r]</code>的平均值为(下文设为\(\bar a\))：</p>
+<p>\[
+
+\displaystyle \frac{\sum_{i=l}^ra_i}{r-l+1}
+
+\]</p>
+<p>方差则是（下文设为\(s^2\)):</p>
+<p>\[
+
+\displaystyle \frac{\sum_{i=l}^r(a_i-\bar a)^2}{r-l+1}
+
+\]</p>
+<p>显然，平均值很好维护，我们只需要维护区间和再在输出时用分数表示区间和除以区间长度就行。</p>
+<p>那么我们还要做的其实是用\(\bar a\)推出\(s^2\)。</p>
+<p>我们展开单独的</p>
+<p>\[(a_i- \bar a)^2\]</p>
+<p>\[
+
+=a_i^2-2a_i\bar a+\bar a^2
+
+\]</p>
+<p>分别分析\(a_i^2\),\(2a_i \bar a\),和 \(\bar a^2\)</p>
+<ul>
+<li>对于\(\sum a_i^2\):</li>
+</ul>
+<p>我们可以直接单独维护，并不复杂，但对于区间\(+x\)的操作我们可以推出懒惰标记的下传公式是:</p>
+<p>\[
+
+\sum_{i=l}^r (a_i+x)^2
+
+\]</p>
+<p>\[
+
+=\sum_{i=l}^r (a_i^2+2a_ix+x^2)
+
+\]</p>
+<p>\[
+
+=\sum_{i=l}^r a_i^2+2x\sum_{i=l}^r a_i+(r-l+1)x^2
+
+\]</p>
+<p>在这里我们就很明显看出来我们要维护的就是区间和(\(\sum a_i\))与平方和(\(\sum a_i^2\))了。</p>
+<p>但是根据上面式子，我们只需要维护一个懒惰标记。</p>
+<ul>
+<li>对于\(\sum 2a_i \bar a\):</li>
+</ul>
+<p>对于每个区间的平均值我们已经有了维护方法，所以在这我们将其视为定值(\(\frac{\sum a_i}{r-l+1}\))，于是我们将式子转换成:</p>
+<p>\[
+2 \bar a \sum a_i 
+\]</p>
+<p>\[
+=\frac{2\sum a_i}{r-l+1} \sum a_i
+\]</p>
+<p>\[
+=\frac{2(\sum a_i)^2}{r-l+1}
+\]</p>
+<ul>
+<li>对于\(\sum \bar a^2\)</li>
+</ul>
+<p>显然我们有\(\sum \bar a^2\)=\((r-l+1)\bar a^2\)</p>
+<p>我们再像之前一样代入\(\bar a\)</p>
+<p>于是乎:
+\[
+
+\sum \bar a_i^2
+
+\]</p>
+<p>\[
+=(r-l+1)(\frac{\sum a_i}{r-l+1})^2
+\]</p>
+<p>\[
+=\frac{(\sum a_i)^2}{r-l+1}
+\]</p>
+<p>我们发现可以消了，于是列出全式：</p>
+<p>\[
+s^2=\frac{\sum(a_i-\bar a)^2}{r-l+1}
+\]</p>
+<p>\[
+
+=\frac{\sum a_i^2-\sum2a_i\bar a+\sum \bar a^2}{r-l+1}
+\]
+\[
+
+=\frac{\sum a_i^2-\frac{2(\sum a_i)^2}{r-l+1}+\frac{(\sum a_i)^2}{r-l+1}}{r-l+1}
+
+\]</p>
+<p>\[
+
+=\frac{(r-l+1)\sum a_i^2-{(\sum a_i)^2}}{(r-l+1)^2}
+\]</p>
+<p>可能略显麻烦，但是有结果就是好的。</p>
+<p>所以我们得出了一个只需要\(\sum a_i^2\)和\(\sum a_i\)就可以维护区间方差的式子。</p>
+<p>求方差时，最后结果就先查询区间和区间平方和，然后按照这个公式输出就可以了。</p>
+<hr />
+<ul>
+<li><h3>Code</h3>
+</li>
+</ul>
+<p>有几个易错点在这里说一下。</p>
+<ul>
+<li><p>记得开<code>long long</code>，虽然\(a_i\)和\(d\)的范围在两位数以内，但是一旦要求计算成一个\(10^5\)区间的平方和，这题没有模数，所以自然需要<code>long long</code>。</p>
+</li>
+<li><p>下传标记和更新计算时先更新平方和再更新区间和，根据上面式子可知要的是更新前的区间和来更新平方和。在Pushdown函数中有体现（我的是<code>PD(int p)</code>)</p>
+</li>
+</ul>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt; 
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+
+#define N 100005
+#define ll long long 
+
+using namespace std;
+
+struct Rey
+{
+	int l,r;
+	ll s1,s2;
+	ll lazadd;
+}T[N&lt;&lt;2];
+int n,m;
+ll a[N];
+
+ll gcd(ll a,ll b)
+{
+	return !b?a:gcd(b,a%b);
+}
+
+ll lcm(ll a,ll b)
+{
+	return (a*b)/gcd(a,b);
+}
+
+int LS(int p){return p&lt;&lt;1;}
+int RS(int p){return p&lt;&lt;1|1;}
+
+void UPDATE_sum(int p)
+{
+	T[p].s1=T[LS(p)].s1+T[RS(p)].s1;
+	T[p].s2=T[LS(p)].s2+T[RS(p)].s2;
+}
+
+void build(int p,int l,int r)
+{
+	T[p].l=l,T[p].r=r;
+	if(l==r){T[p].s1=a[l],T[p].s2=a[l]*a[l];return;}
+	int mid=(l+r)&gt;&gt;1; 
+	build(LS(p),l,mid);
+	build(RS(p),mid+1,r);
+	UPDATE_sum(p);
+}
+
+void PD(int p)
+{
+	int L,R;
+	ll ADD=T[p].lazadd;
+	L=LS(p),R=RS(p);
+	T[L].s2+=2*ADD*T[L].s1+(T[L].r-T[L].l+1)*ADD*ADD*1ll;
+	T[R].s2+=2*ADD*T[R].s1+(T[R].r-T[R].l+1)*ADD*ADD*1ll;
+	T[L].s1+=ADD*(T[L].r-T[L].l+1)*1ll;
+	T[R].s1+=ADD*(T[R].r-T[R].l+1)*1ll;
+	T[L].lazadd+=ADD;
+	T[R].lazadd+=ADD;
+	T[p].lazadd=0;
+}
+
+void FIX(int p,int l,int r,ll x)
+{
+	if(l&gt;T[p].r||T[p].l&gt;r)return;
+	if(T[p].l&gt;=l&amp;&amp;T[p].r&lt;=r)
+	{
+		T[p].lazadd+=x;
+		T[p].s2+=T[p].s1*2*x+(T[p].r-T[p].l+1)*x*x*1ll;
+		T[p].s1+=x*(T[p].r-T[p].l+1)*1ll; 
+		return ;
+	}
+	if(T[p].lazadd)PD(p);
+	FIX(LS(p),l,r,x);
+	FIX(RS(p),l,r,x);
+	UPDATE_sum(p);
+}
+
+ll Vuq1(int p,int l,int r)//查询区间和
+{
+	ll res=0;
+	if(l&gt;T[p].r||T[p].l&gt;r)return 0;
+	if(T[p].l&gt;=l&amp;&amp;T[p].r&lt;=r)return T[p].s1;
+	if(T[p].lazadd)PD(p);
+	res+=Vuq1(LS(p),l,r);
+	res+=Vuq1(RS(p),l,r);
+	return res; 
+}
+
+ll Vuq2(int p,int l,int r)//区间平方和
+{
+	ll res=0;
+	if(l&gt;T[p].r||T[p].l&gt;r)return 0;
+	if(T[p].l&gt;=l&amp;&amp;T[p].r&lt;=r)return T[p].s2;
+	if(T[p].lazadd)PD(p);
+	res+=Vuq2(LS(p),l,r);
+	res+=Vuq2(RS(p),l,r);
+	return res; 
+}
+
+int main()
+{
+	scanf(&quot;%d %d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%lld&quot;,&amp;a[i]);
+	build(1,1,n);
+	while(m--)
+	{
+		int op;
+		scanf(&quot;%d&quot;,&amp;op);
+		if(op==1)
+		{
+			int x,y;
+			ll z;
+			scanf(&quot;%d %d %lld&quot;,&amp;x,&amp;y,&amp;z);
+			FIX(1,x,y,z);
+		}
+		if(op==2)
+		{
+			int x,y;
+			scanf(&quot;%d %d&quot;,&amp;x,&amp;y);
+			ll sum=Vuq1(1,x,y);
+			ll mu=y-x+1;
+			ll G=gcd(sum,mu);
+			printf(&quot;%lld/%lld\n&quot;,sum/G,mu/G); 
+		}
+		if(op==3)
+		{
+			int x,y;
+			scanf(&quot;%d %d&quot;,&amp;x,&amp;y);
+			ll sum1=Vuq1(1,x,y);
+			ll sum2=Vuq2(1,x,y);
+			ll mu=(ll)(y-x+1);
+			ll sum=mu*sum2-sum1*sum1*1ll;
+			mu=mu*mu;
+			ll G=gcd(sum,mu);
+			printf(&quot;%lld/%lld\n&quot;,sum/G,mu/G);
+            //要求最简形式所以同除以GCD约分
+			 
+		}
+	}
+	return 0;
+}
+</code></pre>
+</div></section><section id="en"><h1>Returning the Classroom · Luogu P2122</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><ul>
+<li><h2>P2122 Returning the Classroom</h2>
+</li>
+</ul>
+<p>That problem statement and input format look familiar.</p>
+<p>Three operations: one update and two types of query.</p>
+<p>That's enough to suggest our old friend the segment tree.</p>
+<p>If you're still learning segment trees, take a look at my <a href="14014767.html#en"><strong>study notes</strong></a>, get the template problem accepted, and then come back to this one.</p>
+<hr />
+<p>This almost looks like a template segment-tree problem, but it gave me quite a bit of trouble.</p>
+<p>Given a sequence, we have to <strong>maintain the mean and variance over a range</strong>.</p>
+<p>The twist is the output requirement.</p>
+<ul>
+<li><strong>Give each answer as a fraction.</strong></li>
+</ul>
+<p>Once the algorithm is clear, the extra work mostly comes down to putting fractions over a common denominator and reducing them.</p>
+<hr />
+<ul>
+<li><h3>Prelude</h3>
+</li>
+</ul>
+<p>We got this problem in a practice contest in our computer lab. Here's how I worked my way through it.</p>
+<p>I did think of a segment tree immediately. My plan, though, was to store the mean and variance themselves in every node. <del>Apparently I like a challenge.</del></p>
+<p>I even built a struct to hold a fraction's numerator and denominator, then wrote functions to add, multiply, and simplify fractions.</p>
+<p>Once I worked out the cost and what it would take to implement, that plan fell apart.</p>
+<p>I got out some scratch paper and started looking for what the mean and variance have in common. That led to the following solution.</p>
+<hr />
+<ul>
+<li><h3>Solution</h3>
+</li>
+</ul>
+<p>You'll need a little elementary-school math (<del>or was it middle school?</del>).</p>
+<p>First, the mean over the interval <code>[l,r]</code>, which I'll write as \(\bar a\), is</p>
+<p>\[
+
+\displaystyle \frac{\sum_{i=l}^ra_i}{r-l+1}
+
+\]</p>
+<p>The variance, which I'll write as \(s^2\), is</p>
+<p>\[
+
+\displaystyle \frac{\sum_{i=l}^r(a_i-\bar a)^2}{r-l+1}
+
+\]</p>
+<p>The mean is easy to maintain. Store the range sum, then output the fraction with that sum as its numerator and the interval length as its denominator.</p>
+<p>What remains is to use \(\bar a\) to work out \(s^2\).</p>
+<p>Expand one term:</p>
+<p>\[(a_i- \bar a)^2\]</p>
+<p>\[
+
+=a_i^2-2a_i\bar a+\bar a^2
+
+\]</p>
+<p>Let's look at \(a_i^2\), \(2a_i \bar a\), and \(\bar a^2\) separately.</p>
+<ul>
+<li>For \(\sum a_i^2\):</li>
+</ul>
+<p>We can maintain this quantity separately. To work out how to propagate the lazy tag for a range update of \(+x\), expand the following expression.</p>
+<p>\[
+
+\sum_{i=l}^r (a_i+x)^2
+
+\]</p>
+<p>\[
+
+=\sum_{i=l}^r (a_i^2+2a_ix+x^2)
+
+\]</p>
+<p>\[
+
+=\sum_{i=l}^r a_i^2+2x\sum_{i=l}^r a_i+(r-l+1)x^2
+
+\]</p>
+<p>Now we can see exactly what the tree needs to store: the range sum (\(\sum a_i\)) and the sum of squares (\(\sum a_i^2\)).</p>
+<p>The expansion also shows that a single lazy tag is enough.</p>
+<ul>
+<li>For \(\sum 2a_i \bar a\):</li>
+</ul>
+<p>We already know how to maintain the mean. Within a given range it's a constant (\(\frac{\sum a_i}{r-l+1}\)), so we can rewrite this term as</p>
+<p>\[
+2 \bar a \sum a_i 
+\]</p>
+<p>\[
+=\frac{2\sum a_i}{r-l+1} \sum a_i
+\]</p>
+<p>\[
+=\frac{2(\sum a_i)^2}{r-l+1}
+\]</p>
+<ul>
+<li>For \(\sum \bar a^2\):</li>
+</ul>
+<p>We have \(\sum \bar a^2\) = \((r-l+1)\bar a^2\).</p>
+<p>Substitute for \(\bar a\) as before.</p>
+<p>This gives
+\[
+
+\sum \bar a_i^2
+
+\]</p>
+<p>\[
+=(r-l+1)(\frac{\sum a_i}{r-l+1})^2
+\]</p>
+<p>\[
+=\frac{(\sum a_i)^2}{r-l+1}
+\]</p>
+<p>Some terms cancel. Writing out the whole expression gives</p>
+<p>\[
+s^2=\frac{\sum(a_i-\bar a)^2}{r-l+1}
+\]</p>
+<p>\[
+
+=\frac{\sum a_i^2-\sum2a_i\bar a+\sum \bar a^2}{r-l+1}
+\]
+\[
+
+=\frac{\sum a_i^2-\frac{2(\sum a_i)^2}{r-l+1}+\frac{(\sum a_i)^2}{r-l+1}}{r-l+1}
+
+\]</p>
+<p>\[
+
+=\frac{(r-l+1)\sum a_i^2-{(\sum a_i)^2}}{(r-l+1)^2}
+\]</p>
+<p>It looks a little unwieldy, but we've got a result.</p>
+<p>The only quantities this variance formula needs are \(\sum a_i^2\) and \(\sum a_i\).</p>
+<p>For a variance query, retrieve the sum and the sum of squares for the range, then use the formula to produce the answer.</p>
+<hr />
+<ul>
+<li><h3>Code</h3>
+</li>
+</ul>
+<p>A couple of mistakes are easy to make here.</p>
+<ul>
+<li><p>Remember to use <code>long long</code>. Although \(a_i\) and \(d\) have at most two digits, a range may have length \(10^5\). We need its sum of squares with no modulus, so use <code>long long</code>.</p>
+</li>
+<li><p>When propagating a tag or applying an update, change the sum of squares first. Its update uses the <strong>old</strong> range sum. You can see the order in my pushdown function, <code>PD(int p)</code>.</p>
+</li>
+</ul>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt; 
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+
+#define N 100005
+#define ll long long 
+
+using namespace std;
+
+struct Rey
+{
+	int l,r;
+	ll s1,s2;
+	ll lazadd;
+}T[N&lt;&lt;2];
+int n,m;
+ll a[N];
+
+ll gcd(ll a,ll b)
+{
+	return !b?a:gcd(b,a%b);
+}
+
+ll lcm(ll a,ll b)
+{
+	return (a*b)/gcd(a,b);
+}
+
+int LS(int p){return p&lt;&lt;1;}
+int RS(int p){return p&lt;&lt;1|1;}
+
+void UPDATE_sum(int p)
+{
+	T[p].s1=T[LS(p)].s1+T[RS(p)].s1;
+	T[p].s2=T[LS(p)].s2+T[RS(p)].s2;
+}
+
+void build(int p,int l,int r)
+{
+	T[p].l=l,T[p].r=r;
+	if(l==r){T[p].s1=a[l],T[p].s2=a[l]*a[l];return;}
+	int mid=(l+r)&gt;&gt;1; 
+	build(LS(p),l,mid);
+	build(RS(p),mid+1,r);
+	UPDATE_sum(p);
+}
+
+void PD(int p)
+{
+	int L,R;
+	ll ADD=T[p].lazadd;
+	L=LS(p),R=RS(p);
+	T[L].s2+=2*ADD*T[L].s1+(T[L].r-T[L].l+1)*ADD*ADD*1ll;
+	T[R].s2+=2*ADD*T[R].s1+(T[R].r-T[R].l+1)*ADD*ADD*1ll;
+	T[L].s1+=ADD*(T[L].r-T[L].l+1)*1ll;
+	T[R].s1+=ADD*(T[R].r-T[R].l+1)*1ll;
+	T[L].lazadd+=ADD;
+	T[R].lazadd+=ADD;
+	T[p].lazadd=0;
+}
+
+void FIX(int p,int l,int r,ll x)
+{
+	if(l&gt;T[p].r||T[p].l&gt;r)return;
+	if(T[p].l&gt;=l&amp;&amp;T[p].r&lt;=r)
+	{
+		T[p].lazadd+=x;
+		T[p].s2+=T[p].s1*2*x+(T[p].r-T[p].l+1)*x*x*1ll;
+		T[p].s1+=x*(T[p].r-T[p].l+1)*1ll; 
+		return ;
+	}
+	if(T[p].lazadd)PD(p);
+	FIX(LS(p),l,r,x);
+	FIX(RS(p),l,r,x);
+	UPDATE_sum(p);
+}
+
+ll Vuq1(int p,int l,int r)//查询区间和
+{
+	ll res=0;
+	if(l&gt;T[p].r||T[p].l&gt;r)return 0;
+	if(T[p].l&gt;=l&amp;&amp;T[p].r&lt;=r)return T[p].s1;
+	if(T[p].lazadd)PD(p);
+	res+=Vuq1(LS(p),l,r);
+	res+=Vuq1(RS(p),l,r);
+	return res; 
+}
+
+ll Vuq2(int p,int l,int r)//区间平方和
+{
+	ll res=0;
+	if(l&gt;T[p].r||T[p].l&gt;r)return 0;
+	if(T[p].l&gt;=l&amp;&amp;T[p].r&lt;=r)return T[p].s2;
+	if(T[p].lazadd)PD(p);
+	res+=Vuq2(LS(p),l,r);
+	res+=Vuq2(RS(p),l,r);
+	return res; 
+}
+
+int main()
+{
+	scanf(&quot;%d %d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%lld&quot;,&amp;a[i]);
+	build(1,1,n);
+	while(m--)
+	{
+		int op;
+		scanf(&quot;%d&quot;,&amp;op);
+		if(op==1)
+		{
+			int x,y;
+			ll z;
+			scanf(&quot;%d %d %lld&quot;,&amp;x,&amp;y,&amp;z);
+			FIX(1,x,y,z);
+		}
+		if(op==2)
+		{
+			int x,y;
+			scanf(&quot;%d %d&quot;,&amp;x,&amp;y);
+			ll sum=Vuq1(1,x,y);
+			ll mu=y-x+1;
+			ll G=gcd(sum,mu);
+			printf(&quot;%lld/%lld\n&quot;,sum/G,mu/G); 
+		}
+		if(op==3)
+		{
+			int x,y;
+			scanf(&quot;%d %d&quot;,&amp;x,&amp;y);
+			ll sum1=Vuq1(1,x,y);
+			ll sum2=Vuq2(1,x,y);
+			ll mu=(ll)(y-x+1);
+			ll sum=mu*sum2-sum1*sum1*1ll;
+			mu=mu*mu;
+			ll G=gcd(sum,mu);
+			printf(&quot;%lld/%lld\n&quot;,sum/G,mu/G);
+            //要求最简形式所以同除以GCD约分
+			 
+		}
+	}
+	return 0;
+}
+</code></pre>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

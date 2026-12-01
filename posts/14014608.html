@@ -1,0 +1,237 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Increasing Subsequences · HAOI 2007 · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Problems · <time datetime="2020-11-21T09:38:00">2020-11-21</time> · <a href="https://www.cnblogs.com/reywmp/p/14014608.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>Luogu P2215 【[HAOI2007]上升序列】</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><ul>
+<li><h2>P2215 【[HAOI2007]上升序列】</h2>
+</li>
+</ul>
+<p>这是一道比较基础的dp题，可以往LIS的思路上靠，但其实并不是完全套用LIS。</p>
+<p>题解区有一位大佬的思路与我很是类似，但是他的解释貌似有点少，这里我再详细说一下吧。</p>
+<hr />
+<ul>
+<li><h3>Prelude</h3>
+</li>
+</ul>
+<p>虽然我要说的是dp思路，但是其他大佬的做法真的很好，于是我在这里顺便说下。</p>
+<p>为什么要放在Prelude里面，因为在想到dp做法前我甚至已经想到其余做法，只是觉得dp更好实现。</p>
+<p>对于这题我目前已知2种思路(准确来说还可细分）：</p>
+<ul>
+<li><p><strong>dp思路</strong></p>
+</li>
+<li><p><strong>树状数组 &amp; 线段树</strong></p>
+</li>
+</ul>
+<p>对于后两者，其实很好想，但是也有缺点，这题万幸中保证了\(a_i\)并不大，如果\(a_i\)范围很大，离散化就不可实现。但是即便如此，想到离散化想必在考场上可以骗到不少分吧（</p>
+<p><strong>而且其实线段树和树状数组用的也就是dp思路，只不过线段树和树状数组是把点值离散化区间维护后直接用自身数据结构具备的方法找\(LIS\)。</strong></p>
+<p>我们再来思考dp，因为题目要求我们输出这个子序列，而不是序列和或者其他信息。</p>
+<p>所以我们想必在输出的时候会扫一遍整个数组，这样最坏复杂度就是\(O(NM)\)已经比较小慢了。也不能在接受更高一级的复杂度了。</p>
+<p>但是我们在扫的时候只需要考虑当前这个数是否输出。</p>
+<p>因为题意中的字典序最小其实是对于序列中那些\(a_i\)的<strong>下标</strong>\(i\)的字典序最小，所以遇到一个能输出就一定输出。</p>
+<p>于是我们可以得出dp思路，如下。</p>
+<hr />
+<ul>
+<li><h3>Solution</h3>
+</li>
+</ul>
+<p>对于dp，我先讲下最朴素的思路，也就是<del>并没有到</del>\(O(N^2)\)的预处理和\(O(NM)\)的输出，<del>这个题数据再加强一下就可能被卡的那种</del>。</p>
+<p>不过我们先考虑下<code>Impossible</code>的情况，我们只需要求出整个序列的那个最长子序列长度，对于查询长度小于等于最长长度的必然有解，因为可以从中随意挑选数个组成\(LIS\)，如果大于最长长度必然没解，这个很显然吧。而这个长度我们可以在dp时就求出来了。</p>
+<p>我们设dp状态\(f_i\)为从\(i\)这个位置开始那段区间的<strong>最长上升子序列长度</strong>。</p>
+<p>显然<code>f[n]=1;</code></p>
+<p>如何求呢，我们逆序扫描\(i\)从<code>n-1~1</code>，然后扫\(j\)从<code>i+1~n</code>，当\(a_i&lt;a_j\)这就是一个长度为2的上升子序列了，那么</p>
+<p>\[f_i=max\left\{f_j+1\right\}(a_i&lt;a_j)\]</p>
+<p>我们可以理解为把\(a_i\)塞到这个数后面的那些上升子序列中的第一位，这样后面的最长的上升子序列长度\(+1\) 就是\(f_i\)最长。（当然要保证\(a_i\)是可以放的）</p>
+<p>可能会有疑问：为什么要求这个。</p>
+<p>这样我们在后面输出就可以\(O(1)\)判断这个数是否可以输出了。</p>
+<p>我们设\(l\)为剩下的还没输出的数的个数，那么一个数可以输出当且仅当:</p>
+<ul>
+<li><p>\(a_i &gt; pre\) 这个数比上一个输出的那个数大，这个用一个变量(\(pre\))记录就可以了。</p>
+</li>
+<li><p>\(f_i \geq l\)，说明输出这个数的话至少可以保证后面一直可以输出到\(L\)个数。</p>
+</li>
+</ul>
+<p>因为要求的是下标字典序最小，所以这个数可以输出就输出即可，输出到\(L\)个自动退出。</p>
+<hr />
+<ul>
+<li><h3>Code</h3>
+</li>
+</ul>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+
+#define N 10005
+
+using namespace std;
+
+int a[N],f[N];
+
+int main()
+{
+	int n;
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%d&quot;,&amp;a[i]);
+	}
+	int maxl=1;
+	f[n]=1;
+	for(int i=n-1;i&gt;0;i--)
+	{
+		f[i]=1; 
+		for(int j=i+1;j&lt;=n;j++)
+		{
+			if(a[j]&gt;a[i]&amp;&amp;f[j]+1&gt;le)f[i]=f[j]+1;//转移方程
+		}
+		maxl=max(maxl,f[i]);//maxl就相当于f[1]，这步好像是多余的/xk
+	}
+	int m;
+	scanf(&quot;%d&quot;,&amp;m);
+	while(m--)
+	{
+		int q;
+		scanf(&quot;%d&quot;,&amp;q);
+		if(q&gt;maxl)puts(&quot;Impossible&quot;);//不合法的情况
+		else 
+		{
+			int pre=-(1&lt;&lt;30);
+			bool ok=0;
+			for(int i=1;i&lt;=n;i++)
+			{
+				if(f[i]&gt;=q&amp;&amp;a[i]&gt;pre)//如上
+				{
+					printf(&quot;%d &quot;,a[i]);
+					pre=a[i];//记录下输出过的数中最大的
+					q--;
+					if(q&lt;=0){putchar('\n');ok=1;break;}
+                  /*一旦输出了q个*/
+				}
+			}
+			if(!ok)putchar('\n');//这个貌似也无所谓
+		}
+	}
+	return 0;
+}
+</code></pre>
+<p>虽然我给出的是最朴素的算法，但是二分速度明显要比这个代码快，所以我在这里还是再说一下：</p>
+<p>二分的思路大致与我们相似，但是他要有一个数组来存当前位置之前的\(LD(decreasing)S\)，然后每次dp二分查找这个序列中最后严格大于\(a_i\)的数的位置\(j\),然后转移方程。最后记得每次用\(a_i\)更新区间内符合\(a_i\)大小的那个地方的值。</p>
+<p>扫描还是倒序的，每次\(O(logN)\)查询，所以预处理总复杂度\(O(NlogN)\)，输出同理。</p>
+<p>到了最后，那个记录的数组最后存储的就是整个序列的\(LDS\)。</p>
+<p>可能说的有点糊，大家可以参考下题解区其他大佬的代码，虽然<del>他们解释的也不多</del>。</p>
+</div></section><section id="en"><h1>Increasing Subsequences · HAOI 2007</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><ul>
+<li><h2>P2215 [HAOI2007] Increasing Sequence</h2>
+</li>
+</ul>
+<p>This is a fairly basic dynamic programming problem. It's close to the longest increasing subsequence (LIS) problem, though the usual LIS routine doesn't do the whole job.</p>
+<p>Someone in the solutions section had an approach much like mine. The explanation was brief, so I'll go through it in a little more detail.</p>
+<hr />
+<ul>
+<li><h3>Prelude</h3>
+</li>
+</ul>
+<p>I'll focus on the DP, but I liked some of the other solutions and wanted to mention them too.</p>
+<p>I'm putting them in the prelude because I actually thought of those approaches first. The DP just looked easier to implement.</p>
+<p>I know of two broad approaches here, each of which can be broken down further.</p>
+<ul>
+<li><p><strong>Dynamic programming</strong></p>
+</li>
+<li><p><strong>Fenwick tree or segment tree</strong></p>
+</li>
+</ul>
+<p>The two tree approaches are fairly natural, though I saw a drawback. Fortunately \(a_i\) is small in this problem. I thought a much larger range for \(a_i\) would make coordinate compression impractical. Even so, thinking of compression in the exam could earn some points.</p>
+<p><strong>Both trees actually implement the DP idea too. They maintain ranges of compressed values and use their own query operations to find the \(LIS\).</strong></p>
+<p>Back to the DP. The problem asks us to output the subsequence itself. A sum or a length alone won't do.</p>
+<p>We'll probably scan the whole array for each output, so the worst-case cost is already \(O(NM)\). That's a little slow, and we can't afford another factor.</p>
+<p>During that scan, the question at each position is simply whether to output the current number.</p>
+<p>The lexicographic requirement applies to the <strong>indices</strong> \(i\) of the chosen values \(a_i\). As soon as a position can be used, we should take it.</p>
+<p>That observation gives us the following DP.</p>
+<hr />
+<ul>
+<li><h3>Solution</h3>
+</li>
+</ul>
+<p>I'll start with the simplest version: <del>not quite</del> \(O(N^2)\) preprocessing and \(O(NM)\) for output. <del>Stronger test data might catch this one.</del></p>
+<p>First handle <code>Impossible</code>. Find the longest increasing subsequence length in the whole sequence. Any requested length up to that maximum is possible: choose that many elements from a \(LIS\). Any larger request is impossible. We can get the maximum as part of the DP.</p>
+<p>Let \(f_i\) be the <strong>length of the longest increasing subsequence</strong> starting at position \(i\).</p>
+<p>The base case is <code>f[n]=1;</code></p>
+<p>Scan \(i\) backward from <code>n-1~1</code>, and for each position scan \(j\) over <code>i+1~n</code>. Whenever \(a_i&lt;a_j\), the pair forms an increasing subsequence of length two, giving us</p>
+<p>\[f_i=max\left\{f_j+1\right\}(a_i&lt;a_j)\]</p>
+<p>Think of putting \(a_i\) in front of an increasing subsequence that comes later. The longest suitable one has its length increased by \(+1\), and this gives the largest possible \(f_i\). Of course, \(a_i\) must actually fit at its front.</p>
+<p>Why compute this particular quantity?</p>
+<p>It lets us decide in \(O(1)\) time whether to print a number during reconstruction.</p>
+<p>Let \(l\) be the number of elements still to print. We can take the current number exactly when both of the following hold.</p>
+<ul>
+<li><p>\(a_i &gt; pre\): it exceeds the previously printed number, which we keep in a variable (\(pre\)).</p>
+</li>
+<li><p>\(f_i \geq l\): if we take this number, we can still reach the requested total of \(L\) elements.</p>
+</li>
+</ul>
+<p>We want the lexicographically smallest index sequence, so take each feasible position as soon as it appears. Stop after \(L\) elements.</p>
+<hr />
+<ul>
+<li><h3>Code</h3>
+</li>
+</ul>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+
+#define N 10005
+
+using namespace std;
+
+int a[N],f[N];
+
+int main()
+{
+	int n;
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%d&quot;,&amp;a[i]);
+	}
+	int maxl=1;
+	f[n]=1;
+	for(int i=n-1;i&gt;0;i--)
+	{
+		f[i]=1; 
+		for(int j=i+1;j&lt;=n;j++)
+		{
+			if(a[j]&gt;a[i]&amp;&amp;f[j]+1&gt;le)f[i]=f[j]+1;//转移方程
+		}
+		maxl=max(maxl,f[i]);//maxl就相当于f[1]，这步好像是多余的/xk
+	}
+	int m;
+	scanf(&quot;%d&quot;,&amp;m);
+	while(m--)
+	{
+		int q;
+		scanf(&quot;%d&quot;,&amp;q);
+		if(q&gt;maxl)puts(&quot;Impossible&quot;);//不合法的情况
+		else 
+		{
+			int pre=-(1&lt;&lt;30);
+			bool ok=0;
+			for(int i=1;i&lt;=n;i++)
+			{
+				if(f[i]&gt;=q&amp;&amp;a[i]&gt;pre)//如上
+				{
+					printf(&quot;%d &quot;,a[i]);
+					pre=a[i];//记录下输出过的数中最大的
+					q--;
+					if(q&lt;=0){putchar('\n');ok=1;break;}
+                  /*一旦输出了q个*/
+				}
+			}
+			if(!ok)putchar('\n');//这个貌似也无所谓
+		}
+	}
+	return 0;
+}
+</code></pre>
+<p>That's the simplest algorithm. Binary search is noticeably faster than the code above, so I want to sketch that version too.</p>
+<p>The overall idea is similar. Keep an auxiliary array for the \(LD(decreasing)S\) among the positions already processed. At each DP step, binary-search for the last value strictly greater than \(a_i\), at position \(j\), then apply the recurrence. Finally use \(a_i\) to replace the entry in the appropriate position for a value of size \(a_i\).</p>
+<p>We still scan in reverse. Each query costs \(O(logN)\), for total preprocessing time \(O(NlogN)\). Reconstruction works as before.</p>
+<p>By the end, the auxiliary array holds the \(LDS\) information for the whole sequence.</p>
+<p>That sketch may be a little fuzzy. You can look at the code in the other solutions, although <del>their explanations are pretty short too</del>.</p>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

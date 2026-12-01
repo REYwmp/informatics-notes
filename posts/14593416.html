@@ -1,0 +1,275 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A curious number theory problem · LibreOJ 6539 · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Problems · <time datetime="2021-03-29T17:33:00">2021-03-29</time> · <a href="https://www.cnblogs.com/reywmp/p/14593416.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>题解 LibreOJ #6539. 奇妙数论题</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><h1><a href="https://loj.ac/p/6539">LibreOJ #6539. 奇妙数论题</a></h1>
+<p>同步更新在<a href="https://www.luogu.com.cn/blog/Stormy-Rey/shuo-xue-2-mu-bi-wu-si-fan-yan-zuo-ti-ji-lu">莫比乌斯反演做题记录</a>。</p>
+<hr />
+<p>题如其名，一道巧妙莫反题。</p>
+<p>给定长为 \(n\) 的<strong>排列</strong> \(a\) 求
+\[
+\sum_{i=1}^n\sum_{j=1}^n\gcd(a_i,a_j)\times \gcd(i,j)
+\]
+我们有部分分是 \(a_i=i\) 的，所以一直到 \(70\) 分的部分分就是求：
+\[
+\sum_{i=1}^n\sum_{j=1}^n\gcd(i,j)^2
+\]
+就 <a href="https://www.luogu.com.cn/problem/P1390">Luogu P1390 公约数的和</a> 稍微改一下就有了：
+\[
+\sum_{k=1}^nk^2\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\lfloor\frac{n}{k\times d}\rfloor\lfloor\frac{n}{k\times d}\rfloor
+\]
+正解的瓶颈其实就是排列变成无序后无从下手。</p>
+<p>所以我们先将式子转换成：
+\[
+\begin{aligned}
+\texttt{ans}&amp;=\sum_{i=1}^n\sum_{j=1}^n\gcd(a_i,a_j)\times \gcd(i,j)\\
+&amp;=\sum_{d=1}^nd\sum_{i=1}^n\sum_{j=1}^n[\gcd(i,j)=d]\times \gcd(a_i,a_j)\\
+&amp;=\sum_{d=1}^nd\sum_{x=1}^{\lfloor\frac{n}{d}\rfloor}\mu(x)\sum_{i=1}^{\lfloor\frac{n}{d\times x}\rfloor}\sum_{j=1}^{\lfloor\frac{n}{d\times x}\rfloor}\gcd(a_{idx},a_{jdx})
+\end{aligned}
+\]
+这里就是根据上一题的套路，\(\gcd(i,j)\) 看成 \(\gcd(i,j)\times 1\) 于是可以在数论分块的部分直接带入对应下标 \(a_i\) 的 \(\gcd\)。</p>
+<p>但是求 \(\gcd(a_i,a_j)\) 也就是 \(\gcd(a_{idx},a_{jdx})\) 的复杂度降不下来，考虑怎么做。</p>
+<p>设：
+\[
+f(x)=\sum_{i=1}^{\lfloor\frac{n}{x}\rfloor}\sum_{j=1}^{\lfloor\frac{n}{x}\rfloor}\gcd(a_{ix},a_{jx})
+\]
+我们观察这个函数，其实就是要求在 \(a\) 这个排列中下标分别为 \(x\) 的倍数的元素彼此之间 \(\gcd\) 的和。</p>
+<p>我们设 \(\mathbb S_x\) 是<strong>大小为 \(x\) 的倍数的下标的集合</strong>。</p>
+<p>于是有：
+\[
+f(x)=\sum_{i\in\mathbb S_x}\sum_{j\in\mathbb S_x}\gcd(a_i,a_j)
+\]
+我们进一步抽象，我们将 \(i\in\mathbb S_x\) 映射到每一个 \(a_i\)，\(\forall i\in \mathbb S_x,\) 设 \(a_i\) 的集合为 \(\mathbf S_x\)。</p>
+<p>现在有：
+\[
+f(x)=\sum_{i\in\mathbf S_x}\sum_{j\in\mathbf S_x}\gcd(i,j)\Rightarrow \sum_d d\sum_{i\in\mathbf S_x}\sum_{j\in \mathbf S_x}[\gcd(i,j)=d]
+\]
+\(i,j\) 的集合与范围发生了变化，显然我们不能再将 \([\gcd(i,j)=d]\) 化为 \([\gcd(i,j)=1]\) 去做。</p>
+<p>我们有另一种方法求 \([x=d]\) 这一类的式子。</p>
+<p>我们观察 \([x=d]\) 长得很像 \(\epsilon(x)=[x=1]\)。</p>
+<p>我们有 \(\mu*1=\epsilon\) 所以有 \(\displaystyle \epsilon(x)=\sum_{d|x}\mu(d)\)。</p>
+<p>那么我们的 \([x=d]\) 可以化为 \(\displaystyle[\frac{T}{d}=1\space\mathrm{ and } \space T|d]\)。</p>
+<p>类似的我们展开得 \(\displaystyle [x=d]=\sum_{d|T,T|x}\mu(\frac{T}{d})\)</p>
+<p>得到（这个地方看官方题解看了很久才懂的，感觉很 tricky）：
+\[
+\begin{aligned}
+f(x)&amp;=\sum_d d\sum_{i\in\mathbf S_x}\sum_{j\in \mathbf S_x}\sum_{d|T,T|\gcd(i,j)}\mu(\frac{T}{d})\\
+&amp;=\sum_d d\sum_{d|T}\mu(\frac{T}{d})(\sum_{i\in \mathbf S_x}[T|i])^2\\
+&amp;=\sum_T({\color{blue}{\sum_{d|T}d\times\mu(\frac{T}{d})}})(\sum_{i\in \mathbf S_x}[T|i])^2
+\end{aligned}
+\]
+我们知道有 \(\mu * \mathrm{id}=\varphi\)。</p>
+<p>观察上面蓝色部分的 \(\displaystyle{\color{blue}{\sum_{d|T}d\times\mu(\frac{T}{d})}}\) 就是 \(\varphi(T)\)</p>
+<p>最后得到：
+\[
+f(x)=\sum_T \varphi(T)(\sum_{i\in \mathbf S_x}[T|i])^2
+\]
+我们回到 \(\texttt{ans}\) 的部分。</p>
+<p>有：
+\[
+\texttt{ans}=\sum_{d=1}^nd\sum_{x=1}^{\lfloor\frac{n}{d}\rfloor}\mu(x)f(dx)
+\]
+具体实现方法：</p>
+<ul>
+<li>首先我们筛出得到 \(\forall x\in[1,n]\) 每个 \(\mathbf S_x\)。</li>
+<li>依次统计对于每个 \(\mathbf S_x\) 每个元素的的因子的贡献。</li>
+<li>得到 \(f(x)\) 并筛出 \(\mu(x)\) 后直接求和即可。</li>
+</ul>
+<p>复杂度分析的话，看到 loj 官方题解的评论区中有这样的结论：</p>
+<p>我们设对于 \(x\)，\(x\) 的因子个数为 \(d(x)\)。</p>
+<blockquote>
+<p>As Vaclav Kotesovec said Aug 30 2018, \(\displaystyle \sum_{k\leq n}d^2(k)\)is asymptotic to \(\Theta(\frac{1}{\pi^2}n\log^3 n+n\log^2 n)\).</p>
+</blockquote>
+<p>代码（其实就是出题人的写法，好像多数采用了埃筛）：</p>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+#define Re register
+
+//Tosaka Rin Suki~
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();if(ch=='-')w=-1,ch=getchar();
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();return x*w;
+}
+
+const int N=1e5+5,MOD=1e9+7;
+
+std::vector &lt;int&gt; factors[N];
+std::vector &lt;int&gt; pack;
+int mu[N],g[N],f[N],d[N],n,a[N],ans;
+
+
+int main()
+{
+	//freopen(&quot;.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;.out&quot;,&quot;w&quot;,stdout);
+	n=read();for(int i=1;i&lt;=n;i++)a[i]=read();
+	mu[1]=1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		factors[i].push_back(i);
+		for(int j=i*2;j&lt;=n;j+=i)
+			mu[j]-=mu[i],factors[j].push_back(i);
+	}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=i;j&lt;=n;j+=i)
+			g[j]=(g[j]+mu[j/i]*i)%MOD;
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=i;j&lt;=n;j+=i)
+			for(int k=0;k&lt;factors[a[j]].size();k++)
+				++d[factors[a[j]][k]],pack.push_back(factors[a[j]][k]);
+		for(int j=0;j&lt;pack.size();j++)
+			if(d[pack[j]])
+				f[i]=(f[i]+1ll*d[pack[j]]*d[pack[j]]*g[pack[j]])%MOD,d[pack[j]]=0;
+		pack.clear();
+	}
+	for(int d=1;d&lt;=n;d++)
+	{
+		int s=0;
+		for(int x=1;x&lt;=n/d;x++)s=(s+1ll*mu[x]*f[d*x])%MOD;
+		ans=(ans+1ll*s*d)%MOD;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+</div></section><section id="en"><h1>A curious number theory problem · LibreOJ 6539</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><h1><a href="https://loj.ac/p/6539">LibreOJ #6539: A Curious Number Theory Problem</a></h1>
+<p>This also appears in my <a href="https://www.luogu.com.cn/blog/Stormy-Rey/shuo-xue-2-mu-bi-wu-si-fan-yan-zuo-ti-ji-lu">Möbius inversion problem notes</a>.</p>
+<hr />
+<p>The title fits: it’s a clever Möbius inversion problem.</p>
+<p>Given a <strong>permutation</strong> \(a\) of length \(n\), find
+\[
+\sum_{i=1}^n\sum_{j=1}^n\gcd(a_i,a_j)\times \gcd(i,j)
+\]
+One subtask has \(a_i=i\). For partial credit up to \(70\) points, we therefore only need to compute
+\[
+\sum_{i=1}^n\sum_{j=1}^n\gcd(i,j)^2
+\]
+A small modification to <a href="https://www.luogu.com.cn/problem/P1390">Luogu P1390: Sum of Common Divisors</a> gives:
+\[
+\sum_{k=1}^nk^2\sum_{d=1}^{\lfloor\frac{n}{k}\rfloor}\mu(d)\lfloor\frac{n}{k\times d}\rfloor\lfloor\frac{n}{k\times d}\rfloor
+\]
+The real obstacle in the full solution is the arbitrary ordering of the permutation. Where do we start?</p>
+<p>First rewrite the expression:
+\[
+\begin{aligned}
+\texttt{ans}&amp;=\sum_{i=1}^n\sum_{j=1}^n\gcd(a_i,a_j)\times \gcd(i,j)\\
+&amp;=\sum_{d=1}^nd\sum_{i=1}^n\sum_{j=1}^n[\gcd(i,j)=d]\times \gcd(a_i,a_j)\\
+&amp;=\sum_{d=1}^nd\sum_{x=1}^{\lfloor\frac{n}{d}\rfloor}\mu(x)\sum_{i=1}^{\lfloor\frac{n}{d\times x}\rfloor}\sum_{j=1}^{\lfloor\frac{n}{d\times x}\rfloor}\gcd(a_{idx},a_{jdx})
+\end{aligned}
+\]
+This follows the pattern of the previous problem. Regard \(\gcd(i,j)\) as \(\gcd(i,j)\times 1\), then insert the \(\gcd\) for the corresponding entries \(a_i\) directly into the quotient-grouping step.</p>
+<p>But computing \(\gcd(a_i,a_j)\), i.e. \(\gcd(a_{idx},a_{jdx})\), is still too slow. What can we do about it?</p>
+<p>Define:
+\[
+f(x)=\sum_{i=1}^{\lfloor\frac{n}{x}\rfloor}\sum_{j=1}^{\lfloor\frac{n}{x}\rfloor}\gcd(a_{ix},a_{jx})
+\]
+Look at this function: take the entries of permutation \(a\) whose indices are multiples of \(x\) and sum their pairwise \(\gcd\) values.</p>
+<p>Let \(\mathbb S_x\) be the <strong>set of indices that are multiples of \(x\)</strong>.</p>
+<p>Then:
+\[
+f(x)=\sum_{i\in\mathbb S_x}\sum_{j\in\mathbb S_x}\gcd(a_i,a_j)
+\]
+Abstract once more. Map each \(i\in\mathbb S_x\) to its value \(a_i\). For \(\forall i\in \mathbb S_x,\) let the set of these values \(a_i\) be \(\mathbf S_x\).</p>
+<p>We now have:
+\[
+f(x)=\sum_{i\in\mathbf S_x}\sum_{j\in\mathbf S_x}\gcd(i,j)\Rightarrow \sum_d d\sum_{i\in\mathbf S_x}\sum_{j\in \mathbf S_x}[\gcd(i,j)=d]
+\]
+The set and range of \(i,j\) have changed, so we can no longer reduce \([\gcd(i,j)=d]\) to \([\gcd(i,j)=1]\) in the previous way.</p>
+<p>There’s another way to evaluate an expression of the form \([x=d]\).</p>
+<p>Notice how much \([x=d]\) resembles \(\epsilon(x)=[x=1]\).</p>
+<p>We know \(\mu*1=\epsilon\), so \(\displaystyle \epsilon(x)=\sum_{d|x}\mu(d)\).</p>
+<p>Thus our \([x=d]\) can be written as \(\displaystyle[\frac{T}{d}=1\space\mathrm{ and } \space T|d]\).</p>
+<p>Expanding similarly gives \(\displaystyle [x=d]=\sum_{d|T,T|x}\mu(\frac{T}{d})\).</p>
+<p>We obtain the following. I spent a long time with the official solution before understanding this step. It’s tricky!
+\[
+\begin{aligned}
+f(x)&amp;=\sum_d d\sum_{i\in\mathbf S_x}\sum_{j\in \mathbf S_x}\sum_{d|T,T|\gcd(i,j)}\mu(\frac{T}{d})\\
+&amp;=\sum_d d\sum_{d|T}\mu(\frac{T}{d})(\sum_{i\in \mathbf S_x}[T|i])^2\\
+&amp;=\sum_T({\color{blue}{\sum_{d|T}d\times\mu(\frac{T}{d})}})(\sum_{i\in \mathbf S_x}[T|i])^2
+\end{aligned}
+\]
+We know \(\mu * \mathrm{id}=\varphi\).</p>
+<p>The blue term \(\displaystyle{\color{blue}{\sum_{d|T}d\times\mu(\frac{T}{d})}}\) above is exactly \(\varphi(T)\).</p>
+<p>This gives:
+\[
+f(x)=\sum_T \varphi(T)(\sum_{i\in \mathbf S_x}[T|i])^2
+\]
+Return to the expression for \(\texttt{ans}\).</p>
+<p>We have:
+\[
+\texttt{ans}=\sum_{d=1}^nd\sum_{x=1}^{\lfloor\frac{n}{d}\rfloor}\mu(x)f(dx)
+\]
+Here is the implementation plan.</p>
+<ul>
+<li>First use a sieve to construct every \(\mathbf S_x\) for \(\forall x\in[1,n]\).</li>
+<li>For each \(\mathbf S_x\) in turn, count the contribution of the divisors of each element.</li>
+<li>Once we have \(f(x)\) and have sieved \(\mu(x)\), sum directly.</li>
+</ul>
+<p>For the complexity, I saw the following argument in the comments on the official LOJ solution.</p>
+<p>For an integer \(x\), let \(d(x)\) denote the number of divisors of \(x\).</p>
+<blockquote>
+<p>As Vaclav Kotesovec said Aug 30 2018, \(\displaystyle \sum_{k\leq n}d^2(k)\)is asymptotic to \(\Theta(\frac{1}{\pi^2}n\log^3 n+n\log^2 n)\).</p>
+</blockquote>
+<p>Code (essentially the problem setter’s implementation, which seems to rely mostly on an Eratosthenes-style sieve):</p>
+<pre><code class="language-cpp">#include&lt;bits/stdc++.h&gt;
+
+#define ll long long
+#define ull unsigned long long
+#define INL inline
+#define Re register
+
+//Tosaka Rin Suki~
+
+INL int read()
+{
+	int x=0,w=1;char ch=getchar();
+	while((ch&lt;'0'||ch&gt;'9')&amp;&amp;ch!='-')ch=getchar();if(ch=='-')w=-1,ch=getchar();
+	while(ch&gt;='0'&amp;&amp;ch&lt;='9')x=(x&lt;&lt;1)+(x&lt;&lt;3)+ch-48,ch=getchar();return x*w;
+}
+
+const int N=1e5+5,MOD=1e9+7;
+
+std::vector &lt;int&gt; factors[N];
+std::vector &lt;int&gt; pack;
+int mu[N],g[N],f[N],d[N],n,a[N],ans;
+
+
+int main()
+{
+	//freopen(&quot;.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;.out&quot;,&quot;w&quot;,stdout);
+	n=read();for(int i=1;i&lt;=n;i++)a[i]=read();
+	mu[1]=1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		factors[i].push_back(i);
+		for(int j=i*2;j&lt;=n;j+=i)
+			mu[j]-=mu[i],factors[j].push_back(i);
+	}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=i;j&lt;=n;j+=i)
+			g[j]=(g[j]+mu[j/i]*i)%MOD;
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=i;j&lt;=n;j+=i)
+			for(int k=0;k&lt;factors[a[j]].size();k++)
+				++d[factors[a[j]][k]],pack.push_back(factors[a[j]][k]);
+		for(int j=0;j&lt;pack.size();j++)
+			if(d[pack[j]])
+				f[i]=(f[i]+1ll*d[pack[j]]*d[pack[j]]*g[pack[j]])%MOD,d[pack[j]]=0;
+		pack.clear();
+	}
+	for(int d=1;d&lt;=n;d++)
+	{
+		int s=0;
+		for(int x=1;x&lt;=n/d;x++)s=(s+1ll*mu[x]*f[d*x])%MOD;
+		ans=(ans+1ll*s*d)%MOD;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}
+</code></pre>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

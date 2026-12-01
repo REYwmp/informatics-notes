@@ -1,0 +1,251 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>From expected values to the volume of a higher-dimensional ball · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Mathematics · <time datetime="2021-03-22T12:41:00">2021-03-22</time> · <a href="https://www.cnblogs.com/reywmp/p/14565541.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>数学(6)——一道概率期望题引发的对多维“球”体体积的讨论</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><h2>Problem</h2>
+<p>Alice 在投掷飞镖，每次飞镖等概率地落在 \(x,y\in[-1,1]\) 的正方形内一点，初始靶子是一个单位圆。</p>
+<p>每次 Alice 投掷后，如果飞镖不在靶内，则结束游戏，否则设飞镖落在点 \(P\)，过 \(P\) 做垂直于 \(OP\) 的弦，新的靶子以这条弦长为直径，圆心仍是原点。</p>
+<p>求 Alice 的期望投掷次数。</p>
+<hr />
+<h2>Solution</h2>
+<p>设步数 \(step=s,s\in \N_+\)
+\[
+E(s)=1\times P(s=1)+2\times P(s=2)+3\times P(s=3)\dots\\
+\Downarrow\\
+E(s)=1\times (P(s&gt;0)-P(s&gt;1))+2\times (P(s&gt;1)-P(s&gt;2))+3\times(P(s&gt;2)-P(s&gt;3))\dots\\
+E(s)=1+P(s&gt;1)+P(s&gt;2)+P(s&gt;3)+\dots\\
+\]
+讨论 \(P(s&gt;x)\) 的情况</p>
+<p>约定投第 \(i\) 步时圆盘的半径是 \(r_i\)，投中的坐标是 \((x_i,y_i)\)，投中坐标距离圆心 \(O\) 的距离为 \(l_i=\sqrt{x_i^2+y_i^2}\)。</p>
+<p>让一次投射成功可以继续下一次的条件其实就是 \(l_i&lt;r_i\)；</p>
+<p>投射到任意点的概率在 \(2\times 2\) 正方形范围内是均匀分布的。</p>
+<p>那么每次投射进入盘中的概率则是 \(\displaystyle\frac{\pi r_i^2}{2\times2}\)。</p>
+<p>显然必然有一步，不论第一次是否出界</p>
+<p>\(\therefore P(s&gt;0)=1\)</p>
+<p>如果第一次没投出，就会得到 \(P(s&gt;1)\) 的情况。</p>
+<p>对于第一次投后：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/xv20x9jq.png" alt="" /></p>
+<p>（因为作图软件的原因，我们原点 \(O\) 用 \(F\) 代替）</p>
+<p>我们设 \(G\) 为投中的一点且在盘内，坐标为 \((x_1,y_1)\) ，我们有 \(l_1=GF=\sqrt{x_1^2+y_1^2}\)。根据游戏规则作出上图。有 \(GF\) 是新的半径。根据定义又有 \(FG \perp GK\)。</p>
+<p>\(\therefore GK^2+GF^2=FK^2=1\)</p>
+<p>\(r_2=GK=\sqrt{1-l_1^2}=\sqrt{1-(x_1^2+y_1^2)}\) 这里有先决条件 \(l_1&lt;1\) 所以是实数范围内有解的。</p>
+<p>第一次投在盘内的概率，也就是 \(P(s&gt;1)=\displaystyle\frac{\pi}{2\times2}\)。</p>
+<p>我们以 \(r_2\) 为新的半径，\(F\) 继续为圆心重新划分准备开始新的投射：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/gabf6lz8.png" alt="" /></p>
+<p>首先有 \(l_2=\sqrt{x_2^2+y_2^2}\)。</p>
+<p>那么我们还可以继续进行游戏，也就是 \(s&gt;2\) 的条件其实就是 \(r_2&gt;l_2\)。</p>
+<p>于是有 \(\sqrt{1-(x_1^2+y_1^2)}&gt;\sqrt{x_2^2+y_2^2}\)。</p>
+<p>两边平方，展开移项后有 \(x_1^2+y_1^2+x_2^2+y_2^2&lt;1\)。</p>
+<p>接下来是最巧妙的转化，也是我在查阅无数资料，向很多人请教后得出的转化。</p>
+<p>问题现在就是我们随机选择了 \(4\) 个数 \(x_1,x_2,y_1,y_2\in[-1,1]\)（因为 \(2\) 次的投射点都是随机的），让它们平方的和小于 \(1\) 的概率是多少。</p>
+<p>我们把这四个数建立起联系，其实就是把它们看作一个 \(\texttt{4-dimensional space point}\Rightarrow (x_1,y_1,x_2,y_2)\) 。</p>
+<p>我们现在再从二维类推，推到三维直至四维。</p>
+<p>我们在求 \(2\) 个随机数平方和 \(&lt;1\) 时，会用到圆的面积公式，因为这就相当于整个范围是 \(2\times 2\) 的正方形但是点要投在在一个单位圆内。也就是 \(P(s&gt;1)\) 的情况</p>
+<p>类推到三维是一样的，我们有随机数 \(x,y,z\) 要求满足 \(x^2+y^2+z^2&lt;1\) 的概率，再根据游戏规则类推，现在问题其实是，相当于总范围为一个 \(2\times 2\times 2\) 立方体（\(x,y,z\in[-1,1]\)）。点要在一个单位球内。球的体积公式是 \(\displaystyle\frac43\pi r^3\) 又有 \(r=1\) 所以球体积是 \(\displaystyle\frac 4 3 \pi\)。因为在三维空间中肯定也是均匀分布，那么现在投在单位圆内的概率就是 \(\displaystyle \frac{\displaystyle \frac 4 3 \pi}{2\times 2\times 2=2^3}=\frac{\pi}{6}\)。</p>
+<p>四维咋类推呢。我们约定一下，四维中相当于三维中体积的定义就叫“体体积”。</p>
+<p>四维”正方体“比较显然，其”体体积”就是 \(2\times 2 \times 2\times 2\)。</p>
+<p>那么对于四维单位“球”的“体体积”这个东西在我查阅资料后发现其值为 \(\displaystyle\frac{\pi^2}{2}r^4\)。</p>
+<p>这个题中我们基本上先是一直考虑 \(r=1\) 的情况。所以先不管 \(r\) 吧。</p>
+<p>观察式子发现比较有趣，因为多出来一个 \(\pi\)，我们大胆猜想，这个东西应该是会在偶数位增加一个 \(\pi\)。</p>
+<p>那么先总结一下 \(P(s&gt;2)=\displaystyle\frac{\pi^2}{2^4\times 2}\)</p>
+<p>在题目中每做一次投射会多出一对 \(x_i,y_i\) 也就是上面那个不等式项数会不断增加 \(2\)。但是右边的 \(1\) 永远不变，不信自己推一下吧。</p>
+<p>所以三次后也就是 \(P(s&gt;3)\) 的情况我们进入到 \(6\) 维坐标点 \((x_1,y_1,x_2,y_2,x_3,y_3)\)。哦，发现果然是只跟偶数维度有关系！</p>
+<p>现在我们去 \(\texttt{Wikipedia}\)  找到了<a href="https://en.wikipedia.org/wiki/Volume_of_an_n-ball">高维球体“体体体体。。。积”公式的表格</a>！！！</p>
+<p>长这样：</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/vt7p04bk.png" alt="" /></p>
+<p>带入六维的公式，步骤与上同理。</p>
+<p>所以 \(P(s&gt;3)=\displaystyle\frac{\pi^3}{2^6\times6}\)</p>
+<p>我们继续类推，通过规律找到一个通项公式：\(P(s&gt;n)=\displaystyle\frac{\pi^n}{2^{2n}\times n!}=\displaystyle\frac{\pi^n}{4^n\times n!}\)</p>
+<p>带入我们最开始算出的那个期望式子：\(E(s)=1+P(s&gt;1)+P(s&gt;2)+P(s&gt;3)+\dots\)</p>
+<p>我们现在有 \(E(s)=1+\displaystyle\frac{\pi}{4}+\displaystyle\frac{\pi^2}{4^2}\times\frac{1}{2!}+\displaystyle\frac{\pi^3}{4^3}\times\frac{1}{3!}\dots\)</p>
+<p>但是，这咋找规律啊，又遇到瓶颈了。</p>
+<p>于是我们继续去翻阅资料，突然灵光乍现！</p>
+<p>我们忘记了除了 \(\pi\) 的另一个著名无理数 \(e\)。</p>
+<p>这个 \(e\) 的泰勒展开公式有关于指数函数的公式：\(e^x=\displaystyle\sum_{n=0}^{\infty}\frac{x^n}{n!}\)。</p>
+<p>对于这个题我们如果写成：\(E(s)=1+\displaystyle\frac{\pi}{4}+\frac{\displaystyle(\frac{\pi}{4})^2}{2!}+\frac{\displaystyle(\frac{\pi}{4})^3}{3!}\dots\)</p>
+<p>发现他可以带入这个泰勒展开公式：</p>
+<p>\(E(s)=\displaystyle\sum_{n=0}^{\infty}\frac{\displaystyle(\frac{\pi}{4})^n}{n!}=e^{\frac{\pi}{4}}\)</p>
+<p>估算一下这个 \(e^{\frac{\pi}{4}}\approx 2.1932800507380154565597696592787\)</p>
+<p>我们进一步用这样一个 <code>python3</code> 程序验证一下：</p>
+<pre><code class="language-python">import random
+import math
+s=0
+t=0
+ans=0
+count=0
+while(1):
+	while(count&lt;100000000):
+	    s=0
+	    d=1.0
+	    w=1.0
+	    x=0.0
+	    y=0.0
+	    count=count+1
+	    t=t+1
+	    while(1):
+	        a=random.randint(0,1000000000)
+	        x=float(a)/1000000000
+	        a=random.randint(0,1000000000)
+	        y=float(a)/1000000000
+	        s=s+1
+	        if x*x+y*y-d*d&gt;0:
+	            break
+	        h=x*x+y*y
+	        w=d
+	        d=math.sqrt(w*w-h)
+	    ans=ans+s
+	q=float(ans)/float(t)
+	print(q)
+</code></pre>
+<p>发现就是这个近似值。</p>
+<p>这就是 \(\texttt{Mathematical exploration}\) 吗，爱了爱了。</p>
+<p>有一个微分方程的解法，设一个概率密度函数也可以做，不多做探讨。</p>
+<p>可以发现我们这种做法没有什么非常超纲的知识点，所以说是一道非常巧妙的题目。</p>
+<hr />
+<h2>Extra</h2>
+<p>我们可能还会对高维球体体积公式有一些疑惑，毕竟高维实在太难去理解了。</p>
+<p>那我们尝试证明一下：</p>
+<p>我们设 \(V_k(r)\) 为 \(k\) 维半径为 \(r\) 的球体体积。</p>
+<p>首先显然对于任何一个维度有 \(V_k(r)\propto r^k\)</p>
+<p>归纳证明即可，</p>
+<p>我们将第 \(k\) 维球体拆分成 \(k-1\) 维的球体：
+\[
+\begin{aligned}
+V_k(r)&amp;=\int_{-r}^rV_{k-1}(r^2-x^2)\mathrm dx\\
+&amp;=r^{k-1}\int_{-r}^rV_{k-1}(\sqrt{1-(\frac{x}{r})^2})\mathrm dx\\
+&amp;=r^k\int_{-1}^1V_{k-1}(\sqrt{1-t^2})\mathrm dt=r^kV_k(1)
+\end{aligned}
+\]
+又有：
+\[
+\begin{aligned}
+V_n(r)&amp;=\int_0^{2\pi}\int_0^rV_{n-2}(\sqrt{r^2-x^2})x\mathrm dx\mathrm d\theta\\
+&amp;=2\pi V_{n-2}(r)\int_0^r\bigg(1-(\frac{x}{r})^2\bigg)^{\frac{n-2}{2}}x\mathrm d x\\
+&amp;=2\pi V_{n-2}(r)\times\bigg[-\frac{r^2}{n}\bigg(1-(\frac x r)^2\bigg)^\frac{n}{2}\bigg]^{x=r}_{x=0}\\
+&amp;=\frac{2\pi r^2}{n}V_{n-2}(r)
+\end{aligned}
+\]
+于是可以得到 \(V_{2k}(r)=\displaystyle\frac{\pi^kr^{2k}}{k!}\)</p>
+<p>证毕。</p>
+</div></section><section id="en"><h1>From expected values to the volume of a higher-dimensional ball</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><h2>Problem</h2>
+<p>Alice throws darts. Each dart lands uniformly at random in the square \(x,y\in[-1,1]\). The initial target is the unit disk.</p>
+<p>If her dart misses the target, the game ends. Otherwise, let \(P\) be its landing point and draw the chord through \(P\) perpendicular to \(OP\). The next target has this chord as its diameter and is again centered at the origin.</p>
+<p>Find Alice’s expected number of throws.</p>
+<hr />
+<h2>Solution</h2>
+<p>Write the number of throws as \(step=s,s\in \N_+\).
+\[
+E(s)=1\times P(s=1)+2\times P(s=2)+3\times P(s=3)\dots\\
+\Downarrow\\
+E(s)=1\times (P(s&gt;0)-P(s&gt;1))+2\times (P(s&gt;1)-P(s&gt;2))+3\times(P(s&gt;2)-P(s&gt;3))\dots\\
+E(s)=1+P(s&gt;1)+P(s&gt;2)+P(s&gt;3)+\dots\\
+\]
+Consider \(P(s&gt;x)\).</p>
+<p>On throw \(i\), let \(r_i\) be the disk’s radius and \((x_i,y_i)\) the landing point. Its distance from the center \(O\) is \(l_i=\sqrt{x_i^2+y_i^2}\).</p>
+<p>The throw succeeds and allows another throw exactly when \(l_i&lt;r_i\).</p>
+<p>The landing point is uniformly distributed over the \(2\times 2\) square.</p>
+<p>The probability of landing inside the current disk is therefore \(\displaystyle\frac{\pi r_i^2}{2\times2}\).</p>
+<p>We always get one throw, whether or not the first dart misses.</p>
+<p>\(\therefore P(s&gt;0)=1\)</p>
+<p>If the first dart stays inside, we have the event counted by \(P(s&gt;1)\).</p>
+<p>After the first throw:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/xv20x9jq.png" alt="" /></p>
+<p>(Because of the drawing software, I’ve labeled the origin \(F\) instead of \(O\).)</p>
+<p>Let \(G\) be a landing point inside the disk with coordinates \((x_1,y_1)\). Then \(l_1=GF=\sqrt{x_1^2+y_1^2}\). Construct the diagram above according to the rules. The new radius is labeled using \(GF\) here, and the construction gives \(FG \perp GK\).</p>
+<p>\(\therefore GK^2+GF^2=FK^2=1\)</p>
+<p>We obtain \(r_2=GK=\sqrt{1-l_1^2}=\sqrt{1-(x_1^2+y_1^2)}\). The prerequisite \(l_1&lt;1\) ensures that the square root is real.</p>
+<p>The probability of landing inside on the first throw is \(P(s&gt;1)=\displaystyle\frac{\pi}{2\times2}\).</p>
+<p>Use \(r_2\) as the new radius and keep \(F\) as the center for the next throw:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/gabf6lz8.png" alt="" /></p>
+<p>First we have \(l_2=\sqrt{x_2^2+y_2^2}\).</p>
+<p>Continuing the game, i.e. \(s&gt;2\), is equivalent to \(r_2&gt;l_2\).</p>
+<p>This gives \(\sqrt{1-(x_1^2+y_1^2)}&gt;\sqrt{x_2^2+y_2^2}\).</p>
+<p>Square both sides, expand, and rearrange to get \(x_1^2+y_1^2+x_2^2+y_2^2&lt;1\).</p>
+<p>Here comes the clever part. It took a lot of reading and asking people for help before I arrived at this transformation.</p>
+<p>We have sampled \(4\) numbers \(x_1,x_2,y_1,y_2\in[-1,1]\), since the \(2\) landing points are random. What is the probability that their squared sum is less than \(1\)?</p>
+<p>Combine the four numbers into one object: a \(\texttt{4-dimensional space point}\Rightarrow (x_1,y_1,x_2,y_2)\).</p>
+<p>Let’s work up from two dimensions to three and then four.</p>
+<p>For \(2\) random numbers whose squared sum is \(&lt;1\), we use the area of a circle. The whole sample space is a \(2\times 2\) square and the point has to land inside the unit disk. This is precisely \(P(s&gt;1)\).</p>
+<p>The same reasoning works in three dimensions. For random coordinates \(x,y,z\), we want the probability of \(x^2+y^2+z^2&lt;1\). The sample space is a \(2\times 2\times 2\) cube (\(x,y,z\in[-1,1]\)), and the point must lie in the unit ball. Its volume formula is \(\displaystyle\frac43\pi r^3\). Substituting \(r=1\) gives \(\displaystyle\frac 4 3 \pi\). Since the distribution is uniform, the probability of landing inside is \(\displaystyle \frac{\displaystyle \frac 4 3 \pi}{2\times 2\times 2=2^3}=\frac{\pi}{6}\).</p>
+<p>What about four dimensions? Let’s call the four-dimensional analogue of volume “hypervolume.”</p>
+<p>A four-dimensional cube has hypervolume \(2\times 2 \times 2\times 2\).</p>
+<p>After looking it up, I found that the four-dimensional ball has hypervolume \(\displaystyle\frac{\pi^2}{2}r^4\).</p>
+<p>We’ll mostly be considering \(r=1\) here, so put the general \(r\) aside for now.</p>
+<p>An extra \(\pi\) has appeared. Let’s make a bold guess: maybe an extra factor of \(\pi\) appears every two dimensions.</p>
+<p>So far we have \(P(s&gt;2)=\displaystyle\frac{\pi^2}{2^4\times 2}\).</p>
+<p>Each throw introduces a new pair \(x_i,y_i\), adding \(2\) more terms to the inequality. The right side stays equal to \(1\). Try deriving the next step yourself!</p>
+<p>After three throws, \(P(s&gt;3)\) corresponds to a \(6\)-dimensional point \((x_1,y_1,x_2,y_2,x_3,y_3)\). Sure enough, only even dimensions enter the problem!</p>
+<p>On \(\texttt{Wikipedia}\) I found <a href="https://en.wikipedia.org/wiki/Volume_of_an_n-ball">a table of volume formulas for higher-dimensional balls</a>!</p>
+<p>It looks like this:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/vt7p04bk.png" alt="" /></p>
+<p>Substitute the six-dimensional formula and follow the same steps.</p>
+<p>Thus \(P(s&gt;3)=\displaystyle\frac{\pi^3}{2^6\times6}\).</p>
+<p>Extending the pattern gives the general formula \(P(s&gt;n)=\displaystyle\frac{\pi^n}{2^{2n}\times n!}=\displaystyle\frac{\pi^n}{4^n\times n!}\).</p>
+<p>Substitute this into our original expectation formula: \(E(s)=1+P(s&gt;1)+P(s&gt;2)+P(s&gt;3)+\dots\).</p>
+<p>Now we have \(E(s)=1+\displaystyle\frac{\pi}{4}+\displaystyle\frac{\pi^2}{4^2}\times\frac{1}{2!}+\displaystyle\frac{\pi^3}{4^3}\times\frac{1}{3!}\dots\).</p>
+<p>But how do we spot the pattern? I got stuck again here.</p>
+<p>Back to the references, until something finally clicked!</p>
+<p>Besides \(\pi\), we’d forgotten another famous irrational number: \(e\).</p>
+<p>The Taylor series for the exponential function with base \(e\) is \(e^x=\displaystyle\sum_{n=0}^{\infty}\frac{x^n}{n!}\).</p>
+<p>Write our expression in this form: \(E(s)=1+\displaystyle\frac{\pi}{4}+\frac{\displaystyle(\frac{\pi}{4})^2}{2!}+\frac{\displaystyle(\frac{\pi}{4})^3}{3!}\dots\).</p>
+<p>Now it fits the Taylor series:</p>
+<p>\(E(s)=\displaystyle\sum_{n=0}^{\infty}\frac{\displaystyle(\frac{\pi}{4})^n}{n!}=e^{\frac{\pi}{4}}\)</p>
+<p>Numerically, \(e^{\frac{\pi}{4}}\approx 2.1932800507380154565597696592787\).</p>
+<p>Let’s check it with this <code>python3</code> program:</p>
+<pre><code class="language-python">import random
+import math
+s=0
+t=0
+ans=0
+count=0
+while(1):
+	while(count&lt;100000000):
+	    s=0
+	    d=1.0
+	    w=1.0
+	    x=0.0
+	    y=0.0
+	    count=count+1
+	    t=t+1
+	    while(1):
+	        a=random.randint(0,1000000000)
+	        x=float(a)/1000000000
+	        a=random.randint(0,1000000000)
+	        y=float(a)/1000000000
+	        s=s+1
+	        if x*x+y*y-d*d&gt;0:
+	            break
+	        h=x*x+y*y
+	        w=d
+	        d=math.sqrt(w*w-h)
+	    ans=ans+s
+	q=float(ans)/float(t)
+	print(q)
+</code></pre>
+<p>It gives the same approximate value.</p>
+<p>Is this what \(\texttt{Mathematical exploration}\) feels like? I love it.</p>
+<p>There is also a differential-equation solution that starts with a probability density function. I won’t explore it further here.</p>
+<p>Our route needed very little beyond the usual syllabus. That’s why I think this is such a clever problem.</p>
+<hr />
+<h2>Extra</h2>
+<p>The volume formula for a higher-dimensional ball might still feel mysterious. Higher dimensions are hard to picture, after all.</p>
+<p>Let’s try to prove it.</p>
+<p>Let \(V_k(r)\) denote the volume of a \(k\)-dimensional ball of radius \(r\).</p>
+<p>First, in every dimension, \(V_k(r)\propto r^k\).</p>
+<p>We can prove the formula by induction.</p>
+<p>Slice the \(k\)-dimensional ball into \(k-1\)-dimensional balls:
+\[
+\begin{aligned}
+V_k(r)&amp;=\int_{-r}^rV_{k-1}(r^2-x^2)\mathrm dx\\
+&amp;=r^{k-1}\int_{-r}^rV_{k-1}(\sqrt{1-(\frac{x}{r})^2})\mathrm dx\\
+&amp;=r^k\int_{-1}^1V_{k-1}(\sqrt{1-t^2})\mathrm dt=r^kV_k(1)
+\end{aligned}
+\]
+We also have:
+\[
+\begin{aligned}
+V_n(r)&amp;=\int_0^{2\pi}\int_0^rV_{n-2}(\sqrt{r^2-x^2})x\mathrm dx\mathrm d\theta\\
+&amp;=2\pi V_{n-2}(r)\int_0^r\bigg(1-(\frac{x}{r})^2\bigg)^{\frac{n-2}{2}}x\mathrm d x\\
+&amp;=2\pi V_{n-2}(r)\times\bigg[-\frac{r^2}{n}\bigg(1-(\frac x r)^2\bigg)^\frac{n}{2}\bigg]^{x=r}_{x=0}\\
+&amp;=\frac{2\pi r^2}{n}V_{n-2}(r)
+\end{aligned}
+\]
+We obtain \(V_{2k}(r)=\displaystyle\frac{\pi^kr^{2k}}{k!}\).</p>
+<p>That completes the proof.</p>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

@@ -1,0 +1,275 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading notes on Concrete Mathematics · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Mathematics · <time datetime="2021-01-28T00:37:00">2021-01-28</time> · <a href="https://www.cnblogs.com/reywmp/p/14337739.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>Concrete Mathematics 选读笔记</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><h1>第一章 递归问题</h1>
+<h2>1.1 汉诺塔（翻译是河内塔）</h2>
+<p>通项式：\( T_n=2^n-1\)</p>
+<p>思考过程就是考虑 \(n-1\) 个盘的操作为一个整体，然后对第 \(n\) 个盘和这一个整体进行一个 \(n=1\) 时的基本交换操作。</p>
+<p>可以得到 \(T_n=2T_{n-1}+1\)</p>
+<p>在这里学习了 <strong>数学归纳法</strong></p>
+<p>数学归纳法在我的理解可以分为简单的 \(2\) 步</p>
+<p>对于基本简单的情况验证，比如说 \(n=1\) 的时候对整体验证。</p>
+<p>然后假设猜测在前 \(n-1\) 项都成立，推第 \(n\) 项，仍然成立则成立。</p>
+<p>\(\texttt{e.g.}\)
+\[
+f_n=\sum_{i=1}^{n}i^2=\frac{n(n+1)(2n+1)}{6}
+\]
+可以用归纳法证明，如下：</p>
+<p>验证 \(f_1=1,f_2=5\) 符合</p>
+<p>假设前 \(n-1\) 项成立
+\[
+\begin{aligned}
+\therefore f_n &amp; =f_{n-1}+n^2\\
+&amp;=\frac{n(n-1)(2n-1)}{6}+n^2\\
+&amp;=\frac{n(n+1)(2n+1)}{6}
+\end{aligned}
+\]
+另外，这种递推式貌似就叫 <strong>封闭形式</strong></p>
+<p>而 项数 与 变量 有关，那就不是封闭形式，通俗来说就是不要有省略号一类。</p>
+<hr />
+<h2>1.2 平面上的直线</h2>
+<p>多条直线划分平面的数学模型。</p>
+<p>不难找规律发现 \(L_n=L_{n-1}+n\)</p>
+<p>然后有 \(L_0=1,L_1=2,L_2=4\dots\)</p>
+<p>所以我们发现可以不断展开：</p>
+<p>\(L_n=L_{n-2}+n-1+n=\dots=L_0+1+2+\dots+n=1+\frac{n(n+1)}{2}\)</p>
+<p>后面 <strong>折线</strong> 的那个思考题很有意思。</p>
+<p>将 \(F_n\) ，也就是 \(n\) 条折线全部延长，然后扩展成 \(L_{2n}\) 再减去多出来的 \(2n\) 块。</p>
+<p>有：
+\[
+\begin{aligned}
+F_n=L_{2n}-2n &amp;= 1+\frac{2n(n+1)}{2}-2n\\
+&amp;=1+n(2n+1)-2n\\
+&amp;=2n^2-n+1
+\end{aligned}
+\]</p>
+<hr />
+<h2>1.3 约瑟夫问题</h2>
+<p>这个进制推导式非常的有意思。</p>
+<p>首先看约瑟夫问题幸存者的推导式。
+\[
+\left\{\begin{aligned}
+J_1&amp;=1;\\
+J_{2n}&amp;=2J_n-1,n\geq1;\\
+J_{2n+1}&amp;=2J_n+1,n\geq 1
+\end{aligned}\right.
+\]
+其余一些扩展和封闭推导，归纳证明啥的具体看书。我们这里就聊聊这个式子的进制表达，真的很巧妙啊。</p>
+<p>可以考虑 \(2n\) 和 \(2n+1\) 的常数项为进制位，因为求进制我们确实是一直求余数，所以这个可以表示递推式。先将 变量 转换为进制，再用通项式再转换进制位为另一进制。具体操作见书上草稿</p>
+<p>对于一个式子 \(J_{2n{\color{red}+1}}={\color{red}2}J_{n}\color{red}+1\)</p>
+<p>标红色的分别表示：进制位，二次转换的进制位数，以及每个数所占进制的大小。</p>
+<p>即使是二进制，我们转换时也可以不在 \(\{0,1\}\) 集合内，因为需要可以改变进制位系数，具体还是看书吧。上面有很清楚的 draft 。</p>
+<hr />
+<h1>第二章 和式</h1>
+<h2>2.1 和式</h2>
+<p>\(\sum\) 相关定义，略。</p>
+<h2>2.2 和式和递归式</h2>
+<p>这里有一个<strong>扰动法</strong>的技巧，其实就是我们中学数学常用的化简方法。</p>
+<p>可以用这个玩意证明等比数列的公式，如下：
+\[
+\begin{aligned}
+S_n &amp;=\sum_{k=0}^n aq^k\\
+S_n + a_{n+1}&amp;=a_0+\sum_{k=1}^{n+1}aq^k\\
+&amp;=a_0+\sum_{k=0}^{n}aq^{k+1}\\
+&amp;=a_0+q\sum_{k=0}^nq^k\\
+\therefore S_n+a_{n+1}&amp;=a_0+qS_n\\
+\therefore S_n&amp;=\frac{a_0-a_{n+1}}{1-q}\\
+S_n&amp;=\frac{a_0-a_n\times q}{1-q}\\
+\end{aligned}
+\]
+还有一个调和数的定义（字母 \(H\) (\(\text{Harmonic}\)) 表示 <strong>调和的</strong> 所以调和数为 \(H_n\) ），很有意思，简单记一下：
+\[
+H_n=1+\frac{1}{2}+\dots+\frac{1}{n}=\sum_{k=1}^n\frac{1}{k}
+\]
+用这个可以辅以分析快排时间复杂度（运算次数），很有意思，具体可以看下书 (\(\texttt{P24}\))。</p>
+<p>其实就是说对于长度为 \(n\) 的随机数列，快排的比较步骤次数的平均值满足一个递归式：
+\[
+\left\{\begin{aligned}
+C_0&amp;=C_1=0;\\
+C_n&amp;=n+1+\frac{2}{n}\displaystyle\sum_{k=0}^{n-1}C_k, n&gt;1
+\end{aligned}\right.
+\]
+我们最后通过推导得出：</p>
+<p>\(\displaystyle C_n=2(n+1)H_n-\frac{8}{3}n-\frac{2}{3},n&gt;1\)</p>
+<p>可能比较奇怪，但是确实是对的。</p>
+<hr />
+<h2>2.3 和式的处理</h2>
+<p>和式有几条法则与推广：</p>
+<ul>
+<li>\(\displaystyle \sum_{k\in \mathbb K}ca_k=c\sum_{k\in\mathbb K}a_k;\)  （分配律）</li>
+<li>\(\displaystyle \sum_{k\in\mathbb K}(a_k+b_k)=\sum_{k\in\mathbb K}a_k+\sum_{k\in\mathbb K}b_k;\)  （结合律）</li>
+<li>\(\displaystyle\sum_{k\in\mathbb K}a_k=\sum_{p(k)\in\mathbb K}a_{p(k)}\) （交换律）</li>
+</ul>
+<p>书上关于这些法则的应用举了很多例子，可以自行选择练习。</p>
+<hr />
+<h2>2.4 多重和式</h2>
+<p>对于多重和式，我们有 <strong>交换求和次序</strong> 法则，可以推出多重和式的结合律：</p>
+<p>\(\displaystyle\sum_j\sum_ka_{j,k}[P(j,k)]=\sum_{P(j,k)}a_{j,k}=\sum_k\sum_ja_{j,k}[P(j,k)]\)</p>
+<p>这一章提到了一个 <strong>切比雪夫单调不等式</strong>：</p>
+<p>\(\displaystyle (\sum_{k=1}^na_k)(\sum_{k=1}^nb_k)\leq n\sum_{k=1}^na_kb_k, a\leq \dots \leq a_n \&amp; b_1\leq\dots\leq b_n,\)</p>
+<p>\(\displaystyle (\sum_{k=1}^na_k)(\sum_{k=1}^nb_k)\geq n\sum_{k=1}^na_kb_k, a\leq \dots \leq a_n \&amp; b_1\geq\dots\geq b_n,\)</p>
+<p>同时得出一个特例 具体见 (\(\texttt{P32}\))</p>
+<p>\(\displaystyle (\sum_{k=1}^na_k)(\sum_{k=1}^nb_k)=n\sum_{k=1}^na_kb_k-\sum_{1\leq j&lt;k\leq n}(a_k-a_j)(b_k-b_j)\)</p>
+<p>我们试着从小情况来证明一下</p>
+<p>取 \(n=2\) ,假设符合第一行的情况 \((a_1&lt;a_2,b_1&lt;b_2)\) ：
+\[
+(a_1+a_2)(b_1+b_2) \leq 2(a_1b_1+a_2b_2)
+\]
+\[
+\begin{aligned}
+ L-R&amp;=(2a_1b_1+2a_2b_2)-(a_1b_1+a_1b_2+a_2b_1+a_2b_2)\\
+&amp;=(a_1b_1+a_2b_2)-(a_1b_2+a_2b_1)\\
+&amp;=a_1(b_1-b_2)+a_2(b_2-b_1)\\
+&amp;=(b_1-b_2)(a_1-a_2)\geq 0
+\end{aligned}
+\]</p>
+<p>另外一行同理。</p>
+<hr />
+<h2>2.5  一般性的方法</h2>
+<p>咕咕咕</p>
+<hr />
+<h2>2.6 有限微积分和无限微积分</h2>
+<p>咕咕咕</p>
+<hr />
+<h2>2.7 无限和式</h2>
+<p>咕咕咕</p>
+<p>（其实是笔者不会积分，还在努力学习，咕咕咕）</p>
+<hr />
+<h1>第五章 二项式系数</h1>
+<p><a href="https://www.luogu.com.cn/blog/Stormy-Rey/shuo-xue-1-pai-lie-zu-ge">这里(Luogu)</a></p>
+<p><a href="14355922.html#zh">或这里(Cnblogs)</a></p>
+</div></section><section id="en"><h1>Reading notes on Concrete Mathematics</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><h1>Chapter 1. Recurrent problems</h1>
+<h2>1.1 The Tower of Hanoi (literally the Tower of Hà Nội)</h2>
+<p>Closed formula: \( T_n=2^n-1\).</p>
+<p>Treat moving \(n-1\) disks as one operation. Then think of that whole stack and the \(n\)-th disk in terms of the elementary move from the \(n=1\) case.</p>
+<p>This gives \(T_n=2T_{n-1}+1\).</p>
+<p>This is where I learned about <strong>mathematical induction</strong>.</p>
+<p>As I understand it, induction takes \(2\) steps.</p>
+<p>First verify a simple base case, for instance that the entire statement holds when \(n=1\).</p>
+<p>Then assume the conjecture holds for the first \(n-1\) terms and derive the \(n\)-th term. If it still holds there, the proof is complete.</p>
+<p>\(\texttt{e.g.}\)
+\[
+f_n=\sum_{i=1}^{n}i^2=\frac{n(n+1)(2n+1)}{6}
+\]
+We can prove this by induction.</p>
+<p>Check that \(f_1=1,f_2=5\) agree with the formula.</p>
+<p>Assume it holds for the first \(n-1\) terms.
+\[
+\begin{aligned}
+\therefore f_n &amp; =f_{n-1}+n^2\\
+&amp;=\frac{n(n-1)(2n-1)}{6}+n^2\\
+&amp;=\frac{n(n+1)(2n+1)}{6}
+\end{aligned}
+\]
+I think the explicit expression for a recurrence like this is called a <strong>closed form</strong>.</p>
+<p>If the number of terms depends on the variable, the expression is no longer in closed form. Informally, there shouldn't be an ellipsis hiding a variable number of terms.</p>
+<hr />
+<h2>1.2 Lines in the plane</h2>
+<p>The problem is to model how many regions several straight lines can cut a plane into.</p>
+<p>The pattern gives \(L_n=L_{n-1}+n\).</p>
+<p>The initial values are \(L_0=1,L_1=2,L_2=4\dots\).</p>
+<p>We can keep expanding the recurrence:</p>
+<p>\(L_n=L_{n-2}+n-1+n=\dots=L_0+1+2+\dots+n=1+\frac{n(n+1)}{2}\)</p>
+<p>I liked the follow-up exercise about <strong>bent lines</strong>.</p>
+<p>For \(F_n\), extend both arms of each of the \(n\) bent lines to full lines. This gives the arrangement counted by \(L_{2n}\), from which we subtract the \(2n\) extra regions.</p>
+<p>This gives
+\[
+\begin{aligned}
+F_n=L_{2n}-2n &amp;= 1+\frac{2n(n+1)}{2}-2n\\
+&amp;=1+n(2n+1)-2n\\
+&amp;=2n^2-n+1
+\end{aligned}
+\]</p>
+<hr />
+<h2>1.3 The Josephus problem</h2>
+<p>The derivation using positional notation is particularly interesting.</p>
+<p>Start with the recurrence for the Josephus survivor.
+\[
+\left\{\begin{aligned}
+J_1&amp;=1;\\
+J_{2n}&amp;=2J_n-1,n\geq1;\\
+J_{2n+1}&amp;=2J_n+1,n\geq 1
+\end{aligned}\right.
+\]
+The book has the extensions, closed forms, and induction proofs. What I want to look at here is the representation in different bases. It's a clever idea.</p>
+<p>Think of the constants in \(2n\) and \(2n+1\) as digits. Converting a number to a base means repeatedly taking remainders, so the digits encode the recurrence. First write the variable in the input base, then use the formula to translate the digits to the output representation. My working is penciled into the book.</p>
+<p>Take the expression \(J_{2n{\color{red}+1}}={\color{red}2}J_{n}\color{red}+1\).</p>
+<p>In red, from left to right, are the input digit, the base for the second conversion, and the contribution associated with that digit.</p>
+<p>Even with a binary input, the values we substitute on conversion need not belong to \(\{0,1\}\). We can change the coefficients assigned to the digits. The draft in the book shows the steps more clearly.</p>
+<hr />
+<h1>Chapter 2. Sums</h1>
+<h2>2.1 Sums</h2>
+<p>I'll skip the definitions of \(\sum\) notation here.</p>
+<h2>2.2 Sums and recurrences</h2>
+<p>The book introduces the <strong>perturbation method</strong>, a simplification trick we often use in secondary-school mathematics.</p>
+<p>For instance, we can use it to derive the geometric-series formula.
+\[
+\begin{aligned}
+S_n &amp;=\sum_{k=0}^n aq^k\\
+S_n + a_{n+1}&amp;=a_0+\sum_{k=1}^{n+1}aq^k\\
+&amp;=a_0+\sum_{k=0}^{n}aq^{k+1}\\
+&amp;=a_0+q\sum_{k=0}^nq^k\\
+\therefore S_n+a_{n+1}&amp;=a_0+qS_n\\
+\therefore S_n&amp;=\frac{a_0-a_{n+1}}{1-q}\\
+S_n&amp;=\frac{a_0-a_n\times q}{1-q}\\
+\end{aligned}
+\]
+I also wanted to write down the definition of a harmonic number. The \(H\) stands for \(\text{Harmonic}\), so the notation is \(H_n\).
+\[
+H_n=1+\frac{1}{2}+\dots+\frac{1}{n}=\sum_{k=1}^n\frac{1}{k}
+\]
+Harmonic numbers help count operations in quicksort. See \(\texttt{P24}\) in the book for the analysis.</p>
+<p>For a random sequence of length \(n\), the average number of comparisons in quicksort satisfies this recurrence:
+\[
+\left\{\begin{aligned}
+C_0&amp;=C_1=0;\\
+C_n&amp;=n+1+\frac{2}{n}\displaystyle\sum_{k=0}^{n-1}C_k, n&gt;1
+\end{aligned}\right.
+\]
+Working through the recurrence gives</p>
+<p>\(\displaystyle C_n=2(n+1)H_n-\frac{8}{3}n-\frac{2}{3},n&gt;1\)</p>
+<p>It looks a little odd, but it checks out.</p>
+<hr />
+<h2>2.3 Manipulating sums</h2>
+<p>Here are some rules for sums and their generalizations.</p>
+<ul>
+<li>\(\displaystyle \sum_{k\in \mathbb K}ca_k=c\sum_{k\in\mathbb K}a_k;\) (distributive law)</li>
+<li>\(\displaystyle \sum_{k\in\mathbb K}(a_k+b_k)=\sum_{k\in\mathbb K}a_k+\sum_{k\in\mathbb K}b_k;\) (associative law)</li>
+<li>\(\displaystyle\sum_{k\in\mathbb K}a_k=\sum_{p(k)\in\mathbb K}a_{p(k)}\) (commutative law)</li>
+</ul>
+<p>The book works through many applications of these rules. Pick a few to practice on.</p>
+<hr />
+<h2>2.4 Multiple sums</h2>
+<p>In a multiple sum we can <strong>interchange the order of summation</strong>. This gives the associative law for multiple sums:</p>
+<p>\(\displaystyle\sum_j\sum_ka_{j,k}[P(j,k)]=\sum_{P(j,k)}a_{j,k}=\sum_k\sum_ja_{j,k}[P(j,k)]\)</p>
+<p>This chapter also mentions <strong>Chebyshev’s sum inequality</strong>:</p>
+<p>\(\displaystyle (\sum_{k=1}^na_k)(\sum_{k=1}^nb_k)\leq n\sum_{k=1}^na_kb_k, a\leq \dots \leq a_n \&amp; b_1\leq\dots\leq b_n,\)</p>
+<p>\(\displaystyle (\sum_{k=1}^na_k)(\sum_{k=1}^nb_k)\geq n\sum_{k=1}^na_kb_k, a\leq \dots \leq a_n \&amp; b_1\geq\dots\geq b_n,\)</p>
+<p>It gives a special case as well. See \(\texttt{P32}\).</p>
+<p>\(\displaystyle (\sum_{k=1}^na_k)(\sum_{k=1}^nb_k)=n\sum_{k=1}^na_kb_k-\sum_{1\leq j&lt;k\leq n}(a_k-a_j)(b_k-b_j)\)</p>
+<p>Let's try proving it for a small case.</p>
+<p>Take \(n=2\) and suppose the first case applies, with \((a_1&lt;a_2,b_1&lt;b_2)\).
+\[
+(a_1+a_2)(b_1+b_2) \leq 2(a_1b_1+a_2b_2)
+\]
+\[
+\begin{aligned}
+ L-R&amp;=(2a_1b_1+2a_2b_2)-(a_1b_1+a_1b_2+a_2b_1+a_2b_2)\\
+&amp;=(a_1b_1+a_2b_2)-(a_1b_2+a_2b_1)\\
+&amp;=a_1(b_1-b_2)+a_2(b_2-b_1)\\
+&amp;=(b_1-b_2)(a_1-a_2)\geq 0
+\end{aligned}
+\]</p>
+<p>The other line follows the same way.</p>
+<hr />
+<h2>2.5 General methods</h2>
+<p>Still on my to-do list…</p>
+<hr />
+<h2>2.6 Finite and infinite calculus</h2>
+<p>Still on my to-do list…</p>
+<hr />
+<h2>2.7 Infinite sums</h2>
+<p>Still on my to-do list…</p>
+<p>(The truth is that I haven't learned integration yet. I'm working on it!)</p>
+<hr />
+<h1>Chapter 5. Binomial coefficients</h1>
+<p><a href="https://www.luogu.com.cn/blog/Stormy-Rey/shuo-xue-1-pai-lie-zu-ge">My notes on Luogu</a></p>
+<p><a href="14355922.html#en">Or read them on CNBlogs</a></p>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>

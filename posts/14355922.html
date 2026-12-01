@@ -1,0 +1,373 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Permutations and combinations · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Mathematics · <time datetime="2021-02-01T12:06:00">2021-02-01</time> · <a href="https://www.cnblogs.com/reywmp/p/14355922.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>数学(1)——排列组合</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p>排列组合是很基础的数学内容，根据字面意思分为 <strong>排列</strong> 和 <strong>组合</strong> ，解决排列组合有很多方法，枚举，列表，以及套公式等等。</p>
+<hr />
+<h1>排列组合定义</h1>
+<p>排列指的是从 \(n\) 个元素中，任取 \(m\) 个元素按照顺序进行不同的排列，有 <strong>线排列</strong>，<strong>重排列</strong> 和 <strong>圆排列</strong> 等，排列的个数叫做 <strong>排列数</strong>，用 \(\mathrm A_n^m\) 或 \(\mathrm P_n^m\) 表示。</p>
+<p>组合是指从 \(n\) 个元素中，任取 \(m\) 个为一组的组合，组合所有的搭配个数叫做 <strong>组合数</strong>，用 \(\mathrm C_n^m\) 或 \(\displaystyle\binom{n}{m}\) 表示。</p>
+<p>虽然也有定义，但是我们一般只考虑 \(m\leq n\) , \(n,m\in\mathbb N\) 的情况。</p>
+<hr />
+<h1>加法与乘法原理</h1>
+<ul>
+<li><strong>加法原理</strong>：达到一个目标有 \(n\) 种方法，\(a_i\) 表示第 \(i\) 种方法有多少个，所以解决问题的办法共有 \(\displaystyle \sum_{i=1}^na_i\) 种。</li>
+<li><strong>乘法原理</strong>：达到一个目标需要经历 \(n\) 步，\(a_i\) 表示第 \(i\) 步有多少种方法，所以解决问题的办法共有 \(\displaystyle \prod_{i=1}^n a_i\) 种。</li>
+</ul>
+<hr />
+<h1>排列组合的一些公式</h1>
+<h2>基本计算式</h2>
+<p><strong>排列</strong>：首先基本的计算公式有
+\[
+\mathrm A_n^m=n(n-1)(n-2)\dots(n-m+1)=\frac{n!}{(n-m)!}
+\]
+可以考虑对于一个数列，不难发现第 \(i\) 个位置有 \(n-i+1\) 个选择，以此推出上式。</p>
+<p><strong>组合</strong>：有
+\[
+\mathrm C_n^m=\frac{\mathrm A_n^m}{m!}=\frac{n!}{m!(n-m)!}
+\]
+我们在排列中选出 \(m\) 人，但是由于组合不考虑排列，所以除去 \(m\) 个人的全排列，所以得出上式。</p>
+<hr />
+<h2>关于二项式</h2>
+<p>组合数其实又称二项式系数。</p>
+<p>我们拿出来一个叫做杨辉三角的玩意：
+\[
+\begin{matrix}
+&amp;&amp;&amp;&amp;&amp;&amp;1&amp;\\
+&amp;&amp;&amp;&amp;&amp;1&amp;&amp;1\\
+&amp;&amp;&amp;&amp;1&amp;&amp;2&amp;&amp;1\\
+&amp;&amp;&amp;1&amp;&amp;3&amp;&amp;3&amp;&amp;1\\
+&amp;&amp;1&amp;&amp;4&amp;&amp;6&amp;&amp;4&amp;&amp;1\\
+&amp;1&amp;&amp;5&amp;&amp;10&amp;&amp;10&amp;&amp;5&amp;&amp;1\\
+1&amp;&amp;6&amp;&amp;15&amp;&amp;20&amp;&amp;15&amp;&amp;6&amp;&amp;1\\
+&amp;&amp;&amp;&amp;&amp;&amp;\vdots
+\end{matrix}
+\]
+这个东西奥妙太深了，我们来领悟一下。</p>
+<p>其实我们应该知道，杨辉三角的第 \(i\) 行的数，表示的是 \((x+y)^{i-1}\) 这个式子展开后各项系数。</p>
+<p>不信可以来举几个例子看一下：</p>
+<p>\((x+y)^2={\color{red}1}x^2+{\color{red}2}xy+{\color{red}1}y^2\)  发现是第 \(3\) 行的三个数。</p>
+<p>\((x+y)^3={\color{red}1}x^3+{\color{red}3}x^2y+{\color{red}3}xy^2+{\color{red}1}y^3\) 发现是第 \(4\) 行的四个数。</p>
+<p>\(\vdots\)</p>
+<p>继续往下列仍然会成立的。</p>
+<p>我们还可以通过奇怪的方法来验证这个结论。</p>
+<p>我们给 \((x+y)^{i-1}\) 这个式子带入 \(x=1,y=1\) 得到 \(2^{i-1}\)</p>
+<p>我们在杨辉三角中验证得：
+\[
+\begin{matrix}
+&amp;&amp;&amp;&amp;&amp;&amp;1&amp;&amp;&amp;&amp;&amp;&amp;&amp;=1=2^0\\
+&amp;&amp;&amp;&amp;&amp;1&amp;+&amp;1&amp;&amp;&amp;&amp;&amp;&amp;=2=2^1\\
+&amp;&amp;&amp;&amp;1&amp;+&amp;2&amp;+&amp;1&amp;&amp;&amp;&amp;&amp;=4=2^2\\
+&amp;&amp;&amp;1&amp;+&amp;3&amp;+&amp;3&amp;+&amp;1&amp;&amp;&amp;&amp;=8=2^3\\
+&amp;&amp;1&amp;+&amp;4&amp;+&amp;6&amp;+&amp;4&amp;+&amp;1&amp;&amp;&amp;=16=2^4\\
+&amp;1&amp;+&amp;5&amp;+&amp;10&amp;+&amp;10&amp;+&amp;5&amp;+&amp;1&amp;&amp;=32=2^5\\
+1&amp;+&amp;6&amp;+&amp;15&amp;+&amp;20&amp;+&amp;15&amp;+&amp;6&amp;+&amp;1&amp;=64=2^6\\
+&amp;&amp;&amp;&amp;&amp;&amp;\vdots
+\end{matrix}
+\]
+发现他又成立辣！</p>
+<p>所以这些系数是怎么得到的呢，我们抽象化地引入组合数的概念。</p>
+<p>如果说我们写开一个 \((x+y)^n\) 的式子观察
+\[
+(x+y)\times(x+y)\times(x+y)\dots\times(x+y)
+\]
+我们考虑每次提取一个同类项 \(x^ay^b\) ，显然 \(a+b=n\) ，那么我们单独考虑 \(x\) 的话，我们发现就是从那 \(n\) 个 \((x+y)\) 因子中提出 \(a\) 个 \(x\) ，不同的 \(x^a\) 与 \(y^b\) 相乘组成不同的 \(x^ay^b\) ，这样整个问题就成为了 \(n\) 个 \(x\) 选 \(a\) 个的组合数问题。</p>
+<p>这样第 \(i\) 行第 \(j\) 个数可以表示为 \(\displaystyle\binom{i-1}{j-1}\)</p>
+<p>所以杨辉三角甚至可以表示为：
+\[
+\begin{matrix}
+&amp;&amp;&amp;&amp;&amp;&amp;\binom{0}{0}&amp;\\
+&amp;&amp;&amp;&amp;&amp;\binom{1}{0}&amp;&amp;\binom{1}{1}\\
+&amp;&amp;&amp;&amp;\binom{2}{0}&amp;&amp;\binom{2}{1}&amp;&amp;\binom{2}{2}\\
+&amp;&amp;&amp;\binom{3}{0}&amp;&amp;\binom{3}{1}&amp;&amp;\binom{3}{2}&amp;&amp;\binom{3}{3}\\
+&amp;&amp;\binom{4}{0}&amp;&amp;\binom{4}{1}&amp;&amp;\binom{4}{2}&amp;&amp;\binom{4}{3}&amp;&amp;\binom{4}{4}\\
+&amp;\binom{5}{0}&amp;&amp;\binom{5}{1}&amp;&amp;\binom{5}{2}&amp;&amp;\binom{5}{3}&amp;&amp;\binom{5}{4}&amp;&amp;\binom{5}{5}\\
+\binom{6}{0}&amp;&amp;\binom{6}{1}&amp;&amp;\binom{6}{2}&amp;&amp;\binom{6}{3}&amp;&amp;\binom{6}{4}&amp;&amp;\binom{6}{5}&amp;&amp;\binom{6}{6}\\
+&amp;&amp;&amp;&amp;&amp;&amp;\vdots
+\end{matrix}
+\]
+于是从中可以看出一些组合数的性质</p>
+<p>比如从杨辉三角的上下位置关系入手：</p>
+<p>有：
+\[
+\binom{n}{k}=\binom{n-1}{k}+\binom{n-1}{k-1}
+\]
+可以考虑建立模型推导，或者直接暴力展开去证明这个式子。</p>
+<p>以及对称性：
+\[
+\binom{n}{k}=\binom{n}{n-k}
+\]
+包括根据定义得出的递推式：
+\[
+\displaystyle \binom{n}{k}=\frac{n}{k}\binom{n-1}{k-1}
+\]
+还有我们之前看每行的和得出来的：
+\[
+\left\{\begin{aligned}
+
+\displaystyle\binom{n}{0}+\binom{n}{1}+\dots+\binom{n}{n}=\sum_{i=0}^n\binom{n}{i}&amp;=2^n&amp;(x=1,y=1)\\
+\displaystyle\sum_{i=0}^n(-1)^i\binom{n}{i}&amp;=0 &amp;(x=1,y=-1)
+
+\end{aligned}\right.
+\]
+还有一些通过定义和组合意义证明的式子：</p>
+<ul>
+<li>\(\displaystyle \sum_{l=0}^n\binom{l}{k}=\binom{n+1}{k+1}\)</li>
+<li>\(\displaystyle\binom{n}{r}\binom{r}{k}=\binom{n}{k}\binom{n-k}{r-k}\) 可以抽象出模型定义证明</li>
+<li>\(\displaystyle\sum_{i=1}^n\binom{n-i}{i}=\mathrm {Fib}_{n+1}\) \(\mathrm {Fib}\)是斐波拉契数列，可以通过杨辉三角模型证明</li>
+</ul>
+<p>还有比较重要的 <strong>范德蒙德卷积</strong>
+\[
+\sum_{i=0}^k\binom{n}{i}\binom{m}{k-i}=\binom{n+m}{k}
+\]
+组合意义证明的话，就是理解为 \(n\) 和 \(m\) 个物体的两堆中选择 \(k\) 个物品。</p>
+<p>考虑二项式定理证明。
+\[
+\begin{aligned}
+\sum_{i=0}^{n+m}\binom{n+m}{i}x^i&amp;=(1+x)^{n+m}\\
+&amp;=(1+x)^n(1+x)^m\\
+&amp;=(\sum_{i=0}^n\binom{n}{i}x^i)(\sum_{j=0}^m\binom{m}{j}x^j)\\
+&amp;=\sum_{i=0}^{n+m}(\sum_{k=0}^i\binom{n}{k}\binom{m}{i-k})x^i\\
+\therefore \sum_{k=0}^i\binom{n}{k}\binom{m}{i-k}&amp;=\binom{n+m}{i}
+\end{aligned}
+\]</p>
+<p>整理一下，证毕。</p>
+<p>范德蒙德卷积有一些推论：</p>
+<ul>
+<li>\(\displaystyle \sum_{i=1}^n\binom{n}{i}\binom{n}{i-1}=\binom{2n}{n-1}\)</li>
+</ul>
+<p>证明：
+\[
+\sum_{i=1}^{n}\binom{n}{i}\binom{n}{i-1}=\sum_{i=0}^{n-1}\binom{n}{i}\binom{n}{i+1}=\sum_{i=0}^{n-1}\binom{n}{i}\binom{n}{n-1-i}
+\]
+根据范德蒙德卷积得：
+\[
+\sum_{i=0}^{n-1}\binom{n}{i}\binom{n}{n-1-i}=\binom{2n}{n-1}
+\]
+还有：</p>
+<ul>
+<li>\(\displaystyle\sum_{i=0}^n\binom{n}{i}^2=\sum_{i=0}^n\binom{n}{i}\binom{n}{n-i}=\binom{2n}{n};\)</li>
+<li>\(\displaystyle\sum_{i=0}^m\binom{n}{i}\binom{m}{i}=\sum_{i=0}^m\binom{n}{i}\binom{m}{m-i}=\binom{n+m}{m};\)</li>
+</ul>
+<p>我们可以考虑一个带权的二项式系数的和为：
+\[
+\sum_{i=0}^ni\binom{n}{i}=n2^{n-1}
+\]
+这个应该是可以求导证明的。</p>
+<p>进一步的，得到：
+\[
+\sum_{i=0}^ni^2\binom{n}{i}=n(n+1)2^{n-2}
+\]
+可以求导或者降幂暴力展开证明。</p>
+<p>还有：
+\[
+\sum_{i=0}^nk\binom{n}{k}^2=n\binom{2n-1}{n-1}
+\]
+上式其实可以通过\(\displaystyle \binom{n}{k}=\frac{n}{k}\binom{n-1}{k-1}=\frac{n}{k}\binom{n-1}{n-k}\) 得到。</p>
+<p>大概就是这么多。</p>
+<hr />
+<h2>圆排列</h2>
+<p>线排列是有起点的，圆排列考虑围成了一个环，没有所谓起点。所以不考虑不同位置的 \(m\) 个起点，圆排列\((\mathrm Q_n^m)\) 公式为：
+\[
+\mathrm Q_n^m=\frac{\mathrm A_n^m}{m}=\frac{n!}{m\times (n-m)!}
+\]</p>
+<hr />
+<h2>重排列</h2>
+<p>有多重集 \(\mathbf M=\{n_1\times b_1,n_2\times b_2,\dots,n_k\times b_k \}\)</p>
+<p>其全排列个数为 \(\displaystyle\frac{N!}{n_1!\times n_2!\times \dots\times n_k!}=\frac{N!}{\prod_{i=1}^k n_i} ,(N=\sum_{i=1}^kn_i)\)</p>
+<p>证明，考虑对于这 \(N\) 个元素，虽然有重复，但是不考虑的话还是有全排列个数 \(N!\) ，对于任何一个重复 \(n_i\) 次的元素自身多计算了 \(n_i!\) 个排列，所以得到上式。</p>
+<hr />
+<p>\[
+\text{组合数学部分}\texttt{——2021.01.31~2.1} \text{写在笔记本电脑前}
+\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>\(\text{OI Wiki}\) - <a href="https://oi-wiki.org/math/combination/">排列组合</a></li>
+<li>\(\textit{Concrete Mathematics Chapter 5}\)</li>
+</ul>
+</blockquote>
+</div></section><section id="en"><h1>Permutations and combinations</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p><strong>Permutations</strong> and <strong>combinations</strong> are basic tools for counting. You can enumerate the cases, list them in a table, or derive and apply a formula.</p>
+<hr />
+<h1>Definitions</h1>
+<p>A permutation selects \(m\) of \(n\) elements and arranges them in order. Examples include <strong>linear permutations</strong>, <strong>multiset permutations</strong>, and <strong>circular permutations</strong>. We write the <strong>number of permutations</strong> as \(\mathrm A_n^m\) or \(\mathrm P_n^m\).</p>
+<p>A combination selects a group of \(m\) from \(n\) elements. The number of distinct groups is the <strong>number of combinations</strong>, written \(\mathrm C_n^m\) or \(\displaystyle\binom{n}{m}\).</p>
+<p>Other conventions exist, but here we usually take \(m\leq n\) with \(n,m\in\mathbb N\).</p>
+<hr />
+<h1>The addition and multiplication principles</h1>
+<ul>
+<li><strong>Addition principle.</strong> If a goal can be reached through \(n\) disjoint cases, and \(a_i\) counts the possibilities in the \(i\)-th case, then there are \(\displaystyle \sum_{i=1}^na_i\) possibilities altogether.</li>
+<li><strong>Multiplication principle.</strong> If reaching the goal takes \(n\) successive steps, and \(a_i\) counts the choices for the \(i\)-th step, the total number of possibilities is \(\displaystyle \prod_{i=1}^n a_i\).</li>
+</ul>
+<hr />
+<h1>Some formulas</h1>
+<h2>Basic counts</h2>
+<p><strong>Permutations.</strong> The basic formula is
+\[
+\mathrm A_n^m=n(n-1)(n-2)\dots(n-m+1)=\frac{n!}{(n-m)!}
+\]
+When filling a sequence, the \(i\)-th position has \(n-i+1\) choices left. Multiplying these counts gives the formula above.</p>
+<p><strong>Combinations.</strong> We have
+\[
+\mathrm C_n^m=\frac{\mathrm A_n^m}{m!}=\frac{n!}{m!(n-m)!}
+\]
+Start by arranging \(m\) people. A combination ignores order, so divide by the number of permutations of those \(m\) people.</p>
+<hr />
+<h2>Binomial coefficients</h2>
+<p>The numbers of combinations are also called binomial coefficients.</p>
+<p>Let's take a look at Yang Hui's triangle, also called Pascal's triangle:
+\[
+\begin{matrix}
+&amp;&amp;&amp;&amp;&amp;&amp;1&amp;\\
+&amp;&amp;&amp;&amp;&amp;1&amp;&amp;1\\
+&amp;&amp;&amp;&amp;1&amp;&amp;2&amp;&amp;1\\
+&amp;&amp;&amp;1&amp;&amp;3&amp;&amp;3&amp;&amp;1\\
+&amp;&amp;1&amp;&amp;4&amp;&amp;6&amp;&amp;4&amp;&amp;1\\
+&amp;1&amp;&amp;5&amp;&amp;10&amp;&amp;10&amp;&amp;5&amp;&amp;1\\
+1&amp;&amp;6&amp;&amp;15&amp;&amp;20&amp;&amp;15&amp;&amp;6&amp;&amp;1\\
+&amp;&amp;&amp;&amp;&amp;&amp;\vdots
+\end{matrix}
+\]
+There is a surprising amount hiding in this arrangement. Let's look more closely.</p>
+<p>Row \(i\) of the triangle contains the coefficients in the expansion of \((x+y)^{i-1}\).</p>
+<p>Try a few examples:</p>
+<p>\((x+y)^2={\color{red}1}x^2+{\color{red}2}xy+{\color{red}1}y^2\). The three coefficients are precisely the entries of row \(3\).</p>
+<p>\((x+y)^3={\color{red}1}x^3+{\color{red}3}x^2y+{\color{red}3}xy^2+{\color{red}1}y^3\). The four coefficients give row \(4\).</p>
+<p>\(\vdots\)</p>
+<p>The pattern continues down the triangle.</p>
+<p>Here's a slightly unusual check on the observation.</p>
+<p>Substitute \(x=1,y=1\) into \((x+y)^{i-1}\). The result is \(2^{i-1}\).</p>
+<p>Now check the row sums in the triangle:
+\[
+\begin{matrix}
+&amp;&amp;&amp;&amp;&amp;&amp;1&amp;&amp;&amp;&amp;&amp;&amp;&amp;=1=2^0\\
+&amp;&amp;&amp;&amp;&amp;1&amp;+&amp;1&amp;&amp;&amp;&amp;&amp;&amp;=2=2^1\\
+&amp;&amp;&amp;&amp;1&amp;+&amp;2&amp;+&amp;1&amp;&amp;&amp;&amp;&amp;=4=2^2\\
+&amp;&amp;&amp;1&amp;+&amp;3&amp;+&amp;3&amp;+&amp;1&amp;&amp;&amp;&amp;=8=2^3\\
+&amp;&amp;1&amp;+&amp;4&amp;+&amp;6&amp;+&amp;4&amp;+&amp;1&amp;&amp;&amp;=16=2^4\\
+&amp;1&amp;+&amp;5&amp;+&amp;10&amp;+&amp;10&amp;+&amp;5&amp;+&amp;1&amp;&amp;=32=2^5\\
+1&amp;+&amp;6&amp;+&amp;15&amp;+&amp;20&amp;+&amp;15&amp;+&amp;6&amp;+&amp;1&amp;=64=2^6\\
+&amp;&amp;&amp;&amp;&amp;&amp;\vdots
+\end{matrix}
+\]
+It works again!</p>
+<p>Where do these coefficients come from? This is where combinations enter.</p>
+<p>Expand \((x+y)^n\) as a product:
+\[
+(x+y)\times(x+y)\times(x+y)\dots\times(x+y)
+\]
+Look at one type of term, \(x^ay^b\), where \(a+b=n\). Focus on \(x\). Of the \(n\) factors \((x+y)\), we must pick \(x\) from \(a\) of them. Multiplying each resulting \(x^a\) by the remaining \(y^b\) produces a term of the form \(x^ay^b\). The count is exactly the number of ways to choose \(a\) of the \(n\) available \(x\)'s.</p>
+<p>The entry in row \(i\), column \(j\) can therefore be written as \(\displaystyle\binom{i-1}{j-1}\).</p>
+<p>In fact, we can write the whole triangle this way:
+\[
+\begin{matrix}
+&amp;&amp;&amp;&amp;&amp;&amp;\binom{0}{0}&amp;\\
+&amp;&amp;&amp;&amp;&amp;\binom{1}{0}&amp;&amp;\binom{1}{1}\\
+&amp;&amp;&amp;&amp;\binom{2}{0}&amp;&amp;\binom{2}{1}&amp;&amp;\binom{2}{2}\\
+&amp;&amp;&amp;\binom{3}{0}&amp;&amp;\binom{3}{1}&amp;&amp;\binom{3}{2}&amp;&amp;\binom{3}{3}\\
+&amp;&amp;\binom{4}{0}&amp;&amp;\binom{4}{1}&amp;&amp;\binom{4}{2}&amp;&amp;\binom{4}{3}&amp;&amp;\binom{4}{4}\\
+&amp;\binom{5}{0}&amp;&amp;\binom{5}{1}&amp;&amp;\binom{5}{2}&amp;&amp;\binom{5}{3}&amp;&amp;\binom{5}{4}&amp;&amp;\binom{5}{5}\\
+\binom{6}{0}&amp;&amp;\binom{6}{1}&amp;&amp;\binom{6}{2}&amp;&amp;\binom{6}{3}&amp;&amp;\binom{6}{4}&amp;&amp;\binom{6}{5}&amp;&amp;\binom{6}{6}\\
+&amp;&amp;&amp;&amp;&amp;&amp;\vdots
+\end{matrix}
+\]
+Several properties of binomial coefficients now follow.</p>
+<p>First look at how an entry relates to its neighbors in the preceding row.</p>
+<p>We get
+\[
+\binom{n}{k}=\binom{n-1}{k}+\binom{n-1}{k-1}
+\]
+You can prove this by counting a suitable family of objects, or by expanding both sides directly.</p>
+<p>There is also symmetry:
+\[
+\binom{n}{k}=\binom{n}{n-k}
+\]
+The definition gives this recurrence:
+\[
+\displaystyle \binom{n}{k}=\frac{n}{k}\binom{n-1}{k-1}
+\]
+The row sums we examined above give another identity:
+\[
+\left\{\begin{aligned}
+
+\displaystyle\binom{n}{0}+\binom{n}{1}+\dots+\binom{n}{n}=\sum_{i=0}^n\binom{n}{i}&amp;=2^n&amp;(x=1,y=1)\\
+\displaystyle\sum_{i=0}^n(-1)^i\binom{n}{i}&amp;=0 &amp;(x=1,y=-1)
+
+\end{aligned}\right.
+\]
+Here are a few more identities with combinatorial proofs from the definitions.</p>
+<ul>
+<li>\(\displaystyle \sum_{l=0}^n\binom{l}{k}=\binom{n+1}{k+1}\)</li>
+<li>\(\displaystyle\binom{n}{r}\binom{r}{k}=\binom{n}{k}\binom{n-k}{r-k}\). Construct a selection process and count it in two ways.</li>
+<li>\(\displaystyle\sum_{i=1}^n\binom{n-i}{i}=\mathrm {Fib}_{n+1}\). Here \(\mathrm {Fib}\) denotes the Fibonacci sequence. Pascal's triangle gives a proof.</li>
+</ul>
+<p>Another important result is <strong>Vandermonde's convolution</strong>.
+\[
+\sum_{i=0}^k\binom{n}{i}\binom{m}{k-i}=\binom{n+m}{k}
+\]
+To see it combinatorially, choose \(k\) objects from two piles containing \(n\) and \(m\) objects, respectively.</p>
+<p>We can also prove it with the binomial theorem.
+\[
+\begin{aligned}
+\sum_{i=0}^{n+m}\binom{n+m}{i}x^i&amp;=(1+x)^{n+m}\\
+&amp;=(1+x)^n(1+x)^m\\
+&amp;=(\sum_{i=0}^n\binom{n}{i}x^i)(\sum_{j=0}^m\binom{m}{j}x^j)\\
+&amp;=\sum_{i=0}^{n+m}(\sum_{k=0}^i\binom{n}{k}\binom{m}{i-k})x^i\\
+\therefore \sum_{k=0}^i\binom{n}{k}\binom{m}{i-k}&amp;=\binom{n+m}{i}
+\end{aligned}
+\]</p>
+<p>Collecting terms completes the proof.</p>
+<p>Vandermonde's convolution has some useful consequences:</p>
+<ul>
+<li>\(\displaystyle \sum_{i=1}^n\binom{n}{i}\binom{n}{i-1}=\binom{2n}{n-1}\)</li>
+</ul>
+<p>Proof:
+\[
+\sum_{i=1}^{n}\binom{n}{i}\binom{n}{i-1}=\sum_{i=0}^{n-1}\binom{n}{i}\binom{n}{i+1}=\sum_{i=0}^{n-1}\binom{n}{i}\binom{n}{n-1-i}
+\]
+Vandermonde's convolution gives
+\[
+\sum_{i=0}^{n-1}\binom{n}{i}\binom{n}{n-1-i}=\binom{2n}{n-1}
+\]
+We also have</p>
+<ul>
+<li>\(\displaystyle\sum_{i=0}^n\binom{n}{i}^2=\sum_{i=0}^n\binom{n}{i}\binom{n}{n-i}=\binom{2n}{n};\)</li>
+<li>\(\displaystyle\sum_{i=0}^m\binom{n}{i}\binom{m}{i}=\sum_{i=0}^m\binom{n}{i}\binom{m}{m-i}=\binom{n+m}{m};\)</li>
+</ul>
+<p>For a weighted sum of binomial coefficients, consider
+\[
+\sum_{i=0}^ni\binom{n}{i}=n2^{n-1}
+\]
+I think differentiation should give a proof.</p>
+<p>Going one step further gives
+\[
+\sum_{i=0}^ni^2\binom{n}{i}=n(n+1)2^{n-2}
+\]
+This can be proved by differentiating, or directly by lowering the powers and expanding.</p>
+<p>Another identity is
+\[
+\sum_{i=0}^nk\binom{n}{k}^2=n\binom{2n-1}{n-1}
+\]
+It follows from \(\displaystyle \binom{n}{k}=\frac{n}{k}\binom{n-1}{k-1}=\frac{n}{k}\binom{n-1}{n-k}\).</p>
+<p>That's about it for now.</p>
+<hr />
+<h2>Circular permutations</h2>
+<p>A linear permutation has a first position. In a circle there is no distinguished starting point. The \(m\) possible choices of starting point all describe the same arrangement, giving the following formula for circular permutations \((\mathrm Q_n^m)\):
+\[
+\mathrm Q_n^m=\frac{\mathrm A_n^m}{m}=\frac{n!}{m\times (n-m)!}
+\]</p>
+<hr />
+<h2>Multiset permutations</h2>
+<p>Consider the multiset \(\mathbf M=\{n_1\times b_1,n_2\times b_2,\dots,n_k\times b_k \}\).</p>
+<p>Its number of distinct permutations is \(\displaystyle\frac{N!}{n_1!\times n_2!\times \dots\times n_k!}=\frac{N!}{\prod_{i=1}^k n_i} ,(N=\sum_{i=1}^kn_i)\).</p>
+<p>To see why, temporarily distinguish all \(N\) elements, even the identical ones. This gives \(N!\) orders. Each group of \(n_i\) identical elements introduces a factor of \(n_i!\) in the count, which gives the expression above.</p>
+<hr />
+<p>\[
+\text{Combinatorics notes}\quad\texttt{2021.01.31–2.1}\quad\text{written at my laptop}
+\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>\(\text{OI Wiki}\) — <a href="https://oi-wiki.org/math/combination/">Permutations and combinations</a></li>
+<li>\(\textit{Concrete Mathematics Chapter 5}\)</li>
+</ul>
+</blockquote>
+</div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>
