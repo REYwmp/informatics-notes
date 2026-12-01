@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Getting started with splay trees · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Algorithms · <time datetime="2020-11-28T00:19:00">2020-11-28</time> · <a href="https://www.cnblogs.com/reywmp/p/14051136.html">Original publication</a></p><div class="single"><section id="zh" lang="zh-CN"><h1>后 浪——平衡树( Splay )初步学习笔记</h1><div class="prose"><p>占坑写笔记，不忘初心，牢记使命（雾）</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Getting started with splay trees · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Algorithms · <time datetime="2020-11-28T00:19:00">2020-11-28</time> · <a href="https://www.cnblogs.com/reywmp/p/14051136.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>后 浪——平衡树( Splay )初步学习笔记</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p>占坑写笔记，不忘初心，牢记使命（雾）</p>
 <hr />
 <h1>简介</h1>
 <p>\(\text{Splay}\)是一种可以用来高效率维护二叉查找树的平衡树，又称伸展树，分裂树，\(1985\)年由\(\text{Daniel Sleator}\)和\(\text{Robert Endre Tarjan}\)(<del>又是他orz</del>)提出发明的高级(大概)数据结构。</p>
@@ -640,6 +640,651 @@ int main()
 <blockquote>
 <ul>
 <li>\(\text{OI Wiki}\) - <a href="https://oi-wiki.org/ds/splay/">Splay部分</a></li>
+<li>\(\text{Wikipedia}\) - <a href="https://en.wikipedia.org/wiki/Splay_tree">Splay Tree</a></li>
+</ul>
+</blockquote>
+</div></section><section id="en"><h1>Getting started with splay trees</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p>Saving a spot for my notes. Remember why you started, stay true to your mission… or something like that.</p>
+<hr />
+<h1>Introduction</h1>
+<p>A splay tree is a self-adjusting tree for maintaining a binary search tree efficiently. Also called a “stretch tree” or “split tree” in Chinese, it was introduced in 1985 by Daniel Sleator and Robert Endre Tarjan (<del>him again!</del>). An advanced data structure, I guess.</p>
+<hr />
+<h2>A quick review of binary search trees</h2>
+<p>Before learning splay trees, you should know what a <a href="https://zh.wikipedia.org/wiki/%E4%BA%8C%E5%85%83%E6%90%9C%E5%B0%8B%E6%A8%B9">binary search tree</a> is. I’ll keep the review short.</p>
+<p>Here are the BST properties that matter for the rest of this post.</p>
+<ul>
+<li>If a node has a left subtree, every key in it is smaller than the node’s key.</li>
+<li>If it has a right subtree, every key in it is greater than or equal to the node’s key.</li>
+<li>Both subtrees are themselves binary search trees.</li>
+<li><strong>Deletion, lookup, and insertion</strong> take time proportional to the height of the tree. The usual expected height is \(O(\log n)\).</li>
+<li>An inorder traversal of a BST visits its keys in sorted order.</li>
+</ul>
+<p>A plain BST is easy to trip up with an unfortunate input. It can degenerate into a linked list, sending operation costs up to \(O(n)\). The scary part is how easy it is to make that happen.</p>
+<p>For example, take the sorted sequence \(1,5,7,8,9,10,11,15\).</p>
+<p>If we insert them in order, start with \(1\) as the root, and never rearrange anything, here’s the awkward result:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/swm2r0nw.png" alt="" /></p>
+<p>We need a way to <strong>change the root and rearrange the subtrees</strong>, giving us an amortized cost of \(O(\log n)\).</p>
+<blockquote>
+<p>Enter balanced trees.</p>
+</blockquote>
+<p>For this example, we only need to change the construction a little:</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/hdol2db3.png" alt="" /></p>
+<p>That change brings down the cost considerably. The rearrangement is called a <strong>rotation</strong>. Splay trees use rotations to maintain the whole tree.</p>
+<hr />
+<h2>Why splay trees?</h2>
+<p>There’s no shortage of clever balanced trees: red-black trees, treaps, FHQ treaps, AVL trees, B-trees, WBLTs, and plenty more.</p>
+<p>For competitive programming, I think the splay tree is an excellent choice. It’s versatile, powerful, and efficient.</p>
+<p>Two things stand out: <strong>speed</strong> and <strong>the range of operations it supports</strong>.</p>
+<ul>
+<li>Splaying moves frequently accessed nodes toward the root, giving efficient amortized running times.</li>
+<li>It’s economical with space as well. Unlike a treap, a splay tree doesn’t have to maintain a heap ordering or store extra balancing information. The clever part is how it splays and splits.</li>
+<li>Splaying and splitting are particularly useful for interval operations. See <a href="https://www.luogu.com.cn/problem/P3391">Luogu P3391: Range Reversal</a> and <a href="https://www.luogu.com.cn/problem/P2042">Luogu P2042: Maintaining a Sequence</a>.</li>
+</ul>
+<hr />
+<h1>Splay</h1>
+<h2>What to store</h2>
+<p><strong>Global variables</strong></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:center">Variable</th>
+  <th style="text-align:center">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:center"><code>root</code></td>
+  <td style="text-align:center">Root node</td>
+</tr>
+<tr>
+  <td style="text-align:center"><code>cnt</code></td>
+  <td style="text-align:center">Total number of nodes allocated</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Per node</strong></p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:center">Variable</th>
+  <th style="text-align:center">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:center"><code>val</code></td>
+  <td style="text-align:center">Key</td>
+</tr>
+<tr>
+  <td style="text-align:center"><code>fa</code></td>
+  <td style="text-align:center">Parent</td>
+</tr>
+<tr>
+  <td style="text-align:center"><code>ch[0/1]</code></td>
+  <td style="text-align:center">Left and right children</td>
+</tr>
+<tr>
+  <td style="text-align:center"><code>siz</code></td>
+  <td style="text-align:center">Subtree size</td>
+</tr>
+<tr>
+  <td style="text-align:center"><code>tot</code></td>
+  <td style="text-align:center">Multiplicity of this key in the sequence. Ordinarily, equal keys share one node.</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>class</code> or <code>struct</code> makes it easy to keep these fields together. A more involved pointer-based implementation is possible too, but <del>I don’t know how to write it</del>.</p>
+<hr />
+<blockquote>
+<ul>
+<li>Operations</li>
+</ul>
+</blockquote>
+<hr />
+<h2>Maintaining subtree size</h2>
+<p>This is straightforward, much like updating a segment-tree node.</p>
+<p>A node’s subtree size is the sum of the two child subtree sizes and its own multiplicity.</p>
+<p><code>void UPDATE_size(int p){T[p].siz=T[T[p].ch[0]].siz+T[T[p].ch[1]].siz+T[p].tot;}</code></p>
+<hr />
+<h2>Which side is this child on?</h2>
+<p>This tells us where the current node sits relative to its parent.</p>
+<p><code>int POS_ch(int p){return p==T[T[p].fa].ch[1]?1:0;}</code></p>
+<hr />
+<h2>Clearing a node</h2>
+<p>This destroys the whole node in one go, rather than removing one occurrence of an element. <del>I couldn’t see where I’d use it, but OI Wiki included it, so here it is.</del></p>
+<p><code>void DEL_all(int p){T[p].ch[0]=T[p].ch[1]=T[p].fa=T[p].siz=T[p].val=T[p].tot=0;}</code></p>
+<hr />
+<h2>Rotation</h2>
+<p>This is the operation that matters most, so let’s go through it carefully.</p>
+<p>Earlier I said:</p>
+<blockquote>
+<p>A splay tree moves frequently accessed nodes toward its root to achieve efficient amortized costs.</p>
+</blockquote>
+<p>We rotate a node upward and set the root pointer to the new root once it reaches the top. That process is <strong>splaying</strong>.</p>
+<p>The whole tree still has to be a BST, so its <strong>inorder traversal</strong> must stay the same.</p>
+<p>There are two mirror-image rotations:</p>
+<p><strong>Left rotation</strong> and <strong>right rotation</strong>.</p>
+<p>Let’s look at the diagram.</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/dnjtuoy0.png" alt="" /></p>
+<p>For a right rotation that raises \(X\) to its parent \(Y\)’s position (let \(X=P\) and \(Y=P_1\)):</p>
+<ul>
+<li><p>Let \(a\) be \(X\)’s right child. Since \(X&lt;a&lt;Y\), reattach \(a\) as the left child of \(Y\). In other words, the right subtree of \(X\) moves across to become the left subtree of \(Y\). <code>T[p1].ch[pos]=T[p].ch[pos^1],T[T[p].ch[pos^1]].fa=p1;</code> (The meaning of \(\texttt{pos}\) depends on the direction.)</p>
+</li>
+<li><p>The old left child of \(X\) stays on its left. The right child of \(Y\) stays on its right.</p>
+</li>
+<li><p>Make \(Y\) the right child of \(X\). <code>T[p].ch[pos^1]=p1,T[p1].fa=p;</code></p>
+</li>
+<li><p>If \(X\) has a grandparent \(Z\) (\(P_2\)), replace \(Y\) with \(X\) as that grandparent’s child. <code>T[p].fa=p2;if(p2)T[p2].ch[p1==T[p2].ch[1]?1:0]=p;</code></p>
+</li>
+<li><p>Finally update the sizes of \(X\) and \(Y\), child before parent. <code>UPDATE_size(p1);UPDATE_size(p);</code></p>
+</li>
+</ul>
+<pre><code class="language-cpp">void Rotate(int p)
+{
+	int p1=T[p].fa;
+	int p2=T[p1].fa;
+	int pos=POS_ch(p);
+	T[p1].ch[pos]=T[p].ch[pos^1],
+	T[T[p].ch[pos^1]].fa=p1;
+	T[p].ch[pos^1]=p1;
+	T[p1].fa=p;
+	T[p].fa=p2;
+	if(p2)
+	{
+		T[p2].ch[p1==T[p2].ch[1]?1:0]=p;
+	}
+	UPDATE_size(p1);UPDATE_size(p);
+}
+</code></pre>
+<hr />
+<h2>Splaying</h2>
+<p>I usually divide the splay operation into six cases.</p>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/ztckpy9l.png" alt="" /></p>
+<ul>
+<li>In cases 1 and 2, \(Y\) is already the root. One left or right rotation suffices.</li>
+<li>Cases 3 and 4 are the straight-line cases, depicted by \(X&lt;Y&lt;Z\) and its mirror image. First rotate \(Y\) into \(Z\)’s position, then rotate \(X\) above \(Y\). This brings \(X\) to the top of the three.</li>
+<li>In cases 5 and 6, rotate \(X\) twice, in opposite directions.</li>
+</ul>
+<p>There are several cases on paper, but the code handles them quite compactly:</p>
+<pre><code class="language-cpp">void Splay(int p)
+{
+	for(int i=T[p].fa;i=T[p].fa,i;Rotate(p))//一路往上，旋转p点
+	{
+		if(T[i].fa)//如果有爷爷节点
+		{
+			int to=(POS_ch(p)==POS_ch(i))?i:p;
+            //旋转对应的祖先节点，或者2次旋转自身
+			Rotate(to);
+		}
+	}
+	root=p;
+}
+</code></pre>
+<p>Those are the basic operations. Now let’s look at the operations tested in <a href="https://www.luogu.com.cn/problem/P3369">Luogu P3369: Ordinary Balanced Tree</a>.</p>
+<hr />
+<p>\(\texttt{Contents:}\)</p>
+<blockquote>
+<ul>
+<li>Insertion</li>
+<li>Queries: kth element, rank of x, predecessor, successor</li>
+<li>Deletion</li>
+<li>Joining</li>
+<li>Splitting</li>
+</ul>
+</blockquote>
+<hr />
+<h2>Insertion</h2>
+<p>This is similar to insertion in any BST. If a node already has key \(k\), increase its multiplicity, update upward, and remember to call <code>Splay(now)</code>.</p>
+<p>The first insertion creates the tree. If <code>cnt==0</code> or <code>!root</code>, handle this case by inserting the value directly.</p>
+<p>If no node has key \(k\), find the empty position where it belongs, create the node, and again remember <code>Splay(now)</code>.</p>
+<p>Each operation needs <code>UPDATE_size()</code>.</p>
+<pre><code class="language-cpp">void INS(int k)
+{
+	if(!root)//新树
+	{
+		T[++cnt].val=k;
+		T[cnt].tot++;
+		root=cnt;
+		UPDATE_size(cnt);
+		return ;
+	}
+
+	int now,fanow;
+	now=root,fanow=0;
+
+	while(1)
+	{
+		if(T[now].val==k)//找到k
+		{
+			T[now].tot++;
+			UPDATE_size(now);UPDATE_size(fanow);Splay(now);
+			break;
+		}
+		fanow=now;
+		if(T[now].val&lt;k)//往下找k应该在的节点位置
+		{
+			now=T[now].ch[1];
+		}
+		else now=T[now].ch[0];
+		if(!now)//如果到了一棵空子树，新建
+		{
+			T[++cnt].val=k;
+			T[cnt].tot++;
+			T[cnt].fa=fanow;
+			T[fanow].ch[T[fanow].val&lt;k]=cnt;
+			UPDATE_size(cnt);
+			UPDATE_size(fanow);
+			Splay(cnt);
+			break;
+		}
+	}
+}
+</code></pre>
+<hr />
+<h2>Finding the kth element</h2>
+<p>A BST’s ascending ranks come from its inorder traversal.</p>
+<p>If the desired rank is no greater than the left subtree size, the element must be in that subtree. Earlier elements in sorted order are farther to the left.</p>
+<p>Start at the root and descend:</p>
+<ul>
+<li>If <code>k&lt;=T[T[now].ch[0]].siz</code>, go left.</li>
+<li>When <code>k&gt;T[T[now].ch[0]].siz</code>, account for the current node’s occurrences. To continue right, subtract them and the size of the left subtree using <code>k-=T[now].tot+T[T[now].ch[0]].siz;</code>, then repeat from the right child.</li>
+<li><img src="https://cdn.luogu.com.cn/upload/image_hosting/0k4dxpbn.png" alt="" /></li>
+</ul>
+<pre><code class="language-cpp">int NOK(int k)//No.k
+{
+	int now=root;
+	while(1)
+	{
+		if(T[now].ch[0]&amp;&amp;k&lt;=T[T[now].ch[0]].siz)
+		{
+			now=T[now].ch[0];
+		}
+		else
+		{
+			k-=T[now].tot+T[T[now].ch[0]].siz;
+			if(k&lt;=0)
+			{
+				Splay(now);//记得Splay(now);哦~
+				return T[now].val;
+			}
+			now=T[now].ch[1];
+		}
+	}
+}
+</code></pre>
+<hr />
+<h2>Finding the rank of k</h2>
+<p>As with the kth element, begin at the root, compare the keys, and go left or right in search of \(k\).</p>
+<p>When we go right, the entire left subtree and the current node come before us, so add their sizes to the running rank.</p>
+<p>The order of these additions matters. When a value occurs more than once, its rank is the position of its first occurrence.</p>
+<p>In <code>1 2 3 4 5 5 5 5</code>, for example, the rank of <code>5</code> is <code>5</code>, rather than <code>6</code>, <code>7</code>, or <code>8</code>.</p>
+<p>Before moving right, check whether the current key is \(k\). If it is, return the number of preceding elements plus one. Otherwise, also add this node’s multiplicity (<code>tot</code>).</p>
+<pre><code class="language-cpp">int Ranking(int k)
+{
+	int rk=0,now=root;
+	while(1)
+	{
+		if(k&lt;T[now].val)
+		{
+			now=T[now].ch[0];
+		}
+		else
+		{
+			rk+=T[T[now].ch[0]].siz;
+			if(k==T[now].val)
+			{
+				Splay(now);//这个也要记得Splay(now);
+				return rk+1;
+			}
+			rk+=T[now].tot;
+			now=T[now].ch[1];
+		}
+	}
+}
+</code></pre>
+<hr />
+<h2>Predecessor and successor</h2>
+<ul>
+<li><strong>The predecessor of \(x\) is the largest value strictly smaller than \(x\).</strong></li>
+<li><strong>The successor of \(x\) is the smallest value strictly larger than \(x\).</strong></li>
+</ul>
+<p>A useful property: <strong>if a node has a left subtree, its predecessor is the rightmost node in that subtree. Its successor is the leftmost node in its right subtree, when present.</strong></p>
+<p>That gives us a neat way to find the predecessor or successor of <strong>any value</strong> \(x\).</p>
+<p>Insert \(x\). Insertion calls <code>Splay()</code>, so \(x\) is now the root and we can follow the appropriate branch all the way down.</p>
+<p>Predecessor:</p>
+<pre><code class="language-cpp">int PreMX()
+{
+	int now=T[root].ch[0];
+	while(T[now].ch[1])now=T[now].ch[1];
+	Splay(now);//还是记得Splay(now);
+	return now;
+}
+</code></pre>
+<p>Successor:</p>
+<pre><code class="language-cpp">int NxtMX()
+{
+	int now=T[root].ch[1];
+	while(T[now].ch[0])now=T[now].ch[0];
+	Splay(now);
+	return now;
+}
+</code></pre>
+<hr />
+<h2>Deletion</h2>
+<p>Imagine tearing out a node halfway down the tree. The pieces come apart and we’d have to keep calling <code>UPDATE_size();</code> on the way up. It’s simpler to call <code>Splay()</code> first and move the node to the root. Then:</p>
+<ul>
+<li>If it occurs more than once (\(tot&gt;1\)), just do <code>tot--;</code>.</li>
+<li>If it occurs only once, delete the node. Now that <strong>clear-the-whole-node</strong> operation that looked useless earlier comes in handy: <code>DEL_all();</code>.</li>
+<li>Join the two remaining subtrees. I explain joining below.</li>
+</ul>
+<pre><code class="language-cpp">void DEL_one(int k)
+{
+	int go=Ranking(k);//随便调用一下把k移到根节点
+	if(T[root].tot&gt;1)
+	{
+		T[root].tot--;
+		UPDATE_size(root);
+		return ;
+	}
+	if(!T[root].ch[0]&amp;&amp;!T[root].ch[1])//删了这个，整棵树都没了
+	{
+		DEL_all(root);
+		root=0;
+		return ;
+	}
+	if(!T[root].ch[0])//只剩下右
+	{
+		int now=root;
+		root=T[now].ch[1];
+		T[root].fa=0;
+		DEL_all(now);
+		return ;
+	}
+	if(!T[root].ch[1])//只剩下左
+	{
+		int now=root;
+		root=T[now].ch[0];
+		T[root].fa=0;
+		DEL_all(now);
+		return ;
+	}
+	int now=root;int x=PreMX();
+	T[T[now].ch[1]].fa=x;
+	T[x].ch[1]=T[now].ch[1];
+	DEL_all(now);
+	UPDATE_size(root);//这是合并操作
+}
+</code></pre>
+<hr />
+<h2>Joining</h2>
+<p>To join two subtrees, first ensure <strong>every key in one is smaller than every key in the other</strong>.</p>
+<p>Call the smaller tree \(L\) and the larger one \(R\).</p>
+<ul>
+<li>Splay the maximum node of \(L\) to its root. Its key is still smaller than every key in \(R\).</li>
+<li>Attach the root of \(R\) as the right child of the root of \(L\). That slot must be empty because it belongs to the maximum key of \(L\). The ordering already works, so \(R\) needs no special handling.</li>
+</ul>
+<p>See the final part of the deletion code for the implementation.</p>
+<hr />
+<h2>Splitting</h2>
+<p>A split divides one tree into two. Usually you are given a value \(x\) and want the keys above it and below it.</p>
+<p>Splay \(x\) to the root, then detach the appropriate left or right subtree.</p>
+<p>Predecessor and successor operations can help implement this, much as they do when joining.</p>
+<hr />
+<p>\[
+\texttt{Code of Luogu P3369}
+\]</p>
+<pre><code class="language-cpp">#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+
+#define N 100005
+
+using namespace std;
+
+int root,cnt;
+struct Rey
+{
+	int val;
+	int fa;
+	int ch[2];
+	int siz,tot;
+}T[N&lt;&lt;4];
+
+void UPDATE_size(int p){T[p].siz=T[T[p].ch[0]].siz+T[T[p].ch[1]].siz+T[p].tot;}
+void DEL_all(int p){T[p].ch[0]=T[p].ch[1]=T[p].fa=T[p].siz=T[p].val=T[p].tot=0;}
+
+int POS_ch(int p){return p==T[T[p].fa].ch[1]?1:0;}
+
+void Rotate(int p)
+{
+	int p1=T[p].fa;
+	int p2=T[p1].fa;
+	int pos=POS_ch(p);
+	T[p1].ch[pos]=T[p].ch[pos^1],
+	T[T[p].ch[pos^1]].fa=p1;
+	T[p].ch[pos^1]=p1;
+	T[p1].fa=p;
+	T[p].fa=p2;
+	if(p2)
+	{
+		T[p2].ch[p1==T[p2].ch[1]?1:0]=p;
+	}
+	UPDATE_size(p1);UPDATE_size(p);
+}
+
+void Splay(int p)
+{
+	for(int i=T[p].fa;i=T[p].fa,i;Rotate(p))
+	{
+		if(T[i].fa)
+		{
+			int to=(POS_ch(p)==POS_ch(i))?i:p;
+			Rotate(to);
+		}
+	}
+	root=p;
+}
+
+void INS(int k)
+{
+	if(!root)
+	{
+		T[++cnt].val=k;
+		T[cnt].tot++;
+		root=cnt;
+		UPDATE_size(cnt);
+		return ;
+	}
+
+	int now,fanow;
+	now=root,fanow=0;
+
+	while(1)
+	{
+		if(T[now].val==k)
+		{
+			T[now].tot++;
+			UPDATE_size(now);UPDATE_size(fanow);Splay(now);
+			break;
+		}
+		fanow=now;
+		if(T[now].val&lt;k)
+		{
+			now=T[now].ch[1];
+		}
+		else now=T[now].ch[0];
+		if(!now)
+		{
+			T[++cnt].val=k;
+			T[cnt].tot++;
+			T[cnt].fa=fanow;
+			T[fanow].ch[T[fanow].val&lt;k]=cnt;
+			UPDATE_size(cnt);
+			UPDATE_size(fanow);
+			Splay(cnt);
+			break;
+		}
+	}
+}
+
+int Ranking(int k)
+{
+	int rk=0,now=root;
+	while(1)
+	{
+		if(k&lt;T[now].val)
+		{
+			now=T[now].ch[0];
+		}
+		else
+		{
+			rk+=T[T[now].ch[0]].siz;
+			if(k==T[now].val)
+			{
+				Splay(now);
+				return rk+1;
+			}
+			rk+=T[now].tot;
+			now=T[now].ch[1];
+		}
+	}
+}
+
+int NOK(int k)
+{
+	int now=root;
+	while(1)
+	{
+		if(T[now].ch[0]&amp;&amp;k&lt;=T[T[now].ch[0]].siz)
+		{
+			now=T[now].ch[0];
+		}
+		else
+		{
+			k-=T[now].tot+T[T[now].ch[0]].siz;
+			if(k&lt;=0)
+			{
+				Splay(now);
+				return T[now].val;
+			}
+			now=T[now].ch[1];
+		}
+	}
+}
+
+int PreMX()
+{
+	int now=T[root].ch[0];
+	while(T[now].ch[1])now=T[now].ch[1];
+	Splay(now);
+	return now;
+}
+
+int NxtMX()
+{
+	int now=T[root].ch[1];
+	while(T[now].ch[0])now=T[now].ch[0];
+	Splay(now);
+	return now;
+}
+
+void DEL_one(int k)
+{
+	int go=Ranking(k);
+	if(T[root].tot&gt;1)
+	{
+		T[root].tot--;
+		UPDATE_size(root);
+		return ;
+	}
+	if(!T[root].ch[0]&amp;&amp;!T[root].ch[1])
+	{
+		DEL_all(root);
+		root=0;
+		return ;
+	}
+	if(!T[root].ch[0])
+	{
+		int now=root;
+		root=T[now].ch[1];
+		T[root].fa=0;
+		DEL_all(now);
+		return ;
+	}
+	if(!T[root].ch[1])
+	{
+		int now=root;
+		root=T[now].ch[0];
+		T[root].fa=0;
+		DEL_all(now);
+		return ;
+	}
+	int now=root;int x=PreMX();
+	T[T[now].ch[1]].fa=x;
+	T[x].ch[1]=T[now].ch[1];
+	DEL_all(now);
+	UPDATE_size(root);
+}
+
+int main()
+{
+	int t;
+	scanf(&quot;%d&quot;,&amp;t);
+	while(t--)
+	{
+		int opt,x;
+		scanf(&quot;%d %d&quot;,&amp;opt,&amp;x);
+		if(opt==1)
+		{
+			INS(x);
+		}
+		if(opt==2)
+		{
+			DEL_one(x);
+		}
+		if(opt==3)
+		{
+			int ans=Ranking(x);
+			printf(&quot;%d\n&quot;,ans);
+		}
+		if(opt==4)
+		{
+			int ans=NOK(x);
+			printf(&quot;%d\n&quot;,ans);
+		}
+		int pp;
+		int ans;
+		if(opt==5)
+		{
+			INS(x);
+			pp=PreMX();
+			ans=T[pp].val;
+			DEL_one(x);
+			printf(&quot;%d\n&quot;,ans);
+		}
+		if(opt==6)
+		{
+			INS(x);
+			pp=NxtMX();
+			ans=T[pp].val;
+			DEL_one(x);
+			printf(&quot;%d\n&quot;,ans);
+		}
+	}
+	return  0;
+}
+</code></pre>
+<hr />
+<h2>Range reversal with a splay tree</h2>
+<p>Under construction… /youl /kk ~</p>
+<hr />
+<p>\[\text{Splay section}\texttt{ — 2020.11.28}\quad\text{Written at my laptop}\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>OI Wiki — <a href="https://oi-wiki.org/ds/splay/">Splay trees</a></li>
 <li>\(\text{Wikipedia}\) - <a href="https://en.wikipedia.org/wiki/Splay_tree">Splay Tree</a></li>
 </ul>
 </blockquote>

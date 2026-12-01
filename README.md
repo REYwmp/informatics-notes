@@ -13,8 +13,8 @@ Mingpu (Andy) Wu · Reywmp
 - 2021-02-19 · [Advanced segment trees](https://reywmp.github.io/informatics-notes/posts/14418786.html#en) · [中文原稿](originals/14418786.md)
 - 2021-01-25 · [Learning network flow](https://reywmp.github.io/informatics-notes/posts/14325863.html#en) · [中文原稿](originals/14325863.md)
 - 2020-11-30 · [Keeping your distance · Difference constraints](https://reywmp.github.io/informatics-notes/posts/14059870.html#en) · [中文原稿](originals/14059870.md)
-- 2020-11-28 · [Getting started with splay trees](https://reywmp.github.io/informatics-notes/posts/14051136.html#zh) · [中文原稿](originals/14051136.md)
-- 2020-11-21 · [Connecting a village with Tarjan’s algorithm](https://reywmp.github.io/informatics-notes/posts/14014773.html#zh) · [中文原稿](originals/14014773.md)
+- 2020-11-28 · [Getting started with splay trees](https://reywmp.github.io/informatics-notes/posts/14051136.html#en) · [中文原稿](originals/14051136.md)
+- 2020-11-21 · [Connecting a village with Tarjan’s algorithm](https://reywmp.github.io/informatics-notes/posts/14014773.html#en) · [中文原稿](originals/14014773.md)
 - 2020-11-21 · [Playing notes with segment trees](https://reywmp.github.io/informatics-notes/posts/14014767.html#en) · [中文原稿](originals/14014767.md)
 
 ## Mathematics
@@ -46,7 +46,7 @@ Mingpu (Andy) Wu · Reywmp
 ## Study journals
 
 - 2021-09-14 · [Reflections and contest notes](https://reywmp.github.io/informatics-notes/posts/15265769.html#en) · [中文原稿](originals/15265769.md)
-- 2020-12-20 · [NotPod 3 · Weekly study notes](https://reywmp.github.io/informatics-notes/posts/14165628.html#zh) · [中文原稿](originals/14165628.md)
+- 2020-12-20 · [NotPod 3 · Weekly study notes](https://reywmp.github.io/informatics-notes/posts/14165628.html#en) · [中文原稿](originals/14165628.md)
 - 2020-11-21 · [NotPod 2 · Two weeks before the contest](https://reywmp.github.io/informatics-notes/posts/14014744.html#en) · [中文原稿](originals/14014744.md)
 - 2020-11-21 · [NotPod · Contest preparation journal](https://reywmp.github.io/informatics-notes/posts/14014736.html#en) · [中文原稿](originals/14014736.md)
 

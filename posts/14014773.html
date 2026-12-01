@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connecting a village with Tarjan’s algorithm · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Algorithms · <time datetime="2020-11-21T10:26:00">2020-11-21</time> · <a href="https://www.cnblogs.com/reywmp/p/14014773.html">Original publication</a></p><div class="single"><section id="zh" lang="zh-CN"><h1>用Tarjan帮村里通网指北——求强连通分量篇</h1><div class="prose"><p>最近一直在学\(Tarjan\)，那么我们来从菜逼（我）的角度来看一下\(Tarjan\)从0到1的学习心得吧。</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connecting a village with Tarjan’s algorithm · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Algorithms · <time datetime="2020-11-21T10:26:00">2020-11-21</time> · <a href="https://www.cnblogs.com/reywmp/p/14014773.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>用Tarjan帮村里通网指北——求强连通分量篇</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p>最近一直在学\(Tarjan\)，那么我们来从菜逼（我）的角度来看一下\(Tarjan\)从0到1的学习心得吧。</p>
 <hr />
 <p>\(Tarjan\)算法是\(Robert\) \(Tarjan\)(罗伯特·塔扬)大神发明的求<strong>有向图中强连通分量</strong>的算法。</p>
 <p>更厉害的是，\(Tarjan\)算法的主要思想是以dfs为基础实现图上的搜索。所以在各种改进与变化后有了更广泛的作用，比如说“<strong>求割点</strong>”。</p>
@@ -179,6 +179,194 @@
 <blockquote>
 <ul>
 <li>endl's blog - <a href="https://www.cnblogs.com/ljy-endl/p/11562352.html">强连通分量</a></li>
+</ul>
+</blockquote>
+<blockquote>
+<ul>
+<li>Wikipedia - <a href="https://en.wikiredia.com/wiki/Tarjan%27s_strongly_connected_components_algorithm">Tarjan's strongly connected components algorithm</a></li>
+</ul>
+</blockquote>
+</div></section><section id="en"><h1>Connecting a village with Tarjan’s algorithm</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p>I've been studying \(Tarjan\) lately. Here are my notes on learning \(Tarjan\) from scratch, from the perspective of a complete beginner (me).</p>
+<hr />
+<p>The \(Tarjan\) algorithm, invented by \(Robert\) \(Tarjan\), finds the <strong>strongly connected components of a directed graph</strong>.</p>
+<p>What I find especially neat is that \(Tarjan\) builds on depth-first search. Variations on that idea have other uses too, such as <strong>finding articulation points</strong>.</p>
+<hr />
+<ul>
+<li><h2><strong>Strongly connected components</strong></h2>
+</li>
+</ul>
+<p><strong>A little background:</strong></p>
+<p>Two vertices are <strong>strongly connected</strong> (\(strongly\) \(connected\)) if each can reach the other.</p>
+<p>A directed graph G is <strong>strongly connected</strong> if every two vertices of G are strongly connected. A maximal strongly connected subgraph of a directed graph is a <strong>strongly connected component</strong> (\(strongly\) \(connected\) \(components\)).</p>
+<p>— <em>From Baidu Baike</em></p>
+<hr />
+<p>The intuition I started with for \(Tarjan\) was simple. As DFS explores the <strong>directed graph</strong>, its steps form a search tree. I reasoned that each such tree was a strongly connected component: after reaching the deepest vertex, the search backtracks, going out and coming back, so I took that to mean that every pair of vertices in the subtree could reach one another.</p>
+<p>If that picture is still unclear, set \(Tarjan\) aside and think about a brute-force search for a component. Pick a start vertex \(U\) and an end vertex \(V\). Run DFS in both directions and take the intersection of the sets of vertices on the paths. I estimated the running time as \(O( N^{2}+M)\), too slow for most graph problems.</p>
+<hr />
+<p>Now for the mighty \(Tarjan\) algorithm.</p>
+<p>\(Tarjan\) uses DFS. More specifically, \(Tarjan\) makes use of the order in which DFS visits the vertices, or their positions in the search tree. Introduce <code>dfn[]</code>, an array of discovery times. The timestamp <code>dfn</code> is fixed when we first visit a vertex and never changes.</p>
+<p>Thus <code>dfn[u]=++tot//tot是已经遍历了点的个数</code>: tot counts the vertices discovered so far.</p>
+<p>How do the components emerge? We've been talking about subtrees. A tree has a <strong>root</strong>. A strongly connected component in the original graph has no distinguished root of its own, but in \(Tarjan\) we give it one: the vertex representing the component. This is also useful later in <a href="https://www.luogu.com.cn/problem/P3387"><strong>graph condensation</strong></a>. Once DFS has visited the descendants of the current subtree and backtracked, it finally returns to that component's <strong>root</strong>.</p>
+<p>That's still only one vertex. How do we collect the descendants belonging to its component and work with them?</p>
+<hr />
+<p>We introduce two more tools, a <code>Stack</code> and an array called <code>low</code>.</p>
+<hr />
+<ul>
+<li>The \(Stack\)</li>
+</ul>
+<p>Push vertices onto the stack as DFS discovers them. When backtracking, check whether the current vertex is the root of a component. If it is, start collecting the component. Pop down to and including the root. The vertices above it that haven't already been assigned to another component form its component together with it.</p>
+<hr />
+<ul>
+<li>The low-link array, \(index-low\)</li>
+</ul>
+<p>Update <code>low</code> when the search returns to the current vertex. It tracks the smallest discovery index the vertex or its subtree can trace back to on the stack. <strong>On the stack</strong> matters: a vertex that has already been popped can't contribute to this update. Otherwise we could join separate components. Keep an array recording which vertices are currently on the stack, and check it before using a discovered neighbor for this update.</p>
+<p>A vertex's <code>low</code> is at most its <code>dfn</code>. When exploring the other reachable vertices yields no smaller low value (the <code>有low</code> in my original note), the search has finished its work for this component. We minimize <code>low</code>, but it starts no higher than the vertex's own <code>dfn</code>. That gives its <strong>initial value</strong>:</p>
+<p><code>low[x]=++tot</code></p>
+<p>Updating <code>low</code>:</p>
+<pre><code class="language-cpp">for(int i=head[x];i;i=e[i].nxt)
+	{
+		int go=e[i].to;
+		if(!dfn[go])
+                //对于Tarjan算法每个点只需要遍历一遍，
+                //如果遍历过了，根据dfs一路到底的性质
+                //那么该点一定已经算入其应该在的强连通分量中
+                //不需要再次遍历
+		{
+			Tarjan(go);//深入
+			low[x]=mn(low[x],low[go]);
+                        //用low[go]更新low[x]是因为
+                        //go是可以x可以到达的点，
+                        //并且还未算入任何强连通分量中
+		}
+		else
+		{
+			if(in[go])low[x]=mn(low[x],dfn[go]);
+                        //如果go在栈中，
+                        //仍符合“待加入”的情况，
+                        //所以dfn[go]可以用来更新
+/*（在求强连通分量时low[go]也可以使用,
+但是割点则不行，这个我们在后续的割点笔记中会谈到）*/
+		}
+	}
+</code></pre>
+<hr />
+<p>After finishing a vertex, check whether <code>dfn[u]</code> equals <code>low[u]</code>. If they match, start collecting information on the strongly connected component.</p>
+<pre><code class="language-cpp">if(dfn[x]==low[x])
+	{
+		secs++;
+           //强连通分量的个数，
+           //由于每个强连通分量不会减回去更新，
+           //所以这个也可以代表当前强连通分量的编号。
+		int tp=s.top();
+		do
+		{
+			tp=s.top();s.pop();//删除栈顶元素
+			sec[tp]=secs;//并统计为该强连通分量的点
+			siz[secs]++;//记录该强连通分量大小，部分题目有用
+			in[tp]=0;//记录已经不在栈中，这个对于更新low值有用
+		}while(x!=tp);//直到找到根弹出便统计完一个强联通分量
+	}
+</code></pre>
+<p>Walk through the code. Each call Tarjan(x) first pushes x. Following its outgoing edges recursively pushes more vertices above x. When the calls return and we find that x is the root, we can finally pop the vertices that come off before x and haven't already been assigned to another component.</p>
+<hr />
+<p>Let's trace a small example.</p>
+<ol>
+<li></li>
+</ol>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/55de1phd.png" alt="" /></p>
+<p>Start the DFS at \(Node\) \(1\). We reach vertex 6 before backtracking for the first time.</p>
+<hr />
+<ol start="2">
+<li></li>
+</ol>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/9nl35i3q.png" alt="" /></p>
+<p>Back at vertex \(3\), the for loop reaches its second edge and heads toward \(4\). So far on the return path, low[go] has been larger than low[x], so there has been no update.</p>
+<hr />
+<ol start="3">
+<li></li>
+</ol>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/tkqceohs.png" alt="" /></p>
+<p>Exploring from \(4\) toward \(1\) and \(6\) and returning lets us update <code>low[4]</code>. Backtracking to 3 updates <code>low[3]</code> as well. These two vertices are now pulled toward the component of vertex \(1\).</p>
+<hr />
+<ol start="4">
+<li></li>
+</ol>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/9pcch1r4.png" alt="" /></p>
+<p>At vertex 2, <code>dfn[4]</code> lets us update the value for \(2\), which is on the stack.</p>
+<hr />
+<ol start="5">
+<li></li>
+</ol>
+<p><img src="https://cdn.luogu.com.cn/upload/image_hosting/tn19ba48.png" alt="" /></p>
+<p>The components we end up recording are shown here.</p>
+<p>On the first return through vertices \(6，5\), their values weren't updated. Each was pushed and then popped as a component of its own. From vertex 4 onward, the <code>low</code> values kept changing and the vertices stayed on the stack. Only on returning to the root \(1\) did we collect and pop this four-vertex component and finish.</p>
+<hr />
+<p>\(\textit{——Graph Editor from CS Academy}\)</p>
+<hr />
+<p>Full code</p>
+<pre><code class="language-cpp">void Tarjan(int x)
+{
+	dfn[x]=low[x]=++tot;
+	s.push(x);in[x]=1;
+	for(int i=head[x];i;i=e[i].nxt)
+	{
+		int go=e[i].to;
+		if(dfn[go]==0)
+		{
+			Tarjan(go);
+			low[x]=mn(low[x],low[go]);
+		}
+		else
+		{
+			if(in[go])low[x]=mn(low[x],dfn[go]);
+		}
+	}
+	if(dfn[x]==low[x])
+	{
+		secs++;
+		int tp=s.top();
+		do
+		{
+			tp=s.top();s.pop();
+			sec[tp]=secs;
+			siz[secs]++;
+			in[tp]=0;
+		}while(x!=tp);
+	}
+}
+</code></pre>
+<hr />
+<ul>
+<li><h2>Graph condensation</h2>
+</li>
+</ul>
+<p>The idea of condensation is quite simple.</p>
+<p>Once we know the strongly connected components, contract each one into a single vertex and rebuild the graph. During \(Tarjan\) we already stored the information about each component: its ID, size, and relevant weights. That makes this part quick. The code shows the details.</p>
+<pre><code class="language-cpp">for(int i=1;i&lt;=m;i++)
+{
+	if(sec[x[i]]!=sec[y[i]])add(sec[x[i]],sec[y[i]]);
+   	//x[i],y[i]是之前记下的每一条边的出入点。
+        //如果a-&gt;b但是a和b不在强连通分量内，
+        //那么这两个点所属的强连通分量则相连，
+        //就在缩完的点之间建单向边
+}
+</code></pre>
+<p>Why contract them? In problems that call for this technique, it's generally the connections between components that matter. Condensation makes those connections easier to see and can make the rest of the problem more efficient.</p>
+<hr />
+<p>One more observation</p>
+<p>Each vertex is visited only once by \(Tarjan\). Over the whole search we go through each vertex and each edge once, so the running time is linear, \(O(|V|+|E|)\).</p>
+<hr />
+<p>\[\text{强连通分量部分}\texttt{——2020.10.12} \text{写在机房}\]</p>
+<hr />
+<p>Reference：</p>
+<blockquote>
+<ul>
+<li>OI Wiki – <a href="https://oi-wiki.org/graph/scc/">Strongly connected components</a></li>
+</ul>
+</blockquote>
+<blockquote>
+<ul>
+<li>endl's blog – <a href="https://www.cnblogs.com/ljy-endl/p/11562352.html">Strongly connected components</a></li>
 </ul>
 </blockquote>
 <blockquote>

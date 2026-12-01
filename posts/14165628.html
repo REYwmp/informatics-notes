@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NotPod 3 · Weekly study notes · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Study journals · <time datetime="2020-12-20T22:16:00">2020-12-20</time> · <a href="https://www.cnblogs.com/reywmp/p/14165628.html">Original publication</a></p><div class="single"><section id="zh" lang="zh-CN"><h1>NotPod3</h1><div class="prose"><p>目前还是个whk人，所以学的都是皮毛而且很少，不要在意，我确实很菜。</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NotPod 3 · Weekly study notes · Mingpu Wu</title><link rel="stylesheet" href="../style.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script></head><body><header><a href="../index.html">Informatics Notes</a><span>Mingpu (Andy) Wu</span></header><main><p class="meta">Study journals · <time datetime="2020-12-20T22:16:00">2020-12-20</time> · <a href="https://www.cnblogs.com/reywmp/p/14165628.html">Original publication</a></p><div class="bilingual"><section id="zh" lang="zh-CN"><h1>NotPod3</h1><p class="switch"><a href="#en" lang="en">Read in English</a></p><div class="prose"><p>目前还是个whk人，所以学的都是皮毛而且很少，不要在意，我确实很菜。</p>
 <hr />
 <h2>Week1</h2>
 <p>数据结构啊</p>
@@ -198,5 +198,206 @@
 <p>yysy，模拟赛有那内味儿了，能拿的分就那么多，但是你还得花很大精力去拿。</p>
 <p>有时候看部分分题解觉得非常巧妙而且不难实现，真实考试的时候就应该把这个东西拿满。</p>
 <p>就这样吧，就是打比赛+补题了，效率不高。</p>
+<hr />
+</div></section><section id="en"><h1>NotPod 3 · Weekly study notes</h1><p class="switch">English translation · <a lang="zh-CN" href="#zh">中文原文</a></p><div class="prose"><p>Regular schoolwork still takes up most of my time, so these are just bits and pieces. Don’t expect too much. I’m very much a beginner.</p>
+<hr />
+<h2>Week1</h2>
+<p>Data structures this week.</p>
+<p>I only got through splay trees.</p>
+<p>Splay trees seem a bit slower, but they look useful in a lot of situations, so I put them first.</p>
+<p>I know what a treap is but haven’t written one. I’ll try it one day.</p>
+<p>FHQ treaps are another gap on my list.</p>
+<p>That’s about it. Scapegoat trees sound interesting from what I’ve read, but they’ll have to wait too. Working through Ynoi problems should help me find the gaps.</p>
+<p>So, roughly:</p>
+<p>\(\texttt{Todo list:}\)</p>
+<ul>
+<li><p>\(\texttt{FHQ-Treap:}\) <a href="https://www.luogu.com.cn/blog/Chanis/fhq-treap">\(1\)</a>,<a href="https://www.luogu.com.cn/blog/85514/fhq-treap-xue-xi-bi-ji">\(2\)</a></p>
+</li>
+<li><p>\(\texttt{Scape Goat Tree:}\) <a href="https://www.luogu.com.cn/blog/hanzhongtlx-juruo/ti-zui-yang-shu-xue-xi-bi-ji">\(1\)</a></p>
+</li>
+<li><p><strong>Frequency segment trees, persistent segment trees</strong>, and so on. I’ll look things up on Baidu as I find the gaps.</p>
+</li>
+</ul>
+<p>Data structures matter. Time to get moving.</p>
+<p>Practice: <a href="https://www.luogu.com.cn/training/3">Ynoi problems</a> + <a href="https://www.luogu.com.cn/problem/P4198">P4198</a> + <strong>practice implementing the templates</strong>.</p>
+<hr />
+<h2>Week2</h2>
+<p>Number theory this week, I think. I’ll start by preparing the Chinese remainder theorem (CRT). I only know a little about the other topics.</p>
+<p><a href="https://www.luogu.com.cn/blog/Stormy-Rey/C-R-T">I wrote a note on the CRT</a>. I’ll add to it later. At the moment I’ve just copied a few things from OI Wiki.</p>
+<p><del>The week is nearly over, so I suppose I should write the recap.</del></p>
+<p>I have a clearer picture now. My foundations are really shaky.</p>
+<p>There’s a lot of math I’ve never learned. I’m planning to write study notes on each topic as I go.</p>
+<p>Math will need sustained work. First, though, I want to start on strings.</p>
+<p>Most of the math is theorems, and the code is fairly easy to remember, except for things like polynomials. <del>Which is why I put them off.</del></p>
+<p>\(\texttt{Todo list:}\)</p>
+<ul>
+<li><p>\(\texttt{Mobius:}\) <a href="https://oi-wiki.org/math/mobius/">\(1\)</a>,<a href="https://www.luogu.com.cn/blog/lx-2003/mobius-inversion">\(2\)</a></p>
+</li>
+<li><p>\(\texttt{Lucas:}\) <a href="https://oi-wiki.org/math/lucas/">\(1\)</a></p>
+</li>
+<li><p>\(\texttt{BSGS:}\) <a href="https://oi-wiki.org/math/bsgs/">\(1\)</a></p>
+</li>
+<li><p><strong>Enumerative combinatorics:</strong></p>
+<ul>
+<li><a href="https://oi-wiki.org/math/stirling/">\(\texttt{Stirling}\)</a></li>
+<li><a href="https://www.luogu.com.cn/paste/h4hhktt3">Inclusion–exclusion 1</a>, <a href="https://www.luogu.com.cn/blog/KingSann/chu-tan-rong-chi-yuan-li">2</a>, <a href="https://www.luogu.com.cn/blog/command-block/min-max-rong-chi-xiao-ji">3</a></li>
+<li><a href="https://www.luogu.com.cn/blog/lx-2003/generating-function">Generating functions 1</a>, <a href="https://www.luogu.com.cn/blog/lx-2003/generating-function-advanced">2</a></li>
+</ul>
+</li>
+<li><p><strong>Lagrange interpolation:</strong> <a href="https://oi-wiki.org/math/poly/lagrange/">1</a></p>
+</li>
+<li><p>Polynomials</p>
+<ul>
+<li><a href="https://oi-wiki.org/math/poly/fft/">\(\texttt{FFT1}\)</a>,<a href="https://www.luogu.com.cn/blog/105254/qian-tan-fft-zong-ft-dao-fft">\(\texttt{FFT2}\)</a>,<a href="https://www.luogu.com.cn/blog/KingSann/post-ye-hu-shi-leng-men-suan-fa-dan-wei-gen-fan-yan">\(\texttt{FFT3}\)</a></li>
+<li><a href="https://oi-wiki.org/math/poly/fwt/">\(\texttt{FWT}\)</a></li>
+</ul>
+</li>
+<li><p>Keep working my way through <em>Concrete Mathematics</em>.</p>
+</li>
+</ul>
+<p>Practice list (just the problem numbers this time):</p>
+<p>P6091, 3836, 2303, 1463, 1128, 4195, 4720, 4619, 4781, 3803, 4717, 5392, 4491, CF662C. Let’s get through those first.
+There’s also CYJian’s <a href="https://www.luogu.com.cn/training/1055">brutal Möbius inversion list</a>.</p>
+<hr />
+<h2>Week3</h2>
+<p>I’m completely lost on strings.</p>
+<p>Especially suffix arrays.</p>
+<p>I’ll give them another week later.</p>
+<hr />
+<h2>Week4</h2>
+<p>I haven’t learned anything substantial in a while, and I’m pretty tired.</p>
+<p>My attention has mostly shifted back to regular classes. Maybe I’ll pause these updates?</p>
+<p>Had a first look at network flow this week. Graph theory is now on the list.</p>
+<hr />
+<h2>Week6.5</h2>
+<p>I’d like to write up some study notes. There are also some national training team papers on my reading list.</p>
+<p>One thing at a time.</p>
+<hr />
+<h2>Week7</h2>
+<p>Back to the grind.</p>
+<p>First up: selected training team papers and <em>Concrete Mathematics</em>.</p>
+<p>Wrote my <a href="14325863.html#en">network flow notes</a>. Next I want to dig deeper.</p>
+<p>Math, data structures, strings?</p>
+<p>Whatever I choose, it’s time to learn a bit more!</p>
+<p>Probably leaning toward data structures.</p>
+<p>\(\texttt{Training List}\)</p>
+<ul>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P1361">Luogu P1361: Little M’s Crops</a></li>
+<li>[ ] <a href="https://www.luogu.com.cn/problem/P1344">Luogu P1344: USACO 4.4, Pollutant Control</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P2057">Luogu P2057: A Well-Meaning Vote / Champion Survey</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P1345">Luogu P1345: USACO 5.4, Telecowmunication</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P4043">Luogu P4043: Side Stories</a></li>
+<li>[5/24] <a href="https://www.luogu.com.cn/problem/list?keyword=&amp;tag=332&amp;page=1">24 Network Flow Problems</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P7173">Luogu P7173: Template for minimum-cost flow with negative cycles</a></li>
+</ul>
+<p>\( \texttt{To learn list}\)</p>
+<ul>
+<li>Heavy-light decomposition</li>
+<li>Persistent segment trees</li>
+<li>LCT</li>
+<li>Polynomials</li>
+<li>Linear bases</li>
+<li>Lucas</li>
+</ul>
+<hr />
+<h2>Week8</h2>
+<p>Skimmed heavy-light decomposition and persistent segment trees last week. Both still need practice.</p>
+<p>This week should be math. I’m interested in simulated annealing too, if I have time.</p>
+<p>Partly I want a firmer foundation, partly I want to learn a few algorithms for the provincial selection contest.</p>
+<p>Polynomials are so hard!</p>
+<p>I’ve put together a rough list. Time to get on with it!</p>
+<p><a href="https://www.luogu.com.cn/training/53541">Maths</a></p>
+<p><a href="https://www.luogu.com.cn/training/53546">DS</a></p>
+<p><a href="https://www.luogu.com.cn/training/53552">Graph</a></p>
+<p><a href="https://www.luogu.com.cn/training/53554">Strings</a></p>
+<p>Studied <a href="14355922.html#en">permutations and combinations</a>.</p>
+<p>You can also follow my <a href="14337739.html#en">math reading progress</a>.</p>
+<p>Oh my goodness, polynomials are HARD!!!!</p>
+<p>I’ve wanted to write notes on permutation groups and Stirling numbers for ages, but I haven’t had the time or energy. They seem to come up less often, so polynomials and generating functions come first.</p>
+<p>Those theorems still need learning. A little easier than polynomials, at least… or are they?</p>
+<hr />
+<h2>Week9</h2>
+<p>No medal at Winter Camp.</p>
+<hr />
+<h2>Week10</h2>
+<p>Learned Möbius inversion this week. My <a href="14398091.html#en">problem-solving notes are here</a>.</p>
+<p>Studied polynomials too, though not in much depth.</p>
+<p>More data-structure implementations for practice.</p>
+<p>\(\texttt{Training List}\)</p>
+<ul>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P2839">Luogu P2839: National Training Team, middle</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P4438">Luogu P4438: HNOI/AHOI 2018, Roads</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P1390">Luogu P1390: Sum of Common Divisors</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P2257">Luogu P2257: YY’s GCD</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P2261">Luogu P2261: CQOI 2007, Sum of Remainders</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P1447">Luogu P1447: NOI 2010, Energy Harvesting</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P3806">Luogu P3806: Centroid Decomposition Template 1</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P3792">P3792: Yuno, the Great Mother Archetype, and Idol Worship</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/solution/P3979">P3979: A Distant Kingdom</a></li>
+<li>[5/24] <a href="https://www.luogu.com.cn/problem/list?keyword=&amp;tag=332&amp;page=1">24 Network Flow Problems</a></li>
+</ul>
+<hr />
+<h2>Week11</h2>
+<p><del>Is this week 11?</del></p>
+<p>Got some advice from a much stronger competitor today. I really should move through algorithms faster so I can see what I’m missing.</p>
+<p>Damn, it’s been so long since I updated this that I’ve forgotten what I learned…</p>
+<p>Skimmed suffix arrays. Hard to wrap my head around them. Maybe all string problems feel like this.</p>
+<p>For the problem log, see my Luogu submissions. I did a mix of problems over the New Year.</p>
+<hr />
+<h2>Week12</h2>
+<p>Made up my final exams. Update: bottom of the class, just as expected!</p>
+<p>We had a practice contest at school over the weekend. Our coach set some seriously easy problems. /jy</p>
+<p>Still stuck in USACO Silver!!!</p>
+<p>Studied segment-tree merging and wrote a note.</p>
+<p><a href="14418786.html#en">Merging segment trees</a></p>
+<p>Realized how weak my dynamic programming was, so I practiced a few problems…</p>
+<ul>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P2569">Luogu P2569: SCOI 2010, Stock Trading</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P3592">Luogu P3592: POI 2015, MYJ</a> (Honestly, I basically copied the editorial for this one. I still can’t really do it myself.)</li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P2120">Luogu P2120: ZJOI 2007, Warehouse Construction</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/CF1485F">Codeforces 1485F: Copy or Prefix Sum</a> (Does this count as DP?)</li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/CF1481E">Codeforces 1481E Sorting Books</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/CF1467E">Codeforces 1467E Distinctive Roots in a Tree</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/P7077">Luogu P7077: CSP-S 2020, Function Calls</a></li>
+<li>[x] <a href="https://www.luogu.com.cn/problem/CF1453E">Codeforces 1453E Dog Snacks</a></li>
+</ul>
+<p>Still missing link-cut trees, computational geometry, Aho–Corasick, and some number theory.</p>
+<hr />
+<h2>Week13</h2>
+<p>Spent a week reviewing standard implementations…</p>
+<p>Finished last in today’s practice contest. My math foundation let me down, and DP is a real weakness…</p>
+<p>Maybe I’m just slow.</p>
+<p>Started too late, learned too little… Sometimes I want to give up, but I’ve come this far. Might as well keep going.</p>
+<p>I’ve made a few decisions and found a direction. Time to make the final push.</p>
+<p>Even if I don’t make it, that’s okay. I’m not afraid of failing. I’ve already done something pretty great. (I mean it!)</p>
+<p><a href="https://www.luogu.com.cn/blog/wucstdio/sheng-ya-hui-yi">That kind of courage gives me so much energy.</a></p>
+<p>I finished reading it full of admiration, and it gave me a real boost.</p>
+<p>Enough rambling…</p>
+<p>Tackled link-cut trees this week. What a clever, powerful idea. Looked up the inventor and of course it was Tarjan again.</p>
+<p><a href="14472182.html#en">LCT Note</a></p>
+<p>Found out Anhui is taking paper B for provincial selection, on April 10 and 11. Actually, good news:</p>
+<ul>
+<li>It should be a little easier. If I work hard this month, the gap might be manageable. Maybe I can avoid a situation where everyone else gets full marks and I can’t even write the brute-force solution.</li>
+<li>It’s a week later than I expected. Time to make the most of every day.</li>
+</ul>
+<p>I’ll learn a few more important-looking things, then concentrate on solving problems and recognizing patterns.</p>
+<p>Right now I’m mostly studying the approaches that earn 40% or 60% on harder problems. I want to remember the classic cases.</p>
+<p>I don’t want to score zero on any problem. I want a score I can feel good about on each one and to leave without regrets.</p>
+<p>What important things are left?</p>
+<ul>
+<li>Computational geometry</li>
+<li>Powerful data-structure combinations (trees of trees, maybe? If that comes up, it feels like everyone else will know it…)</li>
+<li>Number theory, mathematical modeling, and clever reasoning problems: combinatorics, probability, expected value, and deriving formulas.</li>
+<li>dp dp dp</li>
+<li>Clever tricks for picking up partial credit. Lower priority; mostly simulated annealing.</li>
+<li>Uh, actually, there’s a lot left: CDQ divide and conquer, polynomials…</li>
+</ul>
+<p>Time’s getting short…</p>
+<p>Intensive practice contests start next week. There are only two of us in the computer lab. I hope I don’t finish miles behind every time.</p>
+<hr />
+<h2>Week14</h2>
+<p>Honestly, the practice contests are starting to feel like the real thing. Only so many points are within reach, and even those take serious effort.</p>
+<p>Sometimes I read the partial-credit solution afterward and it’s ingenious but easy to implement. Those are the points I want to collect in the actual exam.</p>
+<p>That’s about it: contests, then solving the problems I missed. Not terribly efficient.</p>
 <hr />
 </div></section></div></main><footer><a href="../index.html">Article index</a> · <a href="https://github.com/REYwmp/informatics-notes">GitHub</a></footer></body></html>
