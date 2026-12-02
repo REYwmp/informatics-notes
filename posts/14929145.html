@@ -6,13 +6,9 @@
 <p>要求求出
 \[
 \begin{aligned}
-(\neg a_1\or a_2\or\neg a_3&amp;\dots\or a_n)\and(a_1\or a_2\or \neg a_3\dots\or \neg a_n)\and\cdots=1\\
-&amp;\Downarrow\\
-&amp;\begin{cases}
-\neg a_1\or a_2\or\neg a_3\dots\or a_n=1\\
-a_1\or a_2\or \neg a_3\dots\or \neg a_n=1\\
-\vdots \\
-\end{cases}
+C_1 &amp;= \neg a_1 \lor a_2 \lor \neg a_3 \lor \cdots \lor a_n,\\
+C_2 &amp;= a_1 \lor a_2 \lor \neg a_3 \lor \cdots \lor \neg a_n,\\
+C_1 \land \cdots \land C_m &amp;= 1 \iff C_i=1 \quad\forall  i=1,\ldots,m.
 \end{aligned}
 \]
 这样形式的一个方程的解。</p>
@@ -32,38 +28,38 @@ a_1\or a_2\or \neg a_3\dots\or \neg a_n=1\\
 <p>对于这类问题，我们不难想到建立图论模型解决。</p>
 <p>两两布尔变量间的逻辑关系可以有多种，但实际上我们可以在 2-SAT 问题中将他们规约成 3 种关系。</p>
 <ul>
-<li>\(\neg a\or b\)</li>
-<li>\(a\or b\)</li>
-<li>\(\neg a\or \neg b\)</li>
+<li>\(\neg a\lor b\)</li>
+<li>\(a\lor b\)</li>
+<li>\(\neg a\lor \neg b\)</li>
 </ul>
-<p>对于我们的 \(\or\) 运算，我们容易得到如果左边不成立则右边必须成立。所以对于 \(a,b,\neg a,\neg b\) 的状态我们用四个不同节点 \(T_a,T_b,F_a,F_b\) 表示。</p>
+<p>对于我们的 \(\lor\) 运算，我们容易得到如果左边不成立则右边必须成立。所以对于 \(a,b,\neg a,\neg b\) 的状态我们用四个不同节点 \(T_a,T_b,F_a,F_b\) 表示。</p>
 <p>对于第一个式子，当选取 \(a\) 时我们必须选 \(b\)，如果选取 \(\neg b\) 时则必须选取 \(\neg a\)</p>
 <p>下面两式同理。</p>
 <p>所以现在我们得到一种依赖关系，可以建图了。</p>
 <table>
 <thead>
 <tr>
-  <th style="text-align:center">\(\neg a\or b\)</th>
-  <th style="text-align:center">\(T_a\rightarrow T_a,F_b\rightarrow F_a\)</th>
+  <th style="text-align:center">\(\neg a\lor b\)</th>
+  <th style="text-align:center">\(T_a\rightarrow T_b,F_b\rightarrow F_a\)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td style="text-align:center">\(a\or b\)</td>
+  <td style="text-align:center">\(a\lor b\)</td>
   <td style="text-align:center">\(F_a\rightarrow T_b,F_b\rightarrow T_a\)</td>
 </tr>
 <tr>
-  <td style="text-align:center">\(\neg a\or \neg b\)</td>
-  <td style="text-align:center">\(T_a\rightarrow F_b,T_b\rightarrow F_b\)</td>
+  <td style="text-align:center">\(\neg a\lor \neg b\)</td>
+  <td style="text-align:center">\(T_a\rightarrow F_b,T_b\rightarrow F_a\)</td>
 </tr>
 </tbody>
 </table>
-<p>现在假设我们有依赖关系 \((\neg a\or \neg b)\and(\neg c\or a)\and(c\or\neg b)\)</p>
+<p>现在假设我们有依赖关系 \((\neg a\lor \neg b)\land(\neg c\lor a)\land(c\lor\neg b)\)</p>
 <p>依照上面方法我们可以得到</p>
 <p><img src="https://cdn.luogu.com.cn/upload/image_hosting/66okkdrr.png" alt="" /></p>
 <p>这样的一个图。</p>
 <p>我们观察发现，这个图并非连通的有向图。所以对于每个点的情况都可以找到对应的依赖，也就是说，他是有解的。</p>
-<p>如果我们给出一个明显的无解的依赖关系：\((\neg a\or b)\and(\neg a\or\neg b)\and(a\or b)\and(a\or \neg b)\)</p>
+<p>如果我们给出一个明显的无解的依赖关系：\((\neg a\lor b)\land(\neg a\lor\neg b)\land(a\lor b)\land(a\lor \neg b)\)</p>
 <p>我们构建出来的图长这样：</p>
 <p><img src="https://cdn.luogu.com.cn/upload/image_hosting/wvsdrzrd.png" alt="" /></p>
 <p>我们发现，对于一个变量 \(a\) 或 \(b\)，他们的其中一值的依赖对象可以达到另一个取值。这样就会出现无解的情况。其实这是一个很容易去感谢理解的点。毕竟当对于一个布尔变量要求到其取 \(2\) 个值的时候，就一定是无解。</p>
@@ -188,13 +184,9 @@ int main()
 <p>We want to find an assignment solving
 \[
 \begin{aligned}
-(\neg a_1\or a_2\or\neg a_3&amp;\dots\or a_n)\and(a_1\or a_2\or \neg a_3\dots\or \neg a_n)\and\cdots=1\\
-&amp;\Downarrow\\
-&amp;\begin{cases}
-\neg a_1\or a_2\or\neg a_3\dots\or a_n=1\\
-a_1\or a_2\or \neg a_3\dots\or \neg a_n=1\\
-\vdots \\
-\end{cases}
+C_1 &amp;= \neg a_1 \lor a_2 \lor \neg a_3 \lor \cdots \lor a_n,\\
+C_2 &amp;= a_1 \lor a_2 \lor \neg a_3 \lor \cdots \lor \neg a_n,\\
+C_1 \land \cdots \land C_m &amp;= 1 \iff C_i=1 \quad\forall  i=1,\ldots,m.
 \end{aligned}
 \]
 a system of this form.</p>
@@ -214,38 +206,38 @@ a system of this form.</p>
 <p>This looks like a problem we could model with a graph.</p>
 <p>Two Boolean variables can be related in several ways, but for 2-SAT the clauses can be reduced to three patterns.</p>
 <ul>
-<li>\(\neg a\or b\)</li>
-<li>\(a\or b\)</li>
-<li>\(\neg a\or \neg b\)</li>
+<li>\(\neg a\lor b\)</li>
+<li>\(a\lor b\)</li>
+<li>\(\neg a\lor \neg b\)</li>
 </ul>
-<p>For \(\or\), if the left side is false, the right must be true. Represent the states \(a,b,\neg a,\neg b\) by four distinct vertices \(T_a,T_b,F_a,F_b\).</p>
+<p>For \(\lor\), if the left side is false, the right must be true. Represent the states \(a,b,\neg a,\neg b\) by four distinct vertices \(T_a,T_b,F_a,F_b\).</p>
 <p>In the first clause, selecting \(a\) forces \(b\). Likewise, selecting \(\neg b\) forces \(\neg a\).</p>
 <p>The same reasoning applies to the next two clauses.</p>
 <p>These implications give us the edges of our graph.</p>
 <table>
 <thead>
 <tr>
-  <th style="text-align:center">\(\neg a\or b\)</th>
-  <th style="text-align:center">\(T_a\rightarrow T_a,F_b\rightarrow F_a\)</th>
+  <th style="text-align:center">\(\neg a\lor b\)</th>
+  <th style="text-align:center">\(T_a\rightarrow T_b,F_b\rightarrow F_a\)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td style="text-align:center">\(a\or b\)</td>
+  <td style="text-align:center">\(a\lor b\)</td>
   <td style="text-align:center">\(F_a\rightarrow T_b,F_b\rightarrow T_a\)</td>
 </tr>
 <tr>
-  <td style="text-align:center">\(\neg a\or \neg b\)</td>
-  <td style="text-align:center">\(T_a\rightarrow F_b,T_b\rightarrow F_b\)</td>
+  <td style="text-align:center">\(\neg a\lor \neg b\)</td>
+  <td style="text-align:center">\(T_a\rightarrow F_b,T_b\rightarrow F_a\)</td>
 </tr>
 </tbody>
 </table>
-<p>Suppose our constraints are \((\neg a\or \neg b)\and(\neg c\or a)\and(c\or\neg b)\).</p>
+<p>Suppose our constraints are \((\neg a\lor \neg b)\land(\neg c\lor a)\land(c\lor\neg b)\).</p>
 <p>Applying the construction gives</p>
 <p><img src="https://cdn.luogu.com.cn/upload/image_hosting/66okkdrr.png" alt="" /></p>
 <p>the graph shown above.</p>
 <p>This directed graph breaks into separate parts. In this example we can follow the implications from the vertices consistently, so the formula has a solution.</p>
-<p>As an example with no solution, take \((\neg a\or b)\and(\neg a\or\neg b)\and(a\or b)\and(a\or \neg b)\).</p>
+<p>As an example with no solution, take \((\neg a\lor b)\land(\neg a\lor\neg b)\land(a\lor b)\land(a\lor \neg b)\).</p>
 <p>Its implication graph looks like this:</p>
 <p><img src="https://cdn.luogu.com.cn/upload/image_hosting/wvsdrzrd.png" alt="" /></p>
 <p>Look at either variable, \(a\) or \(b\). Following the implications from one of its values leads us to the other, and the implications in this example force a contradiction. A Boolean variable clearly can't be required to take \(2\) values at once.</p>
