@@ -1,4 +1,4 @@
-# Informatics Notes · 信息学笔记
+# OI (Olympic informatics) Study · 信息学笔记
 
 Mingpu (Andy) Wu · Reywmp
 
